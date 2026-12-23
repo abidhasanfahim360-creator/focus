@@ -86,23 +86,30 @@ td,th{border:1px solid #52698f;padding:6px}
     </div>
     <div id="arts" class="box hidden">
       <h2>মানবিক অল-সাবজেক্ট কোর্স</h2>
-      <p>১ম ও ২য় পত্র একসাথে: ভূগোল, অর্থনীতি, পৌরনীতি ও সুশাসন, ইতিহাস, যুক্তিবিদ্যা, সমাজবিজ্ঞান, সমাজকর্ম</p>
+      <p>সব বিষয়ের ১ম ও ২য় পত্র, সাথে আগের সব রেকর্ডেড ক্লাস</p>
+      <button class="pay" data-course="মানবিক অল-সাবজেক্ট" data-amount="8000">৳৮০০০ দিয়ে কিনুন</button>
+      <h2>বাংলা, ইংরেজি ও ICT কোর্স</h2>
+      <p>তিনটি বিষয় একসাথে</p>
+      <button class="pay" data-course="বাংলা, ইংরেজি ও ICT" data-amount="5000">৳৫০০০ দিয়ে কিনুন</button>
+      <h2>আলাদা বিষয় কোর্স</h2>
+      <p>প্রতি বিষয় (১ম ও ২য় পত্র একসাথে) ৳৩৫০০</p>
       <ul><li>প্রতি সপ্তাহে ৪টি লাইভ ক্লাস</li><li>ডেইলি ও মাসিক এক্সাম</li><li>সাপ্তাহিক QnA সেশন</li><li>অধ্যায়ভিত্তিক লেকচার শিট</li></ul>
-      <div class="price">৳৩৫০০</div>
-      <br><button class="pay" data-course="মানবিক অল-সাবজেক্ট" data-amount="3500">কোর্সটি কিনুন</button>
+      <p>ভূগোল ১ম ও ২য় পত্র<br><button class="pay" data-course="ভূগোল ১ম ও ২য় পত্র" data-amount="3500">৳৩৫০০ দিয়ে কিনুন</button></p><p>অর্থনীতি ১ম ও ২য় পত্র<br><button class="pay" data-course="অর্থনীতি ১ম ও ২য় পত্র" data-amount="3500">৳৩৫০০ দিয়ে কিনুন</button></p><p>পৌরনীতি ও সুশাসন ১ম ও ২য় পত্র<br><button class="pay" data-course="পৌরনীতি ও সুশাসন ১ম ও ২য় পত্র" data-amount="3500">৳৩৫০০ দিয়ে কিনুন</button></p><p>কৃষিশিক্ষা ১ম ও ২য় পত্র<br><button class="pay" data-course="কৃষিশিক্ষা ১ম ও ২য় পত্র" data-amount="3500">৳৩৫০০ দিয়ে কিনুন</button></p><p>ইতিহাস ১ম ও ২য় পত্র<br><button class="pay" data-course="ইতিহাস ১ম ও ২য় পত্র" data-amount="3500">৳৩৫০০ দিয়ে কিনুন</button></p><p>যুক্তিবিদ্যা ১ম ও ২য় পত্র<br><button class="pay" data-course="যুক্তিবিদ্যা ১ম ও ২য় পত্র" data-amount="3500">৳৩৫০০ দিয়ে কিনুন</button></p><p>সমাজবিজ্ঞান ১ম ও ২য় পত্র<br><button class="pay" data-course="সমাজবিজ্ঞান ১ম ও ২য় পত্র" data-amount="3500">৳৩৫০০ দিয়ে কিনুন</button></p><p>সমাজকর্ম ১ম ও ২য় পত্র<br><button class="pay" data-course="সমাজকর্ম ১ম ও ২য় পত্র" data-amount="3500">৳৩৫০০ দিয়ে কিনুন</button></p>
     </div>
     <form id="pay-form" class="box hidden">
       <h3 id="pay-title"></h3>
-      <p>বিকাশ/নগদ থেকে <b>Send Money</b> করুন: <b id="pay-number"></b><br>তারপর নিচে তথ্য দিন।</p>
-      <select id="method"><option>বিকাশ</option><option>নগদ</option></select>
-      <input id="sender" type="tel" placeholder="যে নম্বর থেকে পাঠিয়েছেন" pattern="01[0-9]{9}" required>
+      <p>নগদ পেমেন্ট নম্বর জানতে কোচিংয়ে যোগাযোগ করুন। টাকা পাঠানোর পর নিচে তথ্য দিন।</p>
+      <p><b>শুধু অভিভাবকের (বাবা/মা) নম্বর থেকে পাঠানো পেমেন্ট গ্রহণ করা হবে।</b></p>
+      <select id="method"><option>নগদ</option></select>
+      <input id="sender" type="tel" placeholder="অভিভাবকের যে নম্বর থেকে পাঠিয়েছেন" pattern="01[0-9]{9}" required>
       <input id="trx" placeholder="Transaction ID (TrxID)" pattern="[A-Za-z0-9]{6,20}" required>
       <button>জমা দিন</button><p id="pay-msg"></p>
     </form>
     <p id="soon" class="hidden">এই ব্যাচ/বিভাগের কোর্স শীঘ্রই আসছে।</p>
   </div>
   <div data-page="admission" class="hidden"><div class="box">অ্যাডমিশন কোর্স শীঘ্রই আসছে।</div></div>
-  <div data-page="exams" class="hidden"><h3>অনলাইন পরীক্ষা</h3></div>
+  <div data-page="exams" class="hidden"><h3>অনলাইন পরীক্ষা</h3>
+    <div class="box"><h3>HSC ২০২৭ মডেল টেস্ট ব্যাচ</h3><p>১ ফেব্রুয়ারি ২০২৭ থেকে শুরু। অনলাইন + অফলাইন।</p><button id="exam-join">বিস্তারিত ও ভর্তি</button></div></div>
   <div data-page="profile" class="hidden">
   <div class="box"><h2 id="hello"></h2><button id="logout" class="alt">লগআউট</button></div>
   <form id="post-form" class="box hidden">
@@ -218,6 +225,13 @@ $("batch").onchange = $("group").onchange = () => {
   $("arts").classList.toggle("hidden", !arts);
   $("soon").classList.toggle("hidden", !b || !g || model || arts);
 };
+$("exam-join").onclick = () => {
+  $("batch").value = "27";
+  if (!$("group").value) $("group").value = "arts";
+  go("courses");
+  $("batch").dispatchEvent(new Event("change"));
+  $("model").scrollIntoView();
+};
 $("open-model").onclick = () => $("model-buy").classList.remove("hidden");
 
 function el(tag, text, parent, cls) {
@@ -259,8 +273,6 @@ $("post-form").onsubmit = async e => {
 
 // পেমেন্ট
 import { doc as pdoc, setDoc as pset, getDoc as pget, updateDoc, collection as pcol, query as pq, where, onSnapshot as watch } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-const PAY_NUMBER = "01830080106"; // আপনার বিকাশ/নগদ নম্বর
-$("pay-number").textContent = PAY_NUMBER;
 let order, stopPay;
 const STATUS = { pending: "যাচাই চলছে", approved: "অনুমোদিত", rejected: "বাতিল" };
 document.querySelectorAll(".pay").forEach(b => b.onclick = () => {
@@ -304,6 +316,12 @@ auth.onAuthStateChanged(async user => {
         b.textContent = st === "approved" ? "অনুমোদন" : "বাতিল";
         b.onclick = () => updateDoc(d.ref, { status: st });
         card.append(document.createElement("br"), b);
+      }
+      if (teacher && p.status === "approved") {
+        const a = document.createElement("a");
+        a.textContent = "অভিভাবককে SMS পাঠান";
+        a.href = `sms:${p.sender}?body=` + encodeURIComponent(`FOCUS: আপনার সন্তানের "${p.course}" কোর্সের ৳${p.amount} পেমেন্ট অনুমোদিত হয়েছে।`);
+        card.append(document.createElement("br"), a);
       }
       $("payments").append(card);
     });
