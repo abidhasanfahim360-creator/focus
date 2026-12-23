@@ -57,16 +57,14 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebas
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, addDoc, deleteDoc, collection, query, orderBy, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
-// ===== এখানে আপনার Firebase config বসান =====
 const firebaseConfig = {
-  apiKey: "PASTE",
-  authDomain: "PASTE",
-  projectId: "PASTE",
-  storageBucket: "PASTE",
-  messagingSenderId: "PASTE",
-  appId: "PASTE"
+  apiKey: "AIzaSyCMA073rZqLumcytxh-0PAvg3rv2pj1enU",
+  authDomain: "focus-online-course-and-exam.firebaseapp.com",
+  projectId: "focus-online-course-and-exam",
+  storageBucket: "focus-online-course-and-exam.firebasestorage.app",
+  messagingSenderId: "38572206450",
+  appId: "1:38572206450:web:b4be10e6e86bad01e015eb"
 };
-// ==========================================
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
