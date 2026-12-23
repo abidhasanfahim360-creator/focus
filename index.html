@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102d55">
+<title>FOCUS ONLINE COURSE & EXAM</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,sans-serif;background:#eef2f8;color:#15233b;line-height:1.6}
+header,footer{background:#102d55;color:#fff;padding:14px 18px;text-align:center}
+header b{font-size:1.25rem}
+main{max-width:520px;margin:auto;padding:16px}
+.box{background:#fff;border-radius:12px;padding:16px;margin-bottom:14px}
+input,select,textarea,button{width:100%;font:inherit;padding:11px;margin:5px 0;border:1px solid #b8c4d8;border-radius:8px;background:#fff;color:#15233b}
+button{background:#102d55;color:#fff;font-weight:600;cursor:pointer}
+button.alt{background:#fff;color:#102d55}
+.hidden{display:none}
+#status{color:#a3261b;margin:4px 0}
+.tag{color:#52627d;font-size:.85rem}
+h2,h3{margin:4px 0}
+p{white-space:pre-wrap;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<header><b>FOCUS</b><br>Online Course & Exam</header>
+<main>
+<section id="auth-box" class="box">
+  <h2 id="auth-title">লগইন</h2>
+  <form id="auth-form">
+    <input id="name" class="hidden" placeholder="সম্পূর্ণ নাম">
+    <input id="email" type="email" placeholder="ইমেইল" required>
+    <input id="password" type="password" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)" minlength="6" required>
+    <button id="submit">লগইন করুন</button>
+  </form>
+  <button id="switch" class="alt">নতুন অ্যাকাউন্ট খুলুন</button>
+  <button id="reset" class="alt">পাসওয়ার্ড ভুলে গেছি</button>
+</section>
+<p id="status" role="status"></p>
+<section id="app-box" class="hidden">
+  <div class="box"><h2 id="hello"></h2><button id="logout" class="alt">লগআউট</button></div>
+  <form id="post-form" class="box hidden">
+    <h3>নতুন পোস্ট (শিক্ষক)</h3>
+    <select id="type"><option>নোটিশ</option><option>কোর্স</option><option>পরীক্ষা</option><option>ফলাফল</option></select>
+    <input id="title" placeholder="শিরোনাম" required>
+    <textarea id="text" rows="3" placeholder="বিস্তারিত"></textarea>
+    <input id="link" type="url" placeholder="লিংক (ঐচ্ছিক): Google Form / Drive PDF">
+    <button>প্রকাশ করুন</button>
+  </form>
+  <div id="list"></div>
+</section>
+</main>
+<footer>যোগাযোগ: 01830080106</footer>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, addDoc, deleteDoc, collection, query, orderBy, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+// ===== এখানে আপনার Firebase config বসান =====
+const firebaseConfig = {
+  apiKey: "PASTE",
+  authDomain: "PASTE",
+  projectId: "PASTE",
+  storageBucket: "PASTE",
+  messagingSenderId: "PASTE",
+  appId: "PASTE"
+};
+// ==========================================
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const $ = id => document.getElementById(id);
+const say = m => $("status").textContent = m;
+const fail = e => say("সমস্যা হয়েছে: " + (e.code || e.message));
+let register = false, stop = null;
+
+$("switch").onclick = () => {
+  register = !register;
+  $("name").classList.toggle("hidden", !register);
+  $("auth-title").textContent = register ? "রেজিস্ট্রেশন" : "লগইন";
+  $("submit").textContent = register ? "অ্যাকাউন্ট খুলুন" : "লগইন করুন";
+  $("switch").textContent = register ? "আগের অ্যাকাউন্টে লগইন" : "নতুন অ্যাকাউন্ট খুলুন";
+};
+
+$("auth-form").onsubmit = async e => {
+  e.preventDefault(); say("");
+  try {
+    const fn = register ? createUserWithEmailAndPassword : signInWithEmailAndPassword;
+    await fn(auth, $("email").value.trim(), $("password").value);
+  } catch (err) { fail(err); }
+};
+
+$("reset").onclick = async () => {
+  const email = $("email").value.trim();
+  if (!email) return say("আগে ইমেইল লিখুন।");
+  try { await sendPasswordResetEmail(auth, email); say("ইমেইল চেক করুন (Spam ফোল্ডারও)।"); }
+  catch (err) { fail(err); }
+};
+
+$("logout").onclick = () => signOut(auth);
+
+onAuthStateChanged(auth, async user => {
+  if (stop) { stop(); stop = null; }
+  $("auth-box").classList.toggle("hidden", !!user);
+  $("app-box").classList.toggle("hidden", !user);
+  $("post-form").classList.add("hidden");
+  $("list").textContent = "";
+  if (!user) return;
+  try {
+    const ref = doc(db, "users", user.uid);
+    let snap = await getDoc(ref);
+    if (!snap.exists()) {
+      await setDoc(ref, { name: $("name").value.trim() || user.email, email: user.email, role: "student" });
+      snap = await getDoc(ref);
+    }
+    const teacher = snap.data().role === "teacher";
+    $("hello").textContent = "স্বাগতম, " + snap.data().name;
+    $("post-form").classList.toggle("hidden", !teacher);
+    stop = onSnapshot(query(collection(db, "posts"), orderBy("time", "desc")), s => show(s, teacher), fail);
+  } catch (err) { fail(err); }
+});
+
+function el(tag, text, parent, cls) {
+  const n = document.createElement(tag);
+  n.textContent = text; if (cls) n.className = cls;
+  parent.appendChild(n); return n;
+}
+
+function show(s, teacher) {
+  const list = $("list"); list.textContent = "";
+  if (s.empty) el("div", "এখনো কোনো পোস্ট নেই।", list, "box");
+  s.forEach(d => {
+    const p = d.data(), card = el("div", "", list, "box");
+    el("div", p.type, card, "tag");
+    el("h3", p.title, card);
+    el("p", p.text, card);
+    if (/^https:\/\//i.test(p.link)) {
+      const a = el("a", "লিংক খুলুন", card); a.href = p.link; a.target = "_blank"; a.rel = "noopener";
+    }
+    if (teacher) el("button", "মুছুন", card, "alt").onclick = () => {
+      const b = card.lastChild;
+      if (b.dataset.sure) deleteDoc(d.ref).catch(fail);
+      else { b.dataset.sure = 1; b.textContent = "নিশ্চিত? আবার চাপুন"; }
+    };
+  });
+}
+
+$("post-form").onsubmit = async e => {
+  e.preventDefault();
+  try {
+    await addDoc(collection(db, "posts"), {
+      type: $("type").value, title: $("title").value.trim(),
+      text: $("text").value.trim(), link: $("link").value.trim(), time: serverTimestamp()
+    });
+    e.target.reset(); say("");
+  } catch (err) { fail(err); }
+};
+</script>
+</body>
+</html>
