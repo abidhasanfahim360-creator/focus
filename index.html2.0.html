@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102d55">
+<title>FOCUS ONLINE COURSE & EXAM</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,sans-serif;background:#eef2f8;color:#15233b;line-height:1.6}
+header,footer{background:#102d55;color:#fff;padding:14px 18px;text-align:center}
+header b{font-size:1.25rem}
+main{max-width:520px;margin:auto;padding:16px}
+.box{background:#fff;border-radius:12px;padding:16px;margin-bottom:14px}
+input,select,textarea,button{width:100%;font:inherit;padding:11px;margin:5px 0;border:1px solid #b8c4d8;border-radius:8px;background:#fff;color:#15233b}
+button{background:#102d55;color:#fff;font-weight:600;cursor:pointer}
+button.alt{background:#fff;color:#102d55}
+.hidden{display:none}
+#status{color:#a3261b;margin:4px 0}
+.tag{color:#52627d;font-size:.85rem}
+h2,h3{margin:4px 0}
+p{white-space:pre-wrap;overflow-wrap:anywhere}
+#app-box:not(.hidden){padding-bottom:70px}
+body{background:#101c33;color:#eef2fb}
+.box{background:#243a5e}
+.tag{color:#b8c6e0}
+header,footer{background:#0b1526}
+button{background:#f2c24f;color:#101c33;border-color:#f2c24f}
+button.alt{background:transparent;color:#eef2fb}
+a{color:#f2c24f}
+#status{color:#ffb4a8}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid button{min-height:96px;background:#243a5e;color:#fff;border:0;text-align:left}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#0b1526;padding-bottom:env(safe-area-inset-bottom)}
+nav button{background:none;border:0;color:#b8c6e0;margin:0}
+nav button.on{color:#f2c24f}
+.price{font-size:1.7rem;font-weight:700;color:#5fe39a}
+table{width:100%;border-collapse:collapse;text-align:center}
+td,th{border:1px solid #52698f;padding:6px}
+.buy{display:block;text-align:center;background:#1faa59;color:#fff;border-radius:8px;padding:12px;text-decoration:none}
+#list.exams>.box:not(.exam){display:none}
+</style>
+</head>
+<body>
+<header><b>FOCUS</b><br>Online Course & Exam</header>
+<main>
+<section id="auth-box" class="box">
+  <h2 id="auth-title">লগইন</h2>
+  <form id="auth-form">
+    <input id="name" class="hidden" placeholder="সম্পূর্ণ নাম">
+    <input id="email" type="email" placeholder="ইমেইল" required>
+    <input id="password" type="password" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)" minlength="6" required>
+    <button id="submit">লগইন করুন</button>
+  </form>
+  <button id="switch" class="alt">নতুন অ্যাকাউন্ট খুলুন</button>
+  <button id="reset" class="alt">পাসওয়ার্ড ভুলে গেছি</button>
+</section>
+<p id="status" role="status"></p>
+<section id="app-box" class="hidden">
+  <div data-page="home">
+    <h2>Welcome to Focus!</h2><p class="tag">Learn, practice, achieve</p>
+    <div class="box" data-go="courses"><h3>Explore All Courses</h3>Course and exam for HSC | Admission Preparation<div class="tag">Online Learning</div></div>
+    <h3>Our Categories</h3>
+    <div class="grid">
+      <button data-go="courses">📖<br>HSC to Admission</button>
+      <button data-go="courses">🎓<br>HSC Courses</button>
+      <button data-go="admission">🏛️<br>Admission</button>
+      <button data-go="exams">📋<br>Online Exams</button>
+    </div>
+  </div>
+  <div data-page="courses" class="hidden">
+    <div class="box"><h3>তোমার ব্যাচ ও বিভাগ বেছে নাও</h3>
+      <select id="batch"><option value="">ব্যাচ বেছে নাও</option><option value="27">HSC 27</option><option value="28">HSC 28</option></select>
+      <select id="group"><option value="">বিভাগ বেছে নাও</option><option value="arts">মানবিক (Arts)</option><option value="science">বিজ্ঞান</option><option value="commerce">ব্যবসায় শিক্ষা</option></select>
+    </div>
+    <div id="model" class="box hidden">
+      <h2>HSC/আলিম মডেল টেস্ট ২০২৭</h2><p>অনলাইন + অফলাইন</p>
+      <ul><li>প্রতিটি পরীক্ষার সলভ শিট</li><li>সার্বক্ষণিক প্রশ্নোত্তর সুবিধা</li><li>প্রতিটি বিষয়ের অনলাইন সলভ ক্লাস</li></ul>
+      <table><tr><th>বিভাগ</th><th>অধ্যায়ভিত্তিক</th><th>মডেল টেস্ট</th><th>মোট</th></tr>
+      <tr><td>বিজ্ঞান</td><td>২৬</td><td>১৩</td><td>৩৯</td></tr><tr><td>মানবিক</td><td>৪৬</td><td>২৯</td><td>৭৫</td></tr><tr><td>ব্যবসায় শিক্ষা</td><td>২৬</td><td>১৩</td><td>৩৯</td></tr><tr><td>মাদ্রাসা বিজ্ঞান</td><td>৩৪</td><td>১৭</td><td>৫১</td></tr><tr><td>মাদ্রাসা মানবিক</td><td>৩৪</td><td>১৭</td><td>৫১</td></tr></table>
+      <button id="open-model">কোর্সটি কিনুন</button>
+      <div id="model-buy" class="hidden">
+        <p>নতুন শিক্ষার্থী <span class="price">৳৯০০০</span><br>পুরোনো শিক্ষার্থী <span class="price">৳৬০০০</span></p>
+        <a class="buy" href="tel:01830080106">ভর্তি হতে কল করুন</a>
+      </div>
+    </div>
+    <div id="arts" class="box hidden">
+      <h2>মানবিক অল-সাবজেক্ট কোর্স</h2>
+      <p>১ম ও ২য় পত্র একসাথে: ভূগোল, অর্থনীতি, পৌরনীতি ও সুশাসন, ইতিহাস, যুক্তিবিদ্যা, সমাজবিজ্ঞান, সমাজকর্ম</p>
+      <ul><li>প্রতি সপ্তাহে ৪টি লাইভ ক্লাস</li><li>ডেইলি ও মাসিক এক্সাম</li><li>সাপ্তাহিক QnA সেশন</li><li>অধ্যায়ভিত্তিক লেকচার শিট</li></ul>
+      <div class="price">৳৩৫০০</div>
+      <a class="buy" href="tel:01830080106">কোর্সটি কিনতে কল করুন</a>
+    </div>
+    <p id="soon" class="hidden">এই ব্যাচ/বিভাগের কোর্স শীঘ্রই আসছে।</p>
+  </div>
+  <div data-page="admission" class="hidden"><div class="box">অ্যাডমিশন কোর্স শীঘ্রই আসছে।</div></div>
+  <div data-page="exams" class="hidden"><h3>অনলাইন পরীক্ষা</h3></div>
+  <div data-page="profile" class="hidden">
+  <div class="box"><h2 id="hello"></h2><button id="logout" class="alt">লগআউট</button></div>
+  <form id="post-form" class="box hidden">
+    <h3>নতুন পোস্ট (শিক্ষক)</h3>
+    <select id="type"><option>নোটিশ</option><option>কোর্স</option><option>পরীক্ষা</option><option>ফলাফল</option></select>
+    <input id="title" placeholder="শিরোনাম" required>
+    <textarea id="text" rows="3" placeholder="বিস্তারিত"></textarea>
+    <input id="link" type="url" placeholder="লিংক (ঐচ্ছিক): Google Form / Drive PDF">
+    <button>প্রকাশ করুন</button>
+  </form>
+  </div>
+  <div id="list"></div>
+  <nav><button data-go="home" class="on">Home</button><button data-go="courses">Courses</button><button data-go="exams">Exams</button><button data-go="profile">Profile</button></nav>
+</section>
+</main>
+<footer>যোগাযোগ: 01830080106</footer>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, addDoc, deleteDoc, collection, query, orderBy, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCMA073rZqLumcytxh-0PAvg3rv2pj1enU",
+  authDomain: "focus-online-course-and-exam.firebaseapp.com",
+  projectId: "focus-online-course-and-exam",
+  storageBucket: "focus-online-course-and-exam.firebasestorage.app",
+  messagingSenderId: "38572206450",
+  appId: "1:38572206450:web:b4be10e6e86bad01e015eb"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const $ = id => document.getElementById(id);
+const say = m => $("status").textContent = m;
+const errors = {
+  "auth/invalid-credential": "ইমেইল বা পাসওয়ার্ড ভুল।",
+  "auth/email-already-in-use": "এই ইমেইলে আগেই অ্যাকাউন্ট আছে।",
+  "auth/invalid-email": "ইমেইলটি সঠিক নয়।",
+  "auth/weak-password": "পাসওয়ার্ড আরও বড় দিন।",
+  "auth/too-many-requests": "অনেকবার চেষ্টা হয়েছে। কিছুক্ষণ পরে আবার করুন।",
+  "auth/network-request-failed": "ইন্টারনেট সংযোগ দেখুন।",
+  "permission-denied": "এই কাজের অনুমতি নেই।"
+};
+const fail = e => say(errors[e.code] || "সমস্যা হয়েছে: " + (e.code || e.message));
+let register = false, stop = null;
+
+$("switch").onclick = () => {
+  register = !register;
+  $("name").classList.toggle("hidden", !register);
+  $("auth-title").textContent = register ? "রেজিস্ট্রেশন" : "লগইন";
+  $("submit").textContent = register ? "অ্যাকাউন্ট খুলুন" : "লগইন করুন";
+  $("switch").textContent = register ? "আগের অ্যাকাউন্টে লগইন" : "নতুন অ্যাকাউন্ট খুলুন";
+};
+
+$("auth-form").onsubmit = async e => {
+  e.preventDefault(); say("");
+  try {
+    const fn = register ? createUserWithEmailAndPassword : signInWithEmailAndPassword;
+    await fn(auth, $("email").value.trim(), $("password").value);
+  } catch (err) { fail(err); }
+};
+
+$("reset").onclick = async () => {
+  const email = $("email").value.trim();
+  if (!email) return say("আগে ইমেইল লিখুন।");
+  try { await sendPasswordResetEmail(auth, email); say("ইমেইল চেক করুন (Spam ফোল্ডারও)।"); }
+  catch (err) { fail(err); }
+};
+
+$("logout").onclick = async () => {
+  await signOut(auth);
+  $("auth-form").reset(); say("");
+};
+
+onAuthStateChanged(auth, async user => {
+  if (stop) { stop(); stop = null; }
+  $("auth-box").classList.toggle("hidden", !!user);
+  $("app-box").classList.toggle("hidden", !user);
+  $("post-form").classList.add("hidden");
+  $("list").textContent = "";
+  go("home");
+  if (!user) return;
+  try {
+    const ref = doc(db, "users", user.uid);
+    let snap = await getDoc(ref);
+    if (!snap.exists()) {
+      await setDoc(ref, { name: $("name").value.trim() || user.email, email: user.email, role: "student" });
+      snap = await getDoc(ref);
+    }
+    const teacher = snap.data().role === "teacher";
+    $("hello").textContent = "স্বাগতম, " + snap.data().name;
+    $("post-form").classList.toggle("hidden", !teacher);
+    stop = onSnapshot(query(collection(db, "posts"), orderBy("time", "desc")), s => show(s, teacher), fail);
+  } catch (err) { fail(err); }
+});
+
+function go(page) {
+  document.querySelectorAll("[data-page]").forEach(n => n.classList.toggle("hidden", n.dataset.page !== page));
+  document.querySelectorAll("nav button").forEach(n => n.classList.toggle("on", n.dataset.go === page));
+  $("list").classList.toggle("hidden", page !== "home" && page !== "exams");
+  $("list").classList.toggle("exams", page === "exams");
+  scrollTo(0, 0);
+}
+document.querySelectorAll("[data-go]").forEach(n => n.onclick = () => go(n.dataset.go));
+$("batch").onchange = $("group").onchange = () => {
+  const b = $("batch").value, g = $("group").value;
+  const model = b === "27" && g !== "", arts = b !== "" && g === "arts";
+  $("model").classList.toggle("hidden", !model);
+  $("arts").classList.toggle("hidden", !arts);
+  $("soon").classList.toggle("hidden", !b || !g || model || arts);
+};
+$("open-model").onclick = () => $("model-buy").classList.remove("hidden");
+
+function el(tag, text, parent, cls) {
+  const n = document.createElement(tag);
+  n.textContent = text; if (cls) n.className = cls;
+  parent.appendChild(n); return n;
+}
+
+function show(s, teacher) {
+  const list = $("list"); list.textContent = "";
+  if (s.empty) el("div", "এখনো কোনো পোস্ট নেই।", list, "box");
+  s.forEach(d => {
+    const p = d.data(), card = el("div", "", list, "box");
+    if (p.type === "পরীক্ষা") card.classList.add("exam");
+    el("div", p.type, card, "tag");
+    el("h3", p.title, card);
+    el("p", p.text, card);
+    if (/^https:\/\//i.test(p.link)) {
+      const a = el("a", "লিংক খুলুন", card); a.href = p.link; a.target = "_blank"; a.rel = "noopener";
+    }
+    if (teacher) el("button", "মুছুন", card, "alt").onclick = () => {
+      const b = card.lastChild;
+      if (b.dataset.sure) deleteDoc(d.ref).catch(fail);
+      else { b.dataset.sure = 1; b.textContent = "নিশ্চিত? আবার চাপুন"; }
+    };
+  });
+}
+
+$("post-form").onsubmit = async e => {
+  e.preventDefault();
+  try {
+    await addDoc(collection(db, "posts"), {
+      type: $("type").value, title: $("title").value.trim(),
+      text: $("text").value.trim(), link: $("link").value.trim(), time: serverTimestamp()
+    });
+    e.target.reset(); say("");
+  } catch (err) { fail(err); }
+};
+</script>
+</body>
+</html>
