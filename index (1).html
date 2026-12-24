@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102d55">
+<title>FOCUS ONLINE COURSE & EXAM</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,sans-serif;background:#eef2f8;color:#15233b;line-height:1.6}
+header,footer{background:#102d55;color:#fff;padding:14px 18px;text-align:center}
+header b{font-size:1.25rem}
+main{max-width:520px;margin:auto;padding:16px}
+.box{background:#fff;border-radius:12px;padding:16px;margin-bottom:14px}
+input,select,textarea,button{width:100%;font:inherit;padding:11px;margin:5px 0;border:1px solid #b8c4d8;border-radius:8px;background:#fff;color:#15233b}
+button{background:#102d55;color:#fff;font-weight:600;cursor:pointer}
+button.alt{background:#fff;color:#102d55}
+.hidden{display:none}
+#status{color:#a3261b;margin:4px 0}
+.tag{color:#52627d;font-size:.85rem}
+h2,h3{margin:4px 0}
+p{white-space:pre-wrap;overflow-wrap:anywhere}
+#app-box:not(.hidden){padding-bottom:70px}
+body{background:#101c33;color:#eef2fb}
+.box{background:#243a5e}
+.tag{color:#b8c6e0}
+header,footer{background:#0b1526}
+button{background:#f2c24f;color:#101c33;border-color:#f2c24f}
+button.alt{background:transparent;color:#eef2fb}
+a{color:#f2c24f}
+#status{color:#ffb4a8}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid button{min-height:96px;background:#243a5e;color:#fff;border:0;text-align:left}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#0b1526;padding-bottom:env(safe-area-inset-bottom)}
+nav button{background:none;border:0;color:#b8c6e0;margin:0}
+nav button.on{color:#f2c24f}
+.price{font-size:1.7rem;font-weight:700;color:#5fe39a}
+table{width:100%;border-collapse:collapse;text-align:center}
+td,th{border:1px solid #52698f;padding:6px}
+.buy{display:block;text-align:center;background:#1faa59;color:#fff;border-radius:8px;padding:12px;text-decoration:none}
+#list.exams>.box:not(.exam){display:none}
+.grid .course{display:flex;flex-direction:column;gap:6px}
+.grid .course.hidden{display:none}
+.course small{color:#b8c6e0}
+.course em{color:#5fe39a;font-style:normal;font-weight:700;margin-top:auto}
+.thumb{width:84px;height:84px;object-fit:cover;border-radius:10px;background:#0b1526;flex:none}
+.card{display:flex;gap:12px}
+.wide{width:100%;border-radius:12px;margin-bottom:8px}
+.pills button.on{background:#fff;color:#101c33}
+.pills button{background:transparent;color:#eef2fb}
+#auth-box{max-width:420px;margin:20px auto;border-radius:20px;padding:22px}
+.hero{text-align:center;margin-bottom:14px}
+.hero h1{margin:8px 0 0;letter-spacing:3px}
+.logo{width:64px;height:64px;margin:auto;border-radius:18px;background:#f2c24f;color:#101c33;font-size:2rem;font-weight:800;display:grid;place-items:center}
+#auth-box input:not([type=checkbox]),#auth-box button{width:100%;box-sizing:border-box;margin:6px 0;padding:13px;border-radius:10px}
+.eye{display:block;margin:4px 0}
+.eye input{width:auto}
+#status{text-align:center}
+</style>
+</head>
+<body>
+<header><b>FOCUS</b><br>Online Course & Exam</header>
+<main>
+<section id="auth-box" class="box">
+  <div class="hero"><div class="logo">F</div><h1>FOCUS</h1><p class="tag">HSC কোর্স ও অনলাইন পরীক্ষা</p></div>
+  <h2 id="auth-title">লগইন</h2>
+  <form id="auth-form">
+    <input id="name" class="hidden" placeholder="সম্পূর্ণ নাম">
+    <input id="email" type="email" placeholder="ইমেইল" required>
+    <input id="password" type="password" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)" minlength="6" required>
+    <label class="eye"><input id="eye" type="checkbox"> পাসওয়ার্ড দেখাও</label>
+    <button id="submit">লগইন করুন</button>
+  </form>
+  <button id="switch" class="alt">নতুন অ্যাকাউন্ট খুলুন</button>
+  <button id="reset" class="alt">পাসওয়ার্ড ভুলে গেছি</button>
+</section>
+<p id="status" role="status"></p>
+<section id="app-box" class="hidden">
+  <div data-page="home">
+    <h2>Welcome to Focus!</h2>
+    <input id="search" type="search" placeholder="কোর্স খুঁজুন">
+    <div id="banners"></div>
+    <h3>একাডেমিক</h3><div class="grid"><button class="batch" data-b="26">🎒 এইচএসসি ২৬</button><button class="batch" data-b="27">🎒 এইচএসসি ২৭</button><button class="batch" data-b="28">🎒 এইচএসসি ২৮</button></div>
+    <h3>কোর্সসমূহ</h3><div id="home-courses"></div><p class="tag">Learn, practice, achieve</p>
+    <div class="box" data-go="courses"><h3>Explore All Courses</h3>Course and exam for HSC | Admission Preparation<div class="tag">Online Learning</div></div>
+    <h3>Our Categories</h3>
+    <div class="grid">
+      <button data-go="courses">📖<br>HSC to Admission</button>
+      <button data-go="courses">🎓<br>HSC Courses</button>
+      <button data-go="admission">🏛️<br>Admission</button>
+      <button data-go="exams">📋<br>Online Exams</button>
+    </div>
+    <h3>কেন ফোকাস?</h3>
+    <div class="box">লাইভ ক্লাস<br>ডেইলি ও মাসিক এক্সাম<br>সাপ্তাহিক QnA সেশন<br>অধ্যায়ভিত্তিক লেকচার শিট</div>
+  </div>
+  <div data-page="courses" class="hidden">
+    <h2 id="batch-title"></h2>
+    <div class="pills"><button data-g="science">বিজ্ঞান</button><button data-g="commerce">ব্যবসায় শিক্ষা</button><button data-g="arts">মানবিক</button></div>
+    <form id="pay-form" class="box hidden">
+      <h3 id="pay-title"></h3>
+      <p>নগদ পেমেন্ট নম্বর জানতে কোচিংয়ে যোগাযোগ করুন। টাকা পাঠানোর পর নিচে তথ্য দিন।</p>
+      <p><b>শুধু অভিভাবকের (বাবা/মা) নম্বর থেকে পাঠানো পেমেন্ট গ্রহণ করা হবে।</b></p>
+      <select id="method"><option>নগদ</option></select>
+      <input id="sender" type="tel" placeholder="অভিভাবকের যে নম্বর থেকে পাঠিয়েছেন" pattern="01[0-9]{9}" required>
+      <input id="trx" placeholder="Transaction ID (TrxID)" pattern="[A-Za-z0-9]{6,20}" required>
+      <button>জমা দিন</button><p id="pay-msg"></p>
+    </form>
+    <div id="course-list"></div>
+  </div>
+  <div data-page="admission" class="hidden"><div class="box">অ্যাডমিশন কোর্স শীঘ্রই আসছে।</div></div>
+  <div data-page="exams" class="hidden"><h3>অনলাইন পরীক্ষা</h3>
+    <div class="box"><h3>HSC ২০২৭ মডেল টেস্ট ব্যাচ</h3><p>১ ফেব্রুয়ারি ২০২৭ থেকে শুরু। অনলাইন + অফলাইন।</p><button id="exam-join">বিস্তারিত ও ভর্তি</button></div></div>
+  <div data-page="profile" class="hidden">
+  <div id="admin" class="hidden">
+    <form id="course-form" class="box"><h3>কোর্স যোগ / দাম বদল</h3>
+      <select id="c-id"></select><input id="c-title" placeholder="কোর্সের নাম" required><input id="c-desc" placeholder="বিবরণ">
+      <input id="c-price" type="number" min="0" placeholder="দাম" required><input id="c-old" type="number" min="0" placeholder="পুরোনো ছাত্রের দাম (ঐচ্ছিক)">
+      <select id="c-batch"><option value="26">HSC 26</option><option value="27" selected>HSC 27</option><option value="28">HSC 28</option></select>
+      <select id="c-group"><option value="all">সব বিভাগ</option><option value="arts">মানবিক</option><option value="science">বিজ্ঞান</option><option value="commerce">ব্যবসায় শিক্ষা</option></select>
+      <label>থাম্বনেইল <input id="c-img" type="file" accept="image/*"></label>
+      <button>সেভ করুন</button> <button type="button" id="c-del" class="alt">মুছুন</button></form>
+    <div class="box"><h3>ব্যানার</h3><input id="b-img" type="file" accept="image/*"><div id="b-list"></div></div>
+  </div>
+  <div class="box"><h2 id="hello"></h2><button id="logout" class="alt">লগআউট</button></div>
+  <form id="post-form" class="box hidden">
+    <h3>নতুন পোস্ট (শিক্ষক)</h3>
+    <select id="type"><option>নোটিশ</option><option>কোর্স</option><option>পরীক্ষা</option><option>ফলাফল</option></select>
+    <input id="title" placeholder="শিরোনাম" required>
+    <textarea id="text" rows="3" placeholder="বিস্তারিত"></textarea>
+    <input id="link" type="url" placeholder="লিংক (ঐচ্ছিক): Google Form / Drive PDF">
+    <button>প্রকাশ করুন</button>
+  </form>
+  </div>
+  <div id="list"></div>
+  <div id="payments"></div>
+  <nav><button data-go="home" class="on">Home</button><button data-go="courses">Courses</button><button data-go="exams">Exams</button><button data-go="profile">Profile</button></nav>
+</section>
+</main>
+<footer>যোগাযোগ: 01830080106</footer>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, addDoc, deleteDoc, collection, query, orderBy, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCMA073rZqLumcytxh-0PAvg3rv2pj1enU",
+  authDomain: "focus-online-course-and-exam.firebaseapp.com",
+  projectId: "focus-online-course-and-exam",
+  storageBucket: "focus-online-course-and-exam.firebasestorage.app",
+  messagingSenderId: "38572206450",
+  appId: "1:38572206450:web:b4be10e6e86bad01e015eb"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const $ = id => document.getElementById(id);
+const say = m => $("status").textContent = m;
+const errors = {
+  "auth/invalid-credential": "ইমেইল বা পাসওয়ার্ড ভুল।",
+  "auth/email-already-in-use": "এই ইমেইলে আগেই অ্যাকাউন্ট আছে।",
+  "auth/invalid-email": "ইমেইলটি সঠিক নয়।",
+  "auth/weak-password": "পাসওয়ার্ড আরও বড় দিন।",
+  "auth/too-many-requests": "অনেকবার চেষ্টা হয়েছে। কিছুক্ষণ পরে আবার করুন।",
+  "auth/network-request-failed": "ইন্টারনেট সংযোগ দেখুন।",
+  "permission-denied": "এই কাজের অনুমতি নেই।"
+};
+const fail = e => say(errors[e.code] || "সমস্যা হয়েছে: " + (e.code || e.message));
+let register = false, stop = null;
+
+$("switch").onclick = () => {
+  register = !register;
+  $("name").classList.toggle("hidden", !register);
+  $("auth-title").textContent = register ? "রেজিস্ট্রেশন" : "লগইন";
+  $("submit").textContent = register ? "অ্যাকাউন্ট খুলুন" : "লগইন করুন";
+  $("switch").textContent = register ? "আগের অ্যাকাউন্টে লগইন" : "নতুন অ্যাকাউন্ট খুলুন";
+};
+
+$("eye").onchange = () => $("password").type = $("eye").checked ? "text" : "password";
+$("auth-form").addEventListener("reset", () => $("password").type = "password");
+$("auth-form").onsubmit = async e => {
+  e.preventDefault(); say("");
+  try {
+    const fn = register ? createUserWithEmailAndPassword : signInWithEmailAndPassword;
+    await fn(auth, $("email").value.trim(), $("password").value);
+  } catch (err) { fail(err); }
+};
+
+$("reset").onclick = async () => {
+  const email = $("email").value.trim();
+  if (!email) return say("আগে ইমেইল লিখুন।");
+  try { await sendPasswordResetEmail(auth, email); say("ইমেইল চেক করুন (Spam ফোল্ডারও)।"); }
+  catch (err) { fail(err); }
+};
+
+$("logout").onclick = async () => {
+  await signOut(auth);
+  $("auth-form").reset(); say("");
+};
+
+onAuthStateChanged(auth, async user => {
+  if (stop) { stop(); stop = null; }
+  $("auth-box").classList.toggle("hidden", !!user);
+  $("app-box").classList.toggle("hidden", !user);
+  $("post-form").classList.add("hidden");
+  $("list").textContent = "";
+  go("home");
+  if (!user) return;
+  try {
+    const ref = doc(db, "users", user.uid);
+    let snap = await getDoc(ref);
+    if (!snap.exists()) {
+      await setDoc(ref, { name: $("name").value.trim() || user.email, email: user.email, role: "student" });
+      snap = await getDoc(ref);
+    }
+    const teacher = snap.data().role === "teacher";
+    $("hello").textContent = "স্বাগতম, " + snap.data().name;
+    $("post-form").classList.toggle("hidden", !teacher);
+    stop = onSnapshot(query(collection(db, "posts"), orderBy("time", "desc")), s => show(s, teacher), fail);
+  } catch (err) { fail(err); }
+});
+
+function go(page) {
+  document.querySelectorAll("[data-page]").forEach(n => n.classList.toggle("hidden", n.dataset.page !== page));
+  document.querySelectorAll("nav button").forEach(n => n.classList.toggle("on", n.dataset.go === page));
+  $("list").classList.toggle("hidden", page !== "home" && page !== "exams");
+  $("list").classList.toggle("exams", page === "exams");
+  $("payments").classList.toggle("hidden", page !== "profile");
+  scrollTo(0, 0);
+}
+document.querySelectorAll("[data-go]").forEach(n => n.onclick = () => go(n.dataset.go));
+function el(tag, text, parent, cls) {
+  const n = document.createElement(tag);
+  n.textContent = text; if (cls) n.className = cls;
+  parent.appendChild(n); return n;
+}
+
+function show(s, teacher) {
+  const list = $("list"); list.textContent = "";
+  if (s.empty) el("div", "এখনো কোনো পোস্ট নেই।", list, "box");
+  s.forEach(d => {
+    const p = d.data(), card = el("div", "", list, "box");
+    if (p.type === "পরীক্ষা") card.classList.add("exam");
+    el("div", p.type, card, "tag");
+    el("h3", p.title, card);
+    el("p", p.text, card);
+    if (/^https:\/\//i.test(p.link)) {
+      const a = el("a", "লিংক খুলুন", card); a.href = p.link; a.target = "_blank"; a.rel = "noopener";
+    }
+    if (teacher) el("button", "মুছুন", card, "alt").onclick = () => {
+      const b = card.lastChild;
+      if (b.dataset.sure) deleteDoc(d.ref).catch(fail);
+      else { b.dataset.sure = 1; b.textContent = "নিশ্চিত? আবার চাপুন"; }
+    };
+  });
+}
+
+$("post-form").onsubmit = async e => {
+  e.preventDefault();
+  try {
+    await addDoc(collection(db, "posts"), {
+      type: $("type").value, title: $("title").value.trim(),
+      text: $("text").value.trim(), link: $("link").value.trim(), time: serverTimestamp()
+    });
+    e.target.reset(); say("");
+  } catch (err) { fail(err); }
+};
+
+// পেমেন্ট
+import { doc as pdoc, setDoc as pset, getDoc as pget, updateDoc, collection as pcol, query as pq, where, onSnapshot as watch } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+let order, stopPay;
+const STATUS = { pending: "যাচাই চলছে", approved: "অনুমোদিত", rejected: "বাতিল" };
+$("pay-form").onsubmit = async e => {
+  e.preventDefault();
+  const trx = $("trx").value.trim().toUpperCase();
+  try {
+    await pset(pdoc(db, "payments", trx), { ...order, uid: auth.currentUser.uid, email: auth.currentUser.email,
+      method: $("method").value, sender: $("sender").value, status: "pending" });
+    $("pay-form").reset();
+    $("pay-msg").textContent = "জমা হয়েছে। Profile-এ অবস্থা দেখুন।";
+  } catch (err) {
+    $("pay-msg").textContent = "জমা হয়নি। TrxID আগে ব্যবহার হয়েছে কি না দেখুন।";
+  }
+};
+auth.onAuthStateChanged(async user => {
+  if (stopPay) stopPay();
+  $("payments").textContent = "";
+  $("pay-form").reset();
+  $("pay-form").classList.add("hidden");
+  if (!user) return;
+  const me = await pget(pdoc(db, "users", user.uid));
+  const teacher = me.data()?.role === "teacher";
+  const all = pcol(db, "payments");
+  stopPay = watch(teacher ? all : pq(all, where("uid", "==", user.uid)), snap => {
+    $("payments").textContent = "";
+    snap.forEach(d => {
+      const p = d.data(), card = document.createElement("div");
+      card.className = "box";
+      card.textContent = `${p.course} · ৳${p.amount} · ${STATUS[p.status]}` + (teacher ? ` · ${p.email} · ${p.method} ${p.sender} · ${d.id}` : "");
+      if (teacher && p.status === "pending") for (const st of ["approved", "rejected"]) {
+        const b = document.createElement("button");
+        b.textContent = st === "approved" ? "অনুমোদন" : "বাতিল";
+        b.onclick = () => updateDoc(d.ref, { status: st });
+        card.append(document.createElement("br"), b);
+      }
+      if (teacher && p.status === "approved") {
+        const a = document.createElement("a");
+        a.textContent = "অভিভাবককে SMS পাঠান";
+        a.href = `sms:${p.sender}?body=` + encodeURIComponent(`FOCUS: আপনার সন্তানের "${p.course}" কোর্সের ৳${p.amount} পেমেন্ট অনুমোদিত হয়েছে।`);
+        card.append(document.createElement("br"), a);
+      }
+      $("payments").append(card);
+    });
+  }, () => $("payments").textContent = "পেমেন্টের তথ্য আনা যায়নি।");
+});
+
+// কোর্স ও ব্যানার
+import { addDoc as cadd, deleteDoc as cdel } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+let courses = [], batch = "27", group = "arts", isT = false, stops = [];
+function make(tag, parent, text, cls) {
+  const n = document.createElement(tag);
+  if (text) n.textContent = text;
+  if (cls) n.className = cls;
+  parent.append(n);
+  return n;
+}
+function openPay(course, amount) {
+  order = { course, amount };
+  $("pay-title").textContent = course + ": ৳" + amount;
+  $("pay-msg").textContent = "";
+  $("pay-form").classList.remove("hidden");
+  $("pay-form").scrollIntoView();
+}
+function card(parent, c) {
+  const box = make("div", parent, "", "box card");
+  const img = make("img", box, "", "thumb"); img.alt = ""; if (c.img) img.src = c.img;
+  const info = make("div", box);
+  make("b", info, c.title); make("div", info, c.desc, "tag");
+  return info;
+}
+function render() {
+  $("batch-title").textContent = "এইচএসসি " + batch;
+  document.querySelectorAll("[data-g]").forEach(n => n.classList.toggle("on", n.dataset.g === group));
+  $("course-list").textContent = $("home-courses").textContent = "";
+  const q = $("search").value.trim().toLowerCase();
+  courses.forEach(c => {
+    if ((c.title + c.desc).toLowerCase().includes(q)) {
+      const h = card($("home-courses"), c);
+      make("button", h, "বিস্তারিত দেখো").onclick = () => showCourses(c.batch, c.group === "all" ? group : c.group);
+    }
+    if (c.batch !== batch || (c.group !== "all" && c.group !== group)) return;
+    const info = card($("course-list"), c);
+    make("button", info, (c.old ? "নতুন " : "") + "৳" + c.price + " · কিনুন").onclick = () => openPay(c.title, c.price);
+    if (c.old) make("button", info, "পুরোনো ৳" + c.old).onclick = () => openPay(c.title + " (পুরোনো)", c.old);
+  });
+  if (!$("course-list").children.length) make("p", $("course-list"), "কোর্স শীঘ্রই আসছে।");
+}
+function showCourses(b, g) { batch = b; group = g; $("pay-form").classList.add("hidden"); go("courses"); render(); }
+document.querySelectorAll(".batch").forEach(n => n.onclick = () => showCourses(n.dataset.b, group));
+document.querySelectorAll("[data-g]").forEach(n => n.onclick = () => showCourses(batch, n.dataset.g));
+$("search").oninput = render;
+$("exam-join").onclick = () => showCourses("27", group);
+const shrink = file => new Promise((ok, no) => {
+  const img = new Image();
+  img.onload = () => {
+    const k = Math.min(1, 800 / img.width), c = document.createElement("canvas");
+    c.width = img.width * k; c.height = img.height * k;
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    URL.revokeObjectURL(img.src);
+    ok(c.toDataURL("image/jpeg", 0.7));
+  };
+  img.onerror = no;
+  img.src = URL.createObjectURL(file);
+});
+const oops = () => alert("সেভ হয়নি। Rules আর ইন্টারনেট দেখুন।");
+function fill() {
+  const c = courses.find(x => x.id === $("c-id").value) || {};
+  $("c-title").value = c.title || ""; $("c-desc").value = c.desc || "";
+  $("c-price").value = c.price ?? ""; $("c-old").value = c.old || "";
+  $("c-batch").value = c.batch || "27"; $("c-group").value = c.group || "all"; $("c-img").value = "";
+}
+$("c-id").onchange = fill;
+$("course-form").onsubmit = async e => {
+  e.preventDefault();
+  try {
+    const data = { title: $("c-title").value, desc: $("c-desc").value, price: Number($("c-price").value),
+      old: Number($("c-old").value), batch: $("c-batch").value, group: $("c-group").value };
+    if ($("c-img").files[0]) data.img = await shrink($("c-img").files[0]);
+    const id = $("c-id").value;
+    if (id) await updateDoc(pdoc(db, "courses", id), data); else await cadd(pcol(db, "courses"), data);
+    $("c-id").value = ""; fill(); alert("সেভ হয়েছে");
+  } catch (err) { oops(); }
+};
+$("c-del").onclick = async () => {
+  const id = $("c-id").value;
+  if (id && confirm("কোর্সটি মুছবেন?")) { await cdel(pdoc(db, "courses", id)).catch(oops); $("c-id").value = ""; fill(); }
+};
+$("b-img").onchange = async () => {
+  try { await cadd(pcol(db, "banners"), { img: await shrink($("b-img").files[0]) }); $("b-img").value = ""; } catch (err) { oops(); }
+};
+const START = [
+  ["মডেল টেস্ট ২০২৭", "১ ফেব্রুয়ারি থেকে, অনলাইন + অফলাইন", 9000, 6000, "all"],
+  ["মানবিক অল-সাবজেক্ট", "১ম ও ২য় পত্র, রেকর্ডেড ক্লাসসহ", 8000, 0, "arts"],
+  ["বাংলা, ইংরেজি ও ICT", "তিন বিষয় একসাথে", 5000, 0, "arts"],
+  ...["ভূগোল", "অর্থনীতি", "পৌরনীতি ও সুশাসন", "কৃষিশিক্ষা", "ইতিহাস", "যুক্তিবিদ্যা", "সমাজবিজ্ঞান", "সমাজকর্ম"].map(n => [n, "১ম ও ২য় পত্র", 3500, 0, "arts"])
+];
+auth.onAuthStateChanged(async user => {
+  stops.forEach(f => f()); stops = []; courses = []; isT = false;
+  $("admin").classList.add("hidden");
+  if (!user) return;
+  isT = (await pget(pdoc(db, "users", user.uid))).data()?.role === "teacher";
+  $("admin").classList.toggle("hidden", !isT);
+  let seeded = false;
+  stops.push(watch(pcol(db, "courses"), snap => {
+    courses = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    if (snap.empty && isT && !seeded && !snap.metadata.fromCache) {
+      seeded = true;
+      START.forEach(([title, desc, price, old, g]) => cadd(pcol(db, "courses"), { title, desc, price, old, group: g, batch: "27" }).catch(oops));
+    }
+    $("c-id").textContent = "";
+    make("option", $("c-id"), "+ নতুন কোর্স").value = "";
+    courses.forEach(c => make("option", $("c-id"), `${c.title} (HSC ${c.batch})`).value = c.id);
+    fill(); render();
+  }, () => $("course-list").textContent = "কোর্স আনা যায়নি।"));
+  stops.push(watch(pcol(db, "banners"), snap => {
+    $("banners").textContent = $("b-list").textContent = "";
+    snap.forEach(d => {
+      const a = make("img", $("banners"), "", "wide"); a.src = d.data().img; a.alt = "ব্যানার";
+      const b = make("img", $("b-list"), "", "wide"); b.src = d.data().img; b.alt = "";
+      make("button", $("b-list"), "এই ব্যানার মুছুন", "alt").onclick = () => cdel(d.ref).catch(oops);
+    });
+  }));
+});
+</script>
+</body>
+</html>
