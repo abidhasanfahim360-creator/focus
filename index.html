@@ -883,6 +883,45 @@ window.renderStudentAll = () => {
   else { add('Login / নতুন অ্যাকাউন্ট', () => openStudentAuth(false)); if (location.hash === '#teacher') add('শিক্ষক Login', () => $('staffAuthModal').classList.remove('hidden')); }
 };
 window.renderStudentAll();
+
+// প্রশ্নের ছবিতে চাপ দিলে বড় করে দেখা
+$('liveQuestionPages').addEventListener('click', ev => {
+  if (!ev.target.matches('img.qimg')) return;
+  let z = 1;
+  const box = document.createElement('div'), img = document.createElement('img'), bar = document.createElement('div');
+  box.id = 'zoomBox';
+  box.style.cssText = 'position:fixed;inset:0;z-index:50;background:#000;overflow:auto;max-width:none;max-height:none;width:auto;padding:0 0 80px;border:0;border-radius:0';
+  img.src = ev.target.src;
+  img.style.cssText = 'display:block;width:100%;background:#fff';
+  bar.style.cssText = 'position:fixed;left:0;right:0;bottom:12px;display:flex;gap:10px;justify-content:center';
+  for (const [text, run] of [['➖ ছোট', () => z = Math.max(1, z - .5)], ['➕ বড়', () => z = Math.min(4, z + .5)], ['✖ বন্ধ', () => box.remove()]]) {
+    const b = document.createElement('button');
+    b.textContent = text;
+    b.onclick = () => { run(); img.style.width = z * 100 + '%'; };
+    bar.append(b);
+  }
+  box.append(img, bar);
+  $('examModal').append(box);
+});
+const submitBeforeZoom = submitExam;
+submitExam = (auto, n) => { $('zoomBox')?.remove(); return submitBeforeZoom(auto, n); };
+
+// খাতা জমা হলে একই পরীক্ষা আর দেওয়া যাবে না
+const examsBeforeLock = renderStudentExams;
+renderStudentExams = () => {
+  examsBeforeLock();
+  if (window.staffSession || !studentSession) return;
+  [...$('studentExamList').children].forEach((row, i) => {
+    const e = window.db.exams[i], b = row.querySelector('button');
+    if (!e || !b) return;
+    if (window.db.submissions.some(s => s.exam === e.name && s.pages)) {
+      b.textContent = 'জমা দিয়েছ ✓';
+      b.disabled = true;
+      b.onclick = null;
+    }
+  });
+};
+window.renderStudentAll();
 </script>
 
 </body>
