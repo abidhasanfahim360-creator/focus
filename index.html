@@ -761,7 +761,13 @@ $('me').onclick = () => {
   } else {
     menu.append(window.staffSession ? window.staffSession.contact : studentSession?.name || '');
     if (window.staffSession) add('Teacher Panel', () => switchPanel('teacher'));
-    else { add('Profile', () => go('profile')); add('আমার পেমেন্ট', () => go('myPayments')); }
+    else { add('Profile', () => go('profile')); add('আমার পেমেন্ট', () => go('myPayments'));
+      const info = document.createElement('div'); info.className = 'sub'; info.style.cssText = 'max-width:260px;word-break:break-all';
+      info.textContent = 'যাচাই হচ্ছে...'; menu.append(info);
+      getDoc(doc(fs, 'teachers', user.uid)).then(s => {
+        info.textContent = 'UID: ' + user.uid + ' | শিক্ষক: ' + (s.exists() ? 'হ্যাঁ, পেজ refresh করুন' : 'না, teachers-এ এই ID নেই');
+      }).catch(e => { info.textContent = 'UID: ' + user.uid + ' | Error: ' + e.code; });
+    }
     add('Logout', () => signOut(auth));
   }
   menu.classList.toggle('hidden');
@@ -858,6 +864,25 @@ const openCat = key => { cat = key; drawCourses(); go('courses'); };
 document.querySelectorAll('.cat').forEach((b, i) => { if (i < 3) b.onclick = () => openCat(['h2a', 'hsc', 'adm'][i]); });
 document.querySelectorAll('.hero, #bar [data-go="courses"]').forEach(b => b.onclick = () => openCat(null));
 onSnapshot(collection(fs, 'courses'), s => { saved = s.docs.map(d => ({ ...clean(d.data()) })); drawCourses(); }, fail);
+// Teacher ও logout অবস্থার জন্য আলাদা Profile
+$('s-profile').insertAdjacentHTML('beforeend', '<div id="pInfo"></div>');
+$('s-home').insertAdjacentHTML('afterbegin', '<button id="homePanel" class="hidden" style="width:100%">Teacher Panel খুলুন</button>');
+$('homePanel').onclick = () => switchPanel('teacher');
+const beforeProfile = window.renderStudentAll;
+window.renderStudentAll = () => {
+  beforeProfile();
+  const staff = window.staffSession, student = !staff && !!studentSession, box = $('pInfo');
+  $('homePanel').classList.toggle('hidden', !staff);
+  [...$('s-profile').children].forEach(el => { if (el !== box) el.classList.toggle('hidden', !student); });
+  box.innerHTML = '';
+  if (student) return;
+  box.innerHTML = staff ? '<h3>Teacher Profile</h3><p class="sub"></p>' : '<h3>Profile</h3><p class="sub">আপনি Login করেননি।</p>';
+  if (staff) box.querySelector('p').textContent = staff.contact;
+  const add = (text, run) => { const b = document.createElement('button'); b.textContent = text; b.onclick = run; box.append(b, ' '); };
+  if (staff) { add('Teacher Panel খুলুন', () => switchPanel('teacher')); add('Logout', () => signOut(auth)); }
+  else { add('Login / নতুন অ্যাকাউন্ট', () => openStudentAuth(false)); if (location.hash === '#teacher') add('শিক্ষক Login', () => $('staffAuthModal').classList.remove('hidden')); }
+};
+window.renderStudentAll();
 </script>
 
 </body>
