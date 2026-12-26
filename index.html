@@ -667,7 +667,7 @@ async function publishExam(openNow) {
   if (!window.staffSession) return;
   const files = [...$('mcqFiles').files, ...$('cqFiles').files];
   if (files.some(f => !f.type.startsWith('image/'))) return toast('শুধু ছবি দিন (PDF নয়)');
-  if (!openNow && (!$('mcqFiles').files.length || !$('cqFiles').files.length)) return toast('MCQ ও CQ দুটোরই ছবি দিন');
+ if (!files.length) return toast('MCQ অথবা CQ-এর ছবি দিন');
   $('publishMsg').textContent = 'আপলোড হচ্ছে...';
   try {
     const mcq = await upload('mcqFiles'), cq = await upload('cqFiles');
