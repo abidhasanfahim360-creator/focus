@@ -924,5 +924,590 @@ renderStudentExams = () => {
 window.renderStudentAll();
 </script>
 
+<!-- পড়ার ঘর: index.html এর </body> লাইনের ঠিক আগে পুরোটা বসান -->
+<script type="module">
+import { getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, doc, getDoc, setDoc, addDoc, deleteDoc, onSnapshot, query, where } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const auth = getAuth(getApp()), fs = getFirestore(getApp());
+const data = { notices: [], routine: [], courseinfo: [], questions: [] };
+let tab = 'notices', stopQ;
+
+const el = (tag, parent, text = '', cls = '') => { const n = document.createElement(tag); n.textContent = text; n.className = cls; parent.append(n); return n; };
+const fail = e => toast('হয়নি: ' + (e.code || e.message));
+const field = (p, label, type = 'text') => { const w = el('div', p, '', 'field'); el('label', w, label); const i = el(type === 'area' ? 'textarea' : 'input', w); if (type !== 'area') i.type = type; return i; };
+const btn = (p, text, run, cls = 'sm') => { const b = el('button', p, text, cls); b.onclick = async () => { b.disabled = true; try { await run(); } catch (e) { fail(e); } b.disabled = false; }; return b; };
+const link = (p, url) => { if (!/^https:\/\//i.test(url || '')) return; const a = el('a', p, 'ফাইল / ভিডিও খুলুন', 'gold'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; };
+async function small(f) {
+  const img = await createImageBitmap(f), r = Math.min(1, 900 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+  c.width = img.width * r; c.height = img.height * r; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', .7);
+}
+
+document.body.insertAdjacentHTML('beforeend', '<div id="study" class="modal hidden"><div style="width:100%;max-height:90vh;overflow:auto"></div></div>');
+const root = document.getElementById('study').firstChild;
+const SECS = { notices: 'নোটিশ', h2a: 'HSC to Admission', hsc: 'HSC Courses', adm: 'Admission', exams: 'Online Exams' };
+const TABS = { ...SECS, courseinfo: 'কোর্স বিস্তারিত', questions: 'প্রশ্নোত্তর', routine: 'ক্লাস রুটিন' };
+
+// আলাদা পুরো পাতা
+document.body.insertAdjacentHTML('beforeend', '<div id="page" class="hidden" style="position:fixed;inset:0;z-index:15;background:var(--bg);overflow:auto;padding:16px 16px 90px"></div>');
+function page() {
+  const p = document.getElementById('page'); p.textContent = ''; p.classList.remove('hidden'); p.scrollTop = 0;
+  document.getElementById('study').classList.add('hidden');
+  btn(p, '← ফিরে যান', () => p.classList.add('hidden'), 'secondary sm');
+  return p;
+}
+function video(p, url) {
+  if (!url) return;
+  const id = (url.match(/(?:youtu\.be\/|v=|shorts\/|live\/|embed\/)([\w-]{11})/) || [])[1];
+  if (!id) return link(p, url);
+  if (window.demoLogin) return el('div', p, '▶ ভিডিও প্লেয়ার (আসল সাইটে এখানে YouTube ভিডিও চলবে)', 'notice');
+  const f = el('iframe', p); f.src = 'https://www.youtube-nocookie.com/embed/' + id; f.allowFullscreen = true;
+  f.style.cssText = 'display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:10px;margin:10px 0';
+}
+const INFO = { video: 'ইন্ট্রো ভিডিও (YouTube লিংক)', includes: 'কোর্সে যা থাকছে (প্রতি লাইনে একটি)', teachers: 'শিক্ষক', routine: 'ক্লাস রুটিন', text: 'কোর্স সম্পর্কে বিস্তারিত', faq: 'সাধারণ প্রশ্ন ও উত্তর' };
+function coursePage(c) {
+  const p = page(), info = data.courseinfo.find(i => i.id === c.id) || {}, teacher = !!window.staffSession;
+  el('h2', p, c.title);
+  const img = info.img || c.img; if (img) el('img', p, '', 'qimg').src = img;
+  video(p, info.video);
+  el('p', p, c.desc || '', 'sub');
+  for (const k of ['includes', 'teachers', 'routine', 'text', 'faq']) {
+    if (!info[k]) continue;
+    const d = el('div', p, '', 'card'); el('h3', d, INFO[k].split(' (')[0]);
+    const body = el('div', d, k === 'includes' ? info[k].split('\n').filter(Boolean).map(x => '✅ ' + x).join('\n') : info[k]); body.style.whiteSpace = 'pre-wrap';
+  }
+  link(p, info.link);
+  if (teacher) {
+    const f = el('div', p, '', 'card'), inputs = {}; el('h3', f, 'এই পাতা এডিট করুন');
+    for (const k in INFO) { inputs[k] = field(f, INFO[k], k === 'video' ? 'url' : 'area'); inputs[k].value = info[k] || ''; }
+    const pic = field(f, 'কভার ছবি', 'file'), u = field(f, 'ফাইল লিংক (https)', 'url'); pic.accept = 'image/*'; u.value = info.link || '';
+    btn(f, 'সেভ করুন', async () => {
+      const row = Object.fromEntries(Object.entries(inputs).map(([k, i]) => [k, i.value.trim()]));
+      Object.assign(row, { link: u.value.trim(), img: pic.files[0] ? await small(pic.files[0]) : info.img || '' });
+      await setDoc(doc(fs, 'courseinfo', c.id), row); toast('সেভ হয়েছে');
+      data.courseinfo = [...data.courseinfo.filter(i => i.id !== c.id), { ...row, id: c.id }]; coursePage(c);
+    });
+  }
+  const bar = el('div', p, '', 'card row'); bar.style.cssText = 'position:fixed;left:0;right:0;bottom:0;margin:0;border-radius:0';
+  el('b', bar, '৳' + c.price, 'gold');
+  if (!teacher) btn(bar, 'ভর্তি হন', () => studentSession ? openPayModal(c) : openStudentAuth(false), '');
+}
+// প্রতিটি কোর্স কার্ডে "বিস্তারিত দেখুন"
+const catalog = document.getElementById('courseCatalog');
+function decorate() {
+  for (const card of catalog.querySelectorAll('.pageitem')) {
+    if (card.querySelector('.more')) continue;
+    const c = COURSES.find(x => x.title === card.querySelector('b')?.textContent); if (!c) continue;
+    btn(card, 'বিস্তারিত দেখুন', () => coursePage(c), 'secondary sm more');
+  }
+}
+new MutationObserver(decorate).observe(catalog, { childList: true }); decorate();
+
+    const postForm = (p, n = {}) => {
+      const t = field(p, 'শিরোনাম'), x = field(p, 'বিস্তারিত', 'area'), pic = field(p, 'ছবি', 'file'), v = field(p, 'ভিডিও (YouTube লিংক)', 'url'), u = field(p, 'ফাইল লিংক (https)', 'url');
+      pic.accept = 'image/*'; t.value = n.title || ''; x.value = n.text || ''; u.value = n.link || ''; v.value = n.video || '';
+      btn(p, n.id ? 'সেভ করুন' : 'প্রকাশ করুন', async () => {
+        if (!t.value.trim()) return toast('শিরোনাম দিন');
+        await setDoc(n.id ? doc(fs, 'notices', n.id) : doc(collection(fs, 'notices')), { sec: n.sec || tab, title: t.value.trim(), text: x.value, link: u.value.trim(), video: v.value.trim(), img: pic.files[0] ? await small(pic.files[0]) : n.img || '', at: n.at || Date.now() });
+        toast('সেভ হয়েছে'); if (n.id) document.getElementById('page').classList.add('hidden'); else draw();
+      });
+    };
+function postPage(n) {
+  const d = page(); el('h2', d, n.title);
+  if (n.img) el('img', d, '', 'qimg').src = n.img;
+  video(d, n.video);
+  el('p', d, n.text).style.whiteSpace = 'pre-wrap';
+  link(d, n.link);
+  if (!window.staffSession) return;
+  const f = el('div', d, '', 'card');
+  postForm(f, n);
+  btn(f, 'মুছুন', async () => { if (confirm('মুছবেন?')) { await deleteDoc(doc(fs, 'notices', n.id)); d.classList.add('hidden'); } }, 'danger sm');
+}
+
+function draw() {
+  if (document.getElementById('study').classList.contains('hidden')) return;
+  const teacher = !!window.staffSession;
+  root.textContent = '';
+  btn(root, '✖ বন্ধ', () => document.getElementById('study').classList.add('hidden'), 'secondary sm');
+  el('h2', root, 'পড়ার ঘর', 'gold');
+  const nav = el('div', root, '', 'nav');
+  for (const [k, label] of Object.entries(teacher ? { ...TABS, design: '🎨 ডিজাইন' } : TABS)) btn(nav, label, () => { tab = k; draw(); }, k === tab ? '' : 'secondary');
+  const item = () => el('div', root, '', 'pageitem');
+  const remove = (p, id) => { if (teacher) btn(p, 'মুছুন', async () => { if (confirm('মুছবেন?')) await deleteDoc(doc(fs, tab, id)); }, 'danger sm'); };
+
+  if (SECS[tab]) {
+    if (teacher) postForm(item());
+    for (const n of data.notices.filter(n => (n.sec || 'notices') === tab).sort((a, b) => b.at - a.at)) {
+      const d = item(); el('b', d, n.title); el('br', d);
+      btn(d, 'বিস্তারিত দেখুন', () => postPage(n));
+    }
+  }
+  if (tab === 'design' && teacher) {
+    const f = item(), inputs = {};
+    for (const [k, label] of Object.entries({ site: 'সাইটের নাম', welcome: 'স্বাগত লেখা' })) { inputs[k] = field(f, label); inputs[k].value = design[k] || ''; }
+    for (const [k, label] of Object.entries({ bg: 'পেছনের রঙ', panel: 'কার্ডের রঙ', gold: 'বাটনের রঙ' })) { inputs[k] = field(f, label, 'color'); inputs[k].value = design[k] || getComputedStyle(document.documentElement).getPropertyValue('--' + k).trim(); }
+    btn(f, 'সেভ করুন', async () => { await setDoc(doc(fs, 'site', 'design'), Object.fromEntries(Object.entries(inputs).map(([k, i]) => [k, i.value.trim()]))); toast('ডিজাইন বদলেছে'); });
+  }
+  if (tab === 'courseinfo') {
+    for (const c of COURSES) { const d = item(); el('b', d, c.title + ' · ৳' + c.price); el('br', d); btn(d, 'বিস্তারিত দেখুন', () => coursePage(c)); }
+  }
+  if (tab === 'questions') {
+    if (!auth.currentUser) return el('p', root, 'প্রশ্ন করতে আগে Login করুন।');
+    if (!teacher) {
+      const f = item(), q = field(f, 'আপনার প্রশ্ন', 'area');
+      btn(f, 'শিক্ষককে পাঠান', async () => {
+        if (!q.value.trim()) return;
+        await addDoc(collection(fs, 'questions'), { uid: auth.currentUser.uid, name: auth.currentUser.email.replace('@focus.local', ''), q: q.value.trim(), a: '', at: Date.now() });
+        toast('প্রশ্ন পাঠানো হয়েছে');
+      });
+    }
+    for (const n of [...data.questions].sort((a, b) => b.at - a.at)) {
+      const d = item(); el('b', d, n.q); el('div', d, n.name, 'sub');
+      if (teacher) {
+        const a = field(d, 'উত্তর', 'area'); a.value = n.a;
+        btn(d, 'উত্তর দিন', async () => { await setDoc(doc(fs, 'questions', n.id), { a: a.value }, { merge: true }); toast('উত্তর গেছে'); });
+        remove(d, n.id);
+      } else el('p', d, n.a || 'উত্তরের অপেক্ষায়');
+    }
+  }
+  if (tab === 'routine') {
+    if (teacher) {
+      const f = item(), t = field(f, 'যেমন: রবিবার, পৌরনীতি, বিকাল ৪টা');
+      btn(f, 'যোগ করুন', async () => { if (t.value.trim()) await addDoc(collection(fs, 'routine'), { text: t.value.trim(), at: Date.now() }); });
+    }
+    for (const n of [...data.routine].sort((a, b) => a.at - b.at)) { const d = item(); el('b', d, n.text); remove(d, n.id); }
+  }
+}
+
+const listen = (name, ref) => onSnapshot(ref, s => {
+  data[name] = s.docs.map(d => ({ ...d.data(), id: d.id }));
+  // লেখার মাঝখানে পর্দা যেন রিফ্রেশ না হয়
+  if (name === tab && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) draw();
+}, e => console.warn(name, e.code));
+['notices', 'routine', 'courseinfo'].forEach(n => listen(n, collection(fs, n)));
+
+const open = () => { document.getElementById('study').classList.remove('hidden'); draw(); };
+const card = el('button', document.querySelector('.cats'), '📚 পড়ার ঘর', 'cat'); card.onclick = open;
+document.getElementById('bar').addEventListener('click', () => document.getElementById('page').classList.add('hidden'));
+const tBtn = el('button', document.getElementById('teacherView'), '📚 পড়ার ঘর (নোটিশ, প্রশ্নোত্তর, রুটিন)'); tBtn.onclick = open;
+
+
+// লগআউট বাটন (সবসময় উপরে)
+const out = el('button', document.querySelector('header'), 'Logout', 'danger sm hidden');
+out.onclick = () => signOut(auth);
+onAuthStateChanged(auth, u => out.classList.toggle('hidden', !u));
+
+// শিক্ষক Login: teachers তালিকায় না থাকলে ঢুকতে পারবে না
+document.getElementById('doStaffLogin').onclick = async () => {
+  try {
+    const { user } = await signInWithEmailAndPassword(auth, document.getElementById('staffEmail').value.trim(), document.getElementById('staffPin').value);
+    if (!(await getDoc(doc(fs, 'teachers', user.uid))).exists()) { await signOut(auth); return toast('আপনার শিক্ষক অনুমতি নেই'); }
+    document.getElementById('staffAuthModal').classList.add('hidden');
+  } catch (e) { toast('ভুল ইমেইল বা পাসওয়ার্ড'); }
+};
+
+// ডিজাইন
+let design = {};
+onSnapshot(doc(fs, 'site', 'design'), s => {
+  design = s.data() || {};
+  for (const k of ['bg', 'panel', 'gold']) if (design[k]) document.documentElement.style.setProperty('--' + k, design[k]);
+  if (design.site) document.querySelector('header strong').textContent = design.site;
+  const h = document.querySelector('#s-home h1'); if (h && design.welcome) h.textContent = design.welcome;
+}, e => console.warn('site', e.code));
+
+// হোমের বিভাগে ঢুকলে সেই বিভাগের পোস্ট
+const post = el('button', document.getElementById('s-courses'), '📄 এই বিভাগের পোস্ট ও ফাইল', 'sm');
+let sec = 'hsc';
+document.getElementById('s-courses').prepend(post);
+post.onclick = () => { tab = sec; open(); };
+document.querySelectorAll('.cats .cat').forEach((b, i) => b.addEventListener('click', () => { sec = ['h2a', 'hsc', 'adm'][i] || sec; }));
+document.querySelector('.cats').insertAdjacentHTML('afterend', '<button id="examPosts" class="secondary" style="width:100%;margin-top:12px">পরীক্ষার পোস্ট ও ফাইল</button>');
+document.getElementById('examPosts').onclick = () => { tab = 'exams'; open(); };
+
+// পরীক্ষা খোলার কাউন্টডাউন
+setInterval(() => {
+  const rows = document.getElementById('studentExamList').children;
+  window.db.exams.forEach((e, i) => {
+    const row = rows[i]; if (!row || e.openNow) return;
+    const left = Math.floor((new Date(e.date + 'T' + e.time).getTime() - Date.now()) / 1000);
+    let t = row.querySelector('.count');
+    if (left > 0) {
+      t ||= el('div', row, '', 'timer count');
+      const d = Math.floor(left / 86400), hms = [Math.floor(left / 3600) % 24, Math.floor(left / 60) % 60, left % 60].map(n => String(n).padStart(2, '0')).join(':');
+      t.textContent = '⏳ ' + (d ? d + ' দিন ' : '') + hms;
+    } else if (t) window.renderStudentAll();
+  });
+}, 1000);
+
+onAuthStateChanged(auth, user => {
+  stopQ?.(); stopQ = null; data.questions = [];
+  document.getElementById('study').classList.add('hidden');
+  document.getElementById('page').classList.add('hidden');
+  if (!user) return;
+  const all = collection(fs, 'questions');
+  // কে শিক্ষক তা মূল কোড ঠিক করার পর প্রশ্ন আনা হয়
+  const wait = setInterval(() => {
+    if (auth.currentUser !== user) return clearInterval(wait);
+    if (window.staffSession) stopQ = listen('questions', all);
+    else if (studentSession) stopQ = listen('questions', query(all, where('uid', '==', user.uid)));
+    else return;
+    clearInterval(wait);
+  }, 300);
+});
+</script>
+<script type="module">
+import { getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, doc, getDoc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const fs = getFirestore(getApp());
+let items = [], path = ['root'], cache = {};
+// পেইড কোর্সের ভেতরের জিনিস 'secret'-এ থাকে; Rules অনুযায়ী শুধু ক্রেতা ও শিক্ষক পড়তে পারে
+const paidRoot = id => { let i = items.find(x => x.id === id); while (i && i.price === undefined) i = items.find(x => x.id === i.parent); return i && i.price > 0 ? i.id : ''; };
+async function store(row) {
+  const course = row.price === undefined ? paidRoot(row.parent) : '';
+  if (!course) return setDoc(doc(fs, 'items', row.id), row);
+  const { text = '', video = '', link = '', img = '', locked, hasLink, ...open } = row;
+  await setDoc(doc(fs, 'secret', row.id), { course, text, video, link, img });
+  cache[row.id] = { text, video, link, img };
+  await setDoc(doc(fs, 'items', row.id), { ...open, locked: true, hasLink: !!link });
+}
+// স্থায়ী ঘর: এক্সপ্লোর → HSC → শাখা → কোর্স → বিষয় → অধ্যায় → ক্লাস/শিট/পরীক্ষা
+const FIXED = { root: ['এক্সপ্লোর', ['h26', 'h27', 'h28', 'eon', 'eoff', 'skill', 'free']], eon: ['ইংলিশ অনলাইন'], eoff: ['ইংলিশ অফলাইন'], skill: ['স্কিলস'], free: ['ফ্রি কোর্সসমূহ'] };
+for (const [y, bn] of [['26', '২৬'], ['27', '২৭'], ['28', '২৮']]) {
+  FIXED['h' + y] = ['এইচএসসি ' + bn, ['s' + y, 'b' + y, 'a' + y]];
+  FIXED['s' + y] = ['বিজ্ঞান']; FIXED['b' + y] = ['ব্যবসায় শিক্ষা']; FIXED['a' + y] = ['মানবিক'];
+}
+document.body.insertAdjacentHTML('beforeend', '<div id="ex" class="hidden" style="position:fixed;left:0;right:0;top:0;bottom:60px;z-index:15;background:var(--bg);overflow:auto;padding:16px 16px 60px"></div>');
+const box = document.getElementById('ex');
+const el = (tag, p, text = '', cls = '') => { const n = document.createElement(tag); n.textContent = text; n.className = cls; p.append(n); return n; };
+const btn = (p, text, run, cls = 'sm') => { const b = el('button', p, text, cls); b.onclick = run; return b; };
+async function small(f) {
+  const i = await createImageBitmap(f), r = Math.min(1, 900 / Math.max(i.width, i.height)), c = document.createElement('canvas');
+  c.width = i.width * r; c.height = i.height * r; c.getContext('2d').drawImage(i, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', .7);
+}
+function media(p, n) {
+  if (n.img) el('img', p, '', 'qimg').src = n.img;
+  const id = (n.video?.match(/(?:youtu\.be\/|v=|shorts\/|live\/)([\w-]{11})/) || [])[1];
+  if (id) { const f = el('iframe', p); f.src = 'https://www.youtube-nocookie.com/embed/' + id; f.allowFullscreen = true; f.style.cssText = 'width:100%;aspect-ratio:16/9;border:0'; }
+  if (n.text) el('p', p, n.text).style.whiteSpace = 'pre-wrap';
+  if (/^https:\/\//i.test(n.link || '')) { const a = el('a', p, '🔗 লিংক / ফাইল খুলুন', 'gold'); a.href = n.link; a.target = '_blank'; a.rel = 'noopener'; }
+}
+function form(p, parent, n = {}) {
+  const f = el('div', p, '', 'card'), v = {}; el('b', f, n.id ? 'এডিট করুন' : '+ নতুন যোগ করুন');
+  const isCourse = n.price !== undefined || (!n.id && FIXED[parent]);
+  for (const [k, label, type] of [['title', 'শিরোনাম'], ['text', 'বিস্তারিত', 'area'], ['video', 'ভিডিও (YouTube লিংক)'], ['link', 'লিংক / ফাইল (https)'], ...(isCourse ? [['price', 'ফি (টাকা)', 'number']] : []), ...(isCourse ? [] : [['date', 'ক্লাস/পরীক্ষার তারিখ ও সময়', 'datetime-local']]), ['img', 'ছবি', 'file']]) {
+    const w = el('div', f, '', 'field'); el('label', w, label);
+    v[k] = el(type === 'area' ? 'textarea' : 'input', w);
+    if (type === 'file') { v[k].type = 'file'; v[k].accept = 'image/*'; } else { if (type === 'number' || type === 'datetime-local') v[k].type = type; v[k].value = n[k] ?? ''; }
+  }
+  btn(f, 'সেভ করুন', async () => {
+    const title = v.title.value.trim().replace(/[<>"]/g, '');
+    if (!title) return toast('শিরোনাম দিন');
+    try {
+      const id = n.id || 'i' + Date.now();
+      const row = { id, parent, title, text: v.text.value, video: v.video.value.trim(), link: v.link.value.trim(), img: v.img.files[0] ? await small(v.img.files[0]) : n.img || '', at: n.at || Date.now(), date: v.date?.value || '' };
+      if (isCourse) row.price = +v.price.value || 0;
+      await store(row); toast('সেভ হয়েছে');
+    } catch (e) { toast('হয়নি: ' + (e.code || e.message)); }
+  });
+}
+function draw() {
+  if (box.classList.contains('hidden')) return;
+  const id = path.at(-1), teacher = !!window.staffSession, fixed = FIXED[id];
+  let n = items.find(i => i.id === id);
+  if (n?.locked && !cache[id]) getDoc(doc(fs, 'secret', id)).then(s => { cache[id] = s.data() || {}; draw(); }).catch(() => { cache[id] = { text: '🔒 এটি দেখতে কোর্সটি কিনতে হবে।' }; draw(); });
+  if (n) n = { ...n, ...cache[id] };
+  if (!fixed && !n) { path = ['root']; return draw(); }
+  box.textContent = '';
+  btn(box, '← ফিরে যান', () => { path.pop(); if (path.length) draw(); else { path = ['root']; box.classList.add('hidden'); } }, 'secondary sm');
+  el('h2', box, fixed ? fixed[0] : n.title);
+  const go = key => { path.push(key); box.scrollTop = 0; draw(); };
+  const list = () => {
+    if (fixed?.[1]) { let g; for (const k of fixed[1]) { const head = { h26: 'একাডেমিক', eon: 'ইংলিশ', skill: 'অন্যান্য' }[k]; if (head) el('h3', box, head).style.textAlign = 'center'; if (head || !g) g = el('div', box, '', 'grid'); btn(g, ({ h: '🎒 ', s: '🔬 ', e: '💻 ' }[k[0]] || '📘 ') + FIXED[k][0], () => go(k), 'tile'); } return; }
+    for (const c of items.filter(i => i.parent === id).sort((a, b) => a.at - b.at)) {
+      const d = el('div', box, '', 'card'); if (c.img) el('img', d, '', 'qimg').src = c.img;
+      el('b', d, c.title); el('br', d); btn(d, 'বিস্তারিত দেখুন', () => go(c.id));
+    }
+    if (teacher) form(box, id);
+  };
+  if (fixed) return list();
+  media(box, n);
+  if (n.price === undefined) list();
+  else {
+    const mine = window.db.payments.filter(p => p.courseId === n.id && p.contact === activeStudentKey());
+    if (teacher || n.price === 0 || mine.some(p => p.status === 'approved')) {
+      if (!teacher && n.price) el('p', box, 'আপনি এই কোর্সটি ইতিমধ্যে কিনেছেন।', 'green');
+      const inside = k => items.filter(i => i.parent === k).flatMap(i => [i, ...inside(i.id)]);
+      const dated = inside(n.id).filter(i => i.date).sort((a, b) => a.date.localeCompare(b.date));
+      const tabs = el('div', box, '', 'nav'), out = el('div', box);
+      const show = k => {
+        out.textContent = '';
+        const month = k === 'all' ? el('input', out) : null; if (month) month.type = 'month';
+        const rows = el('div', out);
+        const fill = () => {
+          rows.textContent = '';
+          const now = Date.now(), pick = dated.filter(i => k === 'all' ? (!month.value || i.date.startsWith(month.value)) : k === 'up' ? new Date(i.date) >= now : new Date(i.date) < now && !localStorage.getItem('seen_' + i.id));
+          for (const i of pick) btn(rows, new Date(i.date).toLocaleString('bn-BD') + ' · ' + i.title, () => { localStorage.setItem('seen_' + i.id, 1); go(i.id); }, 'secondary sm');
+          if (!pick.length) el('p', rows, 'কিছু নেই', 'sub');
+        };
+        if (month) month.onchange = fill; fill();
+      };
+      for (const [k, l] of [['up', 'আপকামিং'], ['miss', 'মিসড'], ['all', 'ক্লাস লিস্ট']]) btn(tabs, l, () => show(k));
+      show('up');
+      el('h3', box, 'কোর্সের বিষয়সমূহ'); list();
+    } else {
+      el('h3', box, 'ফি: ৳' + n.price, 'gold');
+      if (mine.some(p => p.status === 'pending')) el('p', box, 'অনুমোদনের অপেক্ষায়', 'notice');
+      else btn(box, 'কোর্সটি কিনুন', () => studentSession ? openPayModal(n) : openStudentAuth(false), '');
+    }
+  }
+  if (teacher) {
+    form(box, n.parent, n);
+    btn(box, 'এটি মুছুন', async () => {
+      if (items.some(i => i.parent === n.id)) return toast('আগে ভেতরের জিনিসগুলো মুছুন');
+      if (confirm('মুছবেন?')) { await deleteDoc(doc(fs, 'items', n.id)); if (n.locked) await deleteDoc(doc(fs, 'secret', n.id)); path.pop(); draw(); }
+    }, 'danger sm');
+  }
+}
+onSnapshot(collection(fs, 'items'), s => { items = s.docs.map(d => d.data()); if (!/INPUT|TEXTAREA/.test(document.activeElement.tagName)) draw(); }, e => console.warn('items', e.code));
+const base = window.renderStudentAll;
+window.renderStudentAll = () => { base(); if (!/INPUT|TEXTAREA/.test(document.activeElement.tagName)) draw(); };
+window.FOCUS = { items: () => items, store, paidRoot, clear: () => { cache = {}; }, open: id => { path = ['root']; if (id && id !== 'root') path.push(id); box.classList.remove('hidden'); draw(); }, close: () => box.classList.add('hidden') };
+const open = () => { path = ['root']; box.classList.remove('hidden'); draw(); };
+const nav = document.querySelector('#bar [data-go="courses"]'); nav.textContent = 'Explore'; nav.onclick = open;
+document.querySelectorAll('#bar button').forEach(b => b !== nav && b.addEventListener('click', () => box.classList.add('hidden')));
+onAuthStateChanged(getAuth(getApp()), () => { cache = {}; box.classList.add('hidden'); });
+const tb = el('button', document.getElementById('teacherView'), '📂 কোর্স ও এক্সপ্লোর সাজান'); tb.onclick = open;
+document.getElementById('logoutStudentBtn').addEventListener('click', () => box.classList.add('hidden'));
+document.querySelector('header .danger:last-of-type')?.addEventListener('click', () => box.classList.add('hidden'));
+</script>
+<style>
+:root{--bg:#fff;--panel:#fff;--panel2:#f6f7f9;--gold:#17a455;--txt:#1b2132;--muted:#6b7280;--line:#e7e9ee;--green:#128a46}
+header{display:none!important}button{color:#fff}button.secondary{color:var(--txt);border-color:var(--line);background:#fff}
+.card,.pageitem,.modal>div,.stat{background:#fff;border:1px solid var(--line);color:var(--txt)}.notice{background:#fff6e5;border-color:#f3d596}
+#bar{background:#fff!important;border-top:1px solid var(--line)}#bar button{background:none;color:#8a909c;font-size:12px;padding:8px 2px}#bar button.on{color:#17a455}
+.top{margin:-16px -16px 12px;padding:20px 16px 14px;background:linear-gradient(#ffe9da,#ffd3b0)}.top select,.top button{background:#fff8;color:var(--txt);border:0}
+.icons{display:flex;gap:6px;overflow-x:auto}.icons button{border:0!important;background:none!important;color:var(--txt);font-size:12px;font-weight:600;min-width:84px;padding:4px}
+.dot{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;margin:auto;font-size:24px;flex:none}
+.li{display:flex!important;gap:14px;align-items:center;border:0!important;border-bottom:1px dashed var(--line)!important;border-radius:0!important}
+.tile{background:#fff!important;color:var(--txt)!important;border:1px solid var(--line)!important;border-radius:16px!important;text-align:left;padding:16px}
+.top .dot{margin:0}.icons button{border:0!important}
+</style>
+<script type="module">
+import { getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged, updatePassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+const auth = getAuth(getApp()), $ = i => document.getElementById(i);
+const el = (tag, p, text = '', cls = '') => { const n = document.createElement(tag); n.textContent = text; n.className = cls; p.append(n); return n; };
+const btn = (p, text, run, cls = 'secondary') => { const b = el('button', p, text, cls); b.onclick = run; b.style.cssText = 'display:block;width:100%;margin:8px 0;text-align:left'; return b; };
+document.head.insertAdjacentHTML('beforeend', '<style>#s-home .hero,#s-home .cats,#s-home>h3,#s-home>h1,#s-home>p,#examPosts,#me{display:none!important}.row2{display:flex;gap:10px;overflow-x:auto}.row2>*{flex:0 0 72%}</style>');
+document.body.insertAdjacentHTML('beforeend', '<div id="pg" class="hidden" style="position:fixed;left:0;right:0;top:0;bottom:60px;z-index:14;background:var(--bg);overflow:auto;padding:16px"></div>');
+const pg = $('pg'), home = el('div', $('s-home'));
+$('s-home').prepend(home);
+const close = () => { pg.classList.add('hidden'); window.FOCUS.close(); $('study').classList.add('hidden'); $('page').classList.add('hidden'); };
+const section = id => { close(); ['home', 'courses', 'myPayments', 'exams', 'profile'].forEach(p => $('s-' + p).classList.toggle('hidden', p !== id)); scrollTo(0, 0); };
+const page = title => { close(); pg.textContent = ''; pg.classList.remove('hidden'); el('h2', pg, title); return pg; };
+const me = () => window.db.students.find(s => s.id.toLowerCase() === activeStudentKey());
+const mine = () => window.db.payments.filter(p => p.contact === activeStudentKey());
+const study = () => { close(); const c = [...document.querySelectorAll('.cats .cat')].at(-1); c.click(); };
+const card = (p, c) => { const d = el('div', p, '', 'card'); if (c.img) el('img', d, '', 'qimg').src = c.img; el('b', d, c.title); btn(d, 'বিস্তারিত দেখুন', () => window.FOCUS.open(c.id)); };
+const dot = (i, c) => `<span class="dot" style="background:${c}">${i}</span>`;
+const icon = (p, i, c, text, run, cls) => { const x = btn(p, '', run, cls); x.style.cssText = ''; x.innerHTML = dot(i, c); el('span', x, text); return x; };
+let tab = 'up';
+function drawHome() {
+  home.textContent = '';
+  const acc = me(), all = window.FOCUS.items(), courses = all.filter(i => i.price !== undefined);
+  const top = el('div', home, '', 'top'), who = el('div', top, '', 'row'); who.style.justifyContent = 'flex-start';
+  if (acc?.photo) { const i = el('img', who); i.src = acc.photo; i.style.cssText = 'width:52px;height:52px;border-radius:50%;object-fit:cover'; } else who.insertAdjacentHTML('beforeend', dot('👤', '#fff'));
+  const nm = el('div', who); el('h3', nm, 'হ্যালো, ' + (window.staffSession ? 'শিক্ষক' : acc?.name || 'শিক্ষার্থী') + ' !').style.margin = 0; el('div', nm, acc?.college || 'কলেজের নাম যোগ করুন', 'sub');
+  const tools = el('div', top, '', 'row'), year = el('select', tools);
+  for (const [y, t] of [['26', 'এইচএসসি ২৬'], ['27', 'এইচএসসি ২৭'], ['28', 'এইচএসসি ২৮']]) year.add(new Option(t, y));
+  year.value = localStorage.getItem('year') || '27'; year.onchange = () => { localStorage.setItem('year', year.value); window.FOCUS.open('h' + year.value); };
+  const act = el('div', tools);
+  el('button', act, '🔍', 'sm').onclick = () => { q.classList.toggle('hidden'); q.focus(); };
+  el('button', act, '🔔', 'sm').onclick = () => $('studentPostList').scrollIntoView();
+  const q = el('input', top, '', 'hidden'), found = el('div', top); q.placeholder = 'কোর্স খুঁজুন'; q.style.width = '100%';
+  q.oninput = () => { found.textContent = ''; if (q.value.trim()) courses.filter(c => c.title.toLowerCase().includes(q.value.trim().toLowerCase())).forEach(c => btn(found, c.title, () => window.FOCUS.open(c.id))); };
+  const g = el('div', home, '', 'icons');
+  icon(g, '📖', '#ffdcc2', 'আমার কোর্সসমূহ', myCourses); icon(g, '▶️', '#ffd0d0', 'ফ্রি ক্লাস', () => window.FOCUS.open('free'));
+  icon(g, '📊', '#ead6ff', 'লার্নিং রিপোর্ট', report); icon(g, '📝', '#d6e8ff', 'অনলাইন পরীক্ষা', () => section('exams')); icon(g, '🗓️', '#d5f5e0', 'রুটিন ও প্রশ্ন', study);
+  const banner = all.find(i => i.id === 'banner'); if (banner?.img) el('img', home, '', 'qimg').src = banner.img;
+  const tabs = el('div', home, '', 'nav');
+  for (const [k, t] of [['up', 'আপকামিং'], ['miss', 'মিসড']]) el('button', tabs, t, k === tab ? 'sm' : 'secondary sm').onclick = () => { tab = k; drawHome(); };
+  const rootOf = i => { while (i && i.price === undefined) i = all.find(x => x.id === i.parent); return i; };
+  const ok = new Set(mine().filter(x => x.status === 'approved').map(x => x.courseId));
+  const list = all.filter(i => i.date && (window.staffSession || rootOf(i)?.price === 0 || ok.has(rootOf(i)?.id)) && (tab === 'up') === (new Date(i.date) >= Date.now()) && (tab === 'up' || !localStorage.getItem('seen_' + i.id))).sort((a, b) => a.date.localeCompare(b.date));
+  for (const i of list.slice(0, 5)) btn(home, new Date(i.date).toLocaleString('bn-BD') + ' · ' + i.title, () => window.FOCUS.open(i.id));
+  if (!list.length) el('p', home, 'কোনো ক্লাস নেই', 'sub');
+  if (courses.length) { el('h3', home, 'তোমার জন্য কোর্স'); const r = el('div', home, '', 'row2'); courses.forEach(c => card(r, c)); btn(home, 'সব দেখুন', () => window.FOCUS.open('root')); }
+  el('h3', home, 'নোটিশ');
+}
+function myCourses() {
+  const p = page('আমার কোর্স'), list = mine();
+  for (const x of list) btn(p, x.courseTitle + (x.status === 'approved' ? ' · শুরু করুন' : ' · ' + x.status), () => window.FOCUS.items().some(i => i.id === x.courseId) ? window.FOCUS.open(x.courseId) : section('courses'));
+  if (!list.length) el('p', p, 'এখনো কোনো কোর্স কেনা হয়নি।');
+}
+function report() {
+  const p = page('লার্নিং রিপোর্ট'), subs = window.db.submissions;
+  el('p', p, 'জমা দেওয়া পরীক্ষা: ' + subs.length);
+  for (const s of subs) el('div', p, s.exam + ' · ' + s.count + ' পৃষ্ঠা · ' + s.time, 'pageitem');
+}
+function downloads() {
+  const p = page('ডাউনলোড'), all = window.FOCUS.items(), ok = new Set(mine().filter(x => x.status === 'approved').map(x => x.courseId));
+  const root = i => { while (i && i.price === undefined) i = all.find(x => x.id === i.parent); return i; };
+  const files = all.filter(i => (i.hasLink || /^https:\/\//i.test(i.link || '')) && (window.staffSession || !root(i) || root(i).price === 0 || ok.has(root(i).id)));
+  for (const f of files) { const a = el('a', p, '⬇️ ' + f.title, 'pageitem gold'); if (f.locked) { a.href = '#'; a.onclick = e => { e.preventDefault(); window.FOCUS.open(f.id); }; } else a.href = f.link; a.target = '_blank'; a.rel = 'noopener'; a.style.display = 'block'; }
+  if (!files.length) el('p', p, 'এখনো কোনো ফাইল নেই।');
+}
+const FIELDS = { name: 'নাম', klass: 'শ্রেণি', district: 'জেলা', college: 'কলেজ', version: 'ভার্সন', batch: 'ব্যাচ', board: 'শিক্ষা বোর্ড', roll: 'রোল', reg: 'রেজিস্ট্রেশন', address: 'ঠিকানা', guardian: 'অভিভাবকের নম্বর', social: 'সোশ্যাল লিংক' };
+function profile() {
+  const p = page('প্রোফাইল তথ্যাবলি'), acc = me();
+  if (!acc) return el('p', p, 'শিক্ষার্থী হিসেবে Login করুন।');
+  const inputs = {};
+  for (const k in FIELDS) { const w = el('div', p, '', 'field'); el('label', w, FIELDS[k]); inputs[k] = el('input', w); inputs[k].value = acc[k] || ''; }
+  btn(p, 'সেভ করুন', () => { for (const k in inputs) acc[k] = inputs[k].value.trim().replace(/[<>"]/g, ''); studentSession.name = acc.name; window.save(); toast('প্রোফাইল সেভ হয়েছে'); }, '');
+}
+function password() {
+  const p = page('পাসওয়ার্ড পরিবর্তন'), i = el('input', p); i.type = 'password'; i.placeholder = 'নতুন পাসওয়ার্ড (কমপক্ষে ৬)';
+  btn(p, 'বদলান', async () => { try { await updatePassword(auth.currentUser, i.value); toast('পাসওয়ার্ড বদলেছে'); } catch (e) { toast(e.code === 'auth/requires-recent-login' ? 'Logout করে আবার Login করে চেষ্টা করুন' : 'হয়নি'); } }, '');
+}
+const old = tp => { close(); $('btnTeacherPanel').click(); if (tp) document.querySelector(`[data-tpage="${tp}"]`).click(); };
+const inStudy = i => { study(); [...document.querySelectorAll('#study .nav button')][i]?.click(); };
+function teacher() {
+  const p = page('টিচার প্যানেল');
+  el('p', p, `শিক্ষার্থী ${window.db.students.length} · পেমেন্ট বাকি ${window.db.payments.filter(x => x.status === 'pending').length} · উত্তরপত্র ${window.db.submissions.length}`, 'sub');
+  const g = el('div', p, '', 'grid');
+  for (const [t, run] of [['📚 কোর্স, বিষয়, অধ্যায়', () => window.FOCUS.open('root')], ['🗂️ সব কনটেন্ট এডিট', allContent], ['🖼️ ব্যানার বদলান', bannerPage], ['📢 নোটিশ', () => inStudy(0)], ['🗓️ রুটিন ও প্রশ্নোত্তর', study], ['📝 নতুন পরীক্ষা', () => old('create')], ['⏱️ পরীক্ষা পরিচালনা', () => old('manage')], ['📄 উত্তরপত্র ও নম্বর', () => old('review')], ['💳 পেমেন্ট অনুমোদন', () => old('payments')], ['👥 শিক্ষার্থী তালিকা', students], ['🔒 নিরাপত্তা চালু করুন', () => window.secureAll()], ['🎨 নাম ও রঙ', () => { study(); [...document.querySelectorAll('#study .nav button')].at(-1).click(); }]]) btn(g, t, run, 'tile');
+}
+function allContent() {
+  const p = page('সব কনটেন্ট'), q = el('input', p), out = el('div', p); q.placeholder = 'খুঁজুন'; q.style.width = '100%';
+  const fill = () => { out.textContent = ''; for (const i of window.FOCUS.items().filter(i => i.id !== 'banner' && i.title.includes(q.value))) btn(out, '✏️ ' + i.title, () => window.FOCUS.open(i.id)); };
+  q.oninput = fill; fill();
+}
+function students() {
+  const p = page('শিক্ষার্থী তালিকা');
+  for (const s of window.db.students) el('div', p, `${s.name} · ${s.id} · ${s.college || ''} · অভিভাবক: ${s.guardian || 'নেই'}`, 'pageitem');
+}
+function bannerPage() {
+  const p = page('ব্যানার বদলান'); el('p', p, 'হোমে গেলে উপরে ছবি বাছাইয়ের ঘর পাবেন।');
+  const f = el('input', p); f.type = 'file'; f.accept = 'image/*'; f.onchange = () => window.setBanner(f.files[0]);
+}
+function more() {
+  const p = page('হ্যালো, ' + (window.staffSession ? 'শিক্ষক' : me()?.name || '') + ' !');
+  if (!auth.currentUser) return btn(p, 'Login', () => { close(); openStudentAuth(false); }, '');
+  const head = el('div', p, '', 'row'); el('span', head, 'একাউন্ট', 'sub'); el('button', head, 'লগ আউট', 'danger sm').onclick = () => { close(); signOut(auth); };
+  const row = (i, c, t, run) => icon(p, i, c, t, run, 'secondary li');
+  if (!window.staffSession) row('👤', '#ffe6d9', 'প্রোফাইল তথ্যাবলি', profile);
+  row('🔒', '#dde9ff', 'পাসওয়ার্ড পরিবর্তন', password);
+  if (window.staffSession) row('🧑‍🏫', '#d5f5e0', 'টিচার প্যানেল', teacher);
+  el('p', p, 'আমার আইটেম', 'sub'); row('📘', '#dde9ff', 'আমার কোর্সসমূহ', myCourses); row('🏆', '#fff1c7', 'আমার সার্টিফিকেটসমূহ', report);
+  el('p', p, 'পেমেন্ট', 'sub'); row('💳', '#d5f2f0', 'পেমেন্ট ও অর্ডার হিস্ট্রি', () => section('myPayments'));
+}
+const bar = $('bar'); bar.textContent = '';
+for (const [l, run] of [['ড্যাশবোর্ড', () => { section('home'); drawHome(); }], ['এক্সপ্লোর', () => { close(); window.FOCUS.open('root'); }], ['রিপোর্ট', report], ['ডাউনলোড', downloads], ['আরো', more]]) { const b = el('button', bar, l); b.onclick = () => { [...bar.children].forEach(x => x.className = x === b ? 'on' : ''); run(); }; }
+const base = window.renderStudentAll;
+window.renderStudentAll = () => { base(); drawHome(); };
+onAuthStateChanged(auth, () => pg.classList.add('hidden'));
+setInterval(() => { if (!$('s-home').classList.contains('hidden') && home.dataset.n !== String(window.FOCUS.items().length)) { home.dataset.n = window.FOCUS.items().length; drawHome(); } }, 1000);
+drawHome();
+</script>
+<script type="module">
+import { getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const fs = getFirestore(getApp()), $ = i => document.getElementById(i), start = Date.now();
+const el = (tag, p, text = '', cls = '') => { const n = document.createElement(tag); n.textContent = text; n.className = cls; p.append(n); return n; };
+const me = () => window.db.students.find(s => s.id.toLowerCase() === activeStudentKey());
+const courses = () => window.FOCUS.items().filter(i => i.price !== undefined);
+async function small(f, max) {
+  const i = await createImageBitmap(f), r = Math.min(1, max / Math.max(i.width, i.height)), c = document.createElement('canvas');
+  c.width = i.width * r; c.height = i.height * r; c.getContext('2d').drawImage(i, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', .7);
+}
+// কোর্স অনুযায়ী পরীক্ষা
+const w = el('div', $('t-create'), '', 'field'); el('label', w, 'কোন কোর্সের পরীক্ষা'); const sel = el('select', w);
+$('t-create').querySelector('h3').after(w);
+const fillSel = () => { const v = sel.value; sel.textContent = ''; sel.add(new Option('সব অনুমোদিত শিক্ষার্থী', '')); courses().forEach(c => sel.add(new Option(c.title, c.id))); sel.value = v; };
+sel.onfocus = fillSel; fillSel();
+const save = window.save;
+window.save = () => { if (window.staffSession) window.db.exams.forEach(e => { if (e.id >= start && e.courseId === undefined) e.courseId = sel.value; }); save(); };
+const exams = renderStudentExams;
+renderStudentExams = () => {
+  exams();
+  if (window.staffSession || !studentSession) return;
+  [...$('studentExamList').children].forEach((row, i) => {
+    const e = window.db.exams[i], b = row.querySelector('button');
+    if (!e?.courseId || !b || window.db.payments.some(p => p.courseId === e.courseId && p.contact === activeStudentKey() && p.status === 'approved')) return;
+    b.textContent = 'আগে এই কোর্সটি কিনুন'; b.disabled = false; b.onclick = () => window.FOCUS.open(e.courseId);
+  });
+};
+// শিক্ষক নম্বর দেবেন
+const teacherView = window.renderTeacherAll;
+window.renderTeacherAll = () => {
+  teacherView();
+  [...$('reviewList').children].forEach((row, i) => {
+    const s = window.db.submissions[i]; if (!s) return;
+    const n = el('input', row); n.placeholder = 'নম্বর'; n.value = s.marks || '';
+    const b = el('button', row, 'নম্বর সেভ', 'sm');
+    b.onclick = async () => { try { await setDoc(doc(fs, 'submissions', String(s.id)), { marks: n.value.trim() }, { merge: true }); toast('নম্বর সেভ হয়েছে'); } catch (e) { toast('হয়নি: ' + e.code); } };
+  });
+};
+window.setBanner = async file => { try { await setDoc(doc(fs, 'items', 'banner'), { id: 'banner', parent: '-', title: 'ব্যানার', img: await small(file, 900), at: 0 }); toast('ব্যানার সেভ হয়েছে'); } catch (e) { toast('হয়নি'); } };
+// প্রোফাইল ছবি ও সার্টিফিকেট
+const pg = $('pg');
+new MutationObserver(() => setTimeout(() => {
+  const title = pg.querySelector('h2')?.textContent;
+  if (pg.querySelector('.plus')) return;
+  if (title === 'প্রোফাইল তথ্যাবলি' && me()) {
+    const d = el('div', pg, '', 'field plus'); el('label', d, 'প্রোফাইল ছবি'); const f = el('input', d); f.type = 'file'; f.accept = 'image/*';
+    f.onchange = async () => { me().photo = await small(f.files[0], 300); window.save(); toast('ছবি সেভ হয়েছে'); };
+  }
+  if (title === 'লার্নিং রিপোর্ট') {
+    const d = el('div', pg, '', 'plus'); el('h3', d, 'নম্বর ও সার্টিফিকেট');
+    for (const s of window.db.submissions.filter(s => s.marks)) {
+      const c = el('div', d, '', 'card'); c.style.cssText = 'text-align:center;border:4px double var(--gold)';
+      el('h3', c, 'কৃতিত্ব সনদ'); el('p', c, (me()?.name || s.student) + ' · ' + s.exam + ' · প্রাপ্ত নম্বর: ' + s.marks); el('small', c, 'FOCUS ONLINE COURSE & EXAM');
+    }
+  }
+})).observe(pg, { childList: true });
+</script>
+<script type="module">
+import { getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const fs = getFirestore(getApp());
+const bad = e => toast('নিরাপত্তা সেভ হয়নি: ' + (e.code || e.message));
+// প্রশ্নের প্রতিটি পৃষ্ঠায় কোর্স ও খোলার সময়, আর প্রতি শিক্ষার্থীর কেনা কোর্সের তালিকা
+function lock() {
+  const jobs = [];
+  for (const e of window.db.exams) {
+    const openAt = e.openNow ? 0 : new Date(`${e.date}T${e.time}:00`).getTime();
+    for (const f of [...(e.mcq || []), ...(e.cq || [])]) if (f.page) jobs.push(setDoc(doc(fs, 'pages', f.page), { course: e.courseId || '', openAt }, { merge: true }));
+  }
+  const bought = {};
+  for (const p of window.db.payments) if (p.status === 'approved' && p.uid) (bought[p.uid] ||= new Set()).add(p.courseId);
+  for (const uid in bought) jobs.push(setDoc(doc(fs, 'access', uid), { ok: true, courses: [...bought[uid]] }));
+  return Promise.all(jobs);
+}
+const prev = window.save;
+window.save = () => { prev(); if (window.staffSession) lock().catch(bad); };
+window.secureAll = async () => {
+  try {
+    await lock();
+    for (const i of window.FOCUS.items()) if (!i.locked && i.price === undefined && window.FOCUS.paidRoot(i.parent)) await window.FOCUS.store(i);
+    toast('নিরাপত্তা চালু হয়েছে');
+  } catch (e) { bad(e); }
+};
+// পেমেন্ট অনুমোদনের আগে আসল কোর্স ও ফি দেখানো
+const view = window.renderTeacherAll;
+window.renderTeacherAll = () => {
+  view();
+  [...document.getElementById('teacherPaymentList').children].forEach((row, i) => {
+    const p = window.db.payments[i]; if (!p) return;
+    const c = window.FOCUS.items().find(x => x.id === p.courseId) || COURSES.find(x => x.id === p.courseId);
+    const d = document.createElement('div'); d.className = 'notice'; d.textContent = c ? `আসল কোর্স: ${c.title} · আসল ফি: ৳${c.price}` : 'সতর্কতা: এই কোর্স পাওয়া যায়নি'; row.append(d);
+  });
+};
+</script>
+
 </body>
 </html>
