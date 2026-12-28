@@ -1284,16 +1284,27 @@ document.getElementById('logoutStudentBtn').addEventListener('click', () => box.
 document.querySelector('header .danger:last-of-type')?.addEventListener('click', () => box.classList.add('hidden'));
 </script>
 <style>
-:root{--bg:#fff;--panel:#fff;--panel2:#f6f7f9;--gold:#17a455;--txt:#1b2132;--muted:#6b7280;--line:#e7e9ee;--green:#128a46}
-header{display:none!important}button{color:#fff}button.secondary{color:var(--txt);border-color:var(--line);background:#fff}
-.card,.pageitem,.modal>div,.stat{background:#fff;border:1px solid var(--line);color:var(--txt)}.notice{background:#fff6e5;border-color:#f3d596}
-#bar{background:#fff!important;border-top:1px solid var(--line)}#bar button{background:none;color:#8a909c;font-size:12px;padding:8px 2px}#bar button.on{color:#17a455}
-.top{margin:-16px -16px 12px;padding:20px 16px 14px;background:linear-gradient(#ffe9da,#ffd3b0)}.top select,.top button{background:#fff8;color:var(--txt);border:0}
-.icons{display:flex;gap:6px;overflow-x:auto}.icons button{border:0!important;background:none!important;color:var(--txt);font-size:12px;font-weight:600;min-width:84px;padding:4px}
+:root{--bg:#101c33;--panel:#243a5e;--panel2:#1a2c49;--gold:#f2c24f;--txt:#eef2fb;--muted:#b8c6e0;--green:#5fe39a;--red:#ff8585;--line:#52698f}
+body{background:var(--bg);color:var(--txt)}
+header{display:flex!important;background:#0b1526;border-bottom:1px solid #314765}
+button{background:var(--gold);color:#101c33}
+button.secondary{color:var(--txt);border-color:#8195b6;background:transparent}
+button.danger{background:#8f343e;color:#fff}
+button.ok{background:#237a52;color:#fff}
+.card,.pageitem,.modal>div,.stat{background:var(--panel);border:1px solid #314b70;color:var(--txt)}
+.pageitem{background:var(--panel2)}
+.notice{background:#493e22;border-color:#a98b3d;color:var(--txt)}
+#bar{background:#0b1526!important;border-top:1px solid #314765}
+#bar button{background:none;color:var(--muted);font-size:12px;padding:8px 2px}
+#bar button.on{color:var(--gold)}
+.top{margin:-16px -16px 12px;padding:20px 16px 14px;background:linear-gradient(180deg,#1d3354,#14243d);border-bottom:1px solid #314b70}
+.top select,.top button{background:#0b1526;color:var(--txt);border:1px solid #48648d}
+.icons{display:flex;gap:6px;overflow-x:auto}
+.icons button{border:0!important;background:none!important;color:var(--txt);font-size:12px;font-weight:600;min-width:84px;padding:4px}
 .dot{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;margin:auto;font-size:24px;flex:none}
-.li{display:flex!important;gap:14px;align-items:center;border:0!important;border-bottom:1px dashed var(--line)!important;border-radius:0!important}
-.tile{background:#fff!important;color:var(--txt)!important;border:1px solid var(--line)!important;border-radius:16px!important;text-align:left;padding:16px}
-.top .dot{margin:0}.icons button{border:0!important}
+.li{display:flex!important;gap:14px;align-items:center;border:0!important;border-bottom:1px dashed #3e587e!important;border-radius:0!important}
+.tile{background:var(--panel2)!important;color:var(--txt)!important;border:1px solid #48648d!important;border-radius:16px!important;text-align:left;padding:16px}
+.top .dot{margin:0}
 </style>
 <script type="module">
 import { getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -1508,7 +1519,7 @@ window.renderTeacherAll = () => {
   });
 };
 </script>
-<!-- রেজাল্ট প্রকাশ ও সার্চ সিস্টেম -->
+<!-- রেজাল্ট প্রকাশ ও সার্চ সিস্টেম (Fixed) -->
 <script type="module">
 import { getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -1525,60 +1536,54 @@ const el = (tag, parent, text = '', cls = '') => {
   return n;
 };
 
-// রেজাল্ট দেখানোর জন্য আলাদা পাতা (Modal/Overlay)
 document.body.insertAdjacentHTML('beforeend', `
-  <div id="resultPage" class="hidden" style="position:fixed;left:0;right:0;top:0;bottom:60px;z-index:16;background:var(--bg);overflow:auto;padding:16px">
+  <div id="resultPage" class="hidden" style="position:fixed;inset:0;z-index:30;background:var(--bg);overflow:auto;padding:16px 16px 84px">
     <div style="max-width:800px;margin:auto">
       <div class="row" style="margin-bottom:12px">
         <button id="closeResultPage" class="secondary sm">← ফিরে যান</button>
         <h3 style="margin:0">🏆 পরীক্ষার ফলাফল</h3>
       </div>
 
-      <!-- সার্চ বক্স (সবাই দেখবে) -->
       <div class="card">
         <div class="field">
           <label>নাম বা রোল লিখে রেজাল্ট খুঁজুন</label>
-          <input id="resSearchInput" placeholder="যেমন: Rahim অথবা 101..." style="width:100%">
+          <input id="resSearchInput" placeholder="যেমন: ফাহিম অথবা 101...">
         </div>
         <div class="field">
           <label>পরীক্ষা অনুযায়ী ফিল্টার</label>
-          <select id="resExamFilter" style="width:100%"><option value="">সব পরীক্ষা</option></select>
+          <select id="resExamFilter"><option value="">সব পরীক্ষা</option></select>
         </div>
       </div>
 
-      <!-- শিক্ষকের রেজাল্ট প্রকাশের ফর্ম (শুধু টিচার দেখবে) -->
       <div id="resTeacherBox" class="card hidden">
         <h3 class="gold">নতুন রেজাল্ট প্রকাশ করুন</h3>
         <div class="field">
           <label>পরীক্ষার নাম</label>
-          <input id="resExamName" placeholder="যেমন: HSC 2027 – ভূগোল ২য় পত্র">
+          <input id="resExamName" placeholder="যেমন: পৌরনীতি ও সুশাসন – ১ম পত্র মডেল টেস্ট">
         </div>
         <div class="field">
-          <label>একসাথে অনেক রেজাল্ট দিন (প্রতি লাইনে: নাম, রোল, নম্বর, মেধা/মন্তব্য)</label>
-          <textarea id="resBulkInput" rows="5" placeholder="রাহিম আহমেদ, 101, 85, 1st&#10;করিম হাসান, 102, 78, 2nd&#10;সুমাইয়া আক্তার, 103, 72, A"></textarea>
+          <label>রেজাল্টের তালিকা (প্রতি লাইনে: নাম, রোল, নম্বর, মেধা/মন্তব্য)</label>
+          <textarea id="resBulkInput" rows="5" placeholder="ফাহিম, 101, 87/100, MCQ 29/30 · CQ 58/70 · ভুল (11)&#10;রাহিম, 102, 82/100, A+"></textarea>
         </div>
         <button id="publishResultBtn">রেজাল্ট প্রকাশ করুন</button>
         <p id="resPublishMsg" class="green"></p>
       </div>
 
-      <!-- রেজাল্ট লিস্ট -->
       <div id="resListContainer"></div>
     </div>
   </div>
 `);
 
 const page = $('resultPage');
-const closePage = () => page.classList.add('hidden');
-$('closeResultPage').onclick = closePage;
+$('closeResultPage').onclick = () => page.classList.add('hidden');
 
 function renderResults() {
   const teacher = !!window.staffSession;
   $('resTeacherBox').classList.toggle('hidden', !teacher);
 
-  // পরীক্ষা ফিল্টার আপডেট
   const filterSel = $('resExamFilter');
   const currentVal = filterSel.value;
-  const exams = [...new Set(allResults.map(r => r.exam))];
+  const exams = [...new Set(allResults.map(r => r.exam).filter(Boolean))];
   filterSel.innerHTML = '<option value="">সব পরীক্ষা</option>';
   exams.forEach(ex => filterSel.add(new Option(ex, ex)));
   filterSel.value = exams.includes(currentVal) ? currentVal : '';
@@ -1630,13 +1635,12 @@ function renderResults() {
       const del = el('button', d, 'মুছুন', 'danger sm');
       del.style.marginTop = '8px';
       del.onclick = async () => {
-        if (confirm(`${r.name}-এর রেজাল্ট মুছবেন?`)) {
-          try {
-            await deleteDoc(doc(fs, 'results', r.id));
-            toast('রেজাল্ট মুছে ফেলা হয়েছে');
-          } catch (e) {
-            toast('মুছা যায়নি: ' + e.code);
-          }
+        if (!confirm(`${r.name}-এর রেজাল্ট মুছবেন?`)) return;
+        try {
+          await deleteDoc(doc(fs, 'results', r.id));
+          toast('রেজাল্ট মুছে ফেলা হয়েছে');
+        } catch (e) {
+          toast('মুছা যায়নি: ' + (e.code || e.message));
         }
       };
     }
@@ -1651,14 +1655,14 @@ function openResultPage() {
 $('resSearchInput').oninput = renderResults;
 $('resExamFilter').onchange = renderResults;
 
-// শিক্ষক রেজাল্ট পাবলিশ করবেন
 $('publishResultBtn').onclick = async () => {
-  if (!window.staffSession) return;
+  if (!window.staffSession) return toast('আগে Teacher Login করুন');
   const exam = $('resExamName').value.trim().replace(/[<>"]/g, '');
   const raw = $('resBulkInput').value.trim();
   if (!exam || !raw) return toast('পরীক্ষার নাম এবং রেজাল্টের তালিকা দিন');
 
-  const lines = raw.split('\n').map(l => l.trim()).filter(Boolean);
+  const lines = raw.split('
+').map(l => l.trim()).filter(Boolean);
   $('resPublishMsg').textContent = 'প্রকাশ হচ্ছে...';
   try {
     let count = 0;
@@ -1666,11 +1670,16 @@ $('publishResultBtn').onclick = async () => {
       const parts = line.split(',').map(p => p.trim().replace(/[<>"]/g, ''));
       const name = parts[0];
       if (!name) continue;
-      const roll = parts[1] || '';
-      const marks = parts[2] || '-';
-      const grade = parts[3] || '';
-      const id = 'res_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
-      await setDoc(doc(fs, 'results', id), { id, exam, name, roll, marks, grade, at: Date.now() });
+      const id = 'res_' + Date.now() + '_' + count + '_' + Math.random().toString(36).slice(2, 6);
+      await setDoc(doc(fs, 'results', id), {
+        id,
+        exam,
+        name,
+        roll: parts[1] || '',
+        marks: parts[2] || '-',
+        grade: parts.slice(3).join(', ') || '',
+        at: Date.now()
+      });
       count++;
     }
     $('resBulkInput').value = '';
@@ -1678,28 +1687,25 @@ $('publishResultBtn').onclick = async () => {
     toast('রেজাল্ট প্রকাশ সম্পন্ন');
   } catch (e) {
     $('resPublishMsg').textContent = '';
-    toast('সেভ হয়নি: ' + (e.code || e.message));
+    toast('প্রকাশ হয়নি: ' + (e.code || e.message));
   }
 };
 
-// Firebase থেকে রিয়েল-টাইম রেজাল্ট লোড
 onSnapshot(collection(fs, 'results'), snap => {
   allResults = snap.docs.map(d => d.data()).sort((a, b) => (b.at || 0) - (a.at || 0));
   if (!page.classList.contains('hidden')) renderResults();
 }, e => console.warn('results error:', e.code));
 
-// Teacher Panel-এ বাটন যুক্ত করা
 const tBtn = el('button', $('teacherView'), '🏆 রেজাল্ট প্রকাশ ও পরিচালনা');
 tBtn.style.marginLeft = '8px';
 tBtn.onclick = openResultPage;
 
-// হোম পেজে স্টুডেন্টের জন্য "রেজাল্ট" আইকন যুক্ত করা
 const addHomeBtn = () => {
   const icons = document.querySelector('#s-home .icons');
   if (icons && !document.getElementById('homeResultBtn')) {
     const b = document.createElement('button');
     b.id = 'homeResultBtn';
-    b.innerHTML = `<span class="dot" style="background:#fff1c7">🏆</span><span>রেজাল্ট</span>`;
+    b.innerHTML = `<span class="dot" style="background:#344f77">🏆</span><span>রেজাল্ট</span>`;
     b.onclick = openResultPage;
     icons.append(b);
   }
