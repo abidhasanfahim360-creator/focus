@@ -1508,6 +1508,205 @@ window.renderTeacherAll = () => {
   });
 };
 </script>
+<!-- রেজাল্ট প্রকাশ ও সার্চ সিস্টেম -->
+<script type="module">
+import { getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const fs = getFirestore(getApp());
+const $ = id => document.getElementById(id);
+let allResults = [];
+
+const el = (tag, parent, text = '', cls = '') => {
+  const n = document.createElement(tag);
+  n.textContent = text;
+  n.className = cls;
+  parent.append(n);
+  return n;
+};
+
+// রেজাল্ট দেখানোর জন্য আলাদা পাতা (Modal/Overlay)
+document.body.insertAdjacentHTML('beforeend', `
+  <div id="resultPage" class="hidden" style="position:fixed;left:0;right:0;top:0;bottom:60px;z-index:16;background:var(--bg);overflow:auto;padding:16px">
+    <div style="max-width:800px;margin:auto">
+      <div class="row" style="margin-bottom:12px">
+        <button id="closeResultPage" class="secondary sm">← ফিরে যান</button>
+        <h3 style="margin:0">🏆 পরীক্ষার ফলাফল</h3>
+      </div>
+
+      <!-- সার্চ বক্স (সবাই দেখবে) -->
+      <div class="card">
+        <div class="field">
+          <label>নাম বা রোল লিখে রেজাল্ট খুঁজুন</label>
+          <input id="resSearchInput" placeholder="যেমন: Rahim অথবা 101..." style="width:100%">
+        </div>
+        <div class="field">
+          <label>পরীক্ষা অনুযায়ী ফিল্টার</label>
+          <select id="resExamFilter" style="width:100%"><option value="">সব পরীক্ষা</option></select>
+        </div>
+      </div>
+
+      <!-- শিক্ষকের রেজাল্ট প্রকাশের ফর্ম (শুধু টিচার দেখবে) -->
+      <div id="resTeacherBox" class="card hidden">
+        <h3 class="gold">নতুন রেজাল্ট প্রকাশ করুন</h3>
+        <div class="field">
+          <label>পরীক্ষার নাম</label>
+          <input id="resExamName" placeholder="যেমন: HSC 2027 – ভূগোল ২য় পত্র">
+        </div>
+        <div class="field">
+          <label>একসাথে অনেক রেজাল্ট দিন (প্রতি লাইনে: নাম, রোল, নম্বর, মেধা/মন্তব্য)</label>
+          <textarea id="resBulkInput" rows="5" placeholder="রাহিম আহমেদ, 101, 85, 1st&#10;করিম হাসান, 102, 78, 2nd&#10;সুমাইয়া আক্তার, 103, 72, A"></textarea>
+        </div>
+        <button id="publishResultBtn">রেজাল্ট প্রকাশ করুন</button>
+        <p id="resPublishMsg" class="green"></p>
+      </div>
+
+      <!-- রেজাল্ট লিস্ট -->
+      <div id="resListContainer"></div>
+    </div>
+  </div>
+`);
+
+const page = $('resultPage');
+const closePage = () => page.classList.add('hidden');
+$('closeResultPage').onclick = closePage;
+
+function renderResults() {
+  const teacher = !!window.staffSession;
+  $('resTeacherBox').classList.toggle('hidden', !teacher);
+
+  // পরীক্ষা ফিল্টার আপডেট
+  const filterSel = $('resExamFilter');
+  const currentVal = filterSel.value;
+  const exams = [...new Set(allResults.map(r => r.exam))];
+  filterSel.innerHTML = '<option value="">সব পরীক্ষা</option>';
+  exams.forEach(ex => filterSel.add(new Option(ex, ex)));
+  filterSel.value = exams.includes(currentVal) ? currentVal : '';
+
+  const q = $('resSearchInput').value.trim().toLowerCase();
+  const selExam = filterSel.value;
+
+  const filtered = allResults.filter(r => {
+    const matchExam = !selExam || r.exam === selExam;
+    const matchQuery = !q ||
+      (r.name || '').toLowerCase().includes(q) ||
+      (r.roll || '').toLowerCase().includes(q) ||
+      (r.exam || '').toLowerCase().includes(q);
+    return matchExam && matchQuery;
+  });
+
+  const box = $('resListContainer');
+  box.innerHTML = '';
+
+  if (!allResults.length) {
+    el('div', box, 'এখনো কোনো রেজাল্ট প্রকাশ করা হয়নি।', 'card sub');
+    return;
+  }
+  if (!q && !selExam && !teacher) {
+    el('div', box, 'উপরের সার্চ বক্সে তোমার নাম বা রোল লিখে রেজাল্ট দেখো।', 'notice');
+    return;
+  }
+  if (!filtered.length) {
+    el('div', box, 'এই নাম বা রোলে কোনো রেজাল্ট পাওয়া যায়নি।', 'card sub');
+    return;
+  }
+
+  filtered.forEach(r => {
+    const d = el('div', box, '', 'pageitem');
+    d.innerHTML = `
+      <div class="row">
+        <div>
+          <b style="font-size:16px">${r.name}</b>
+          ${r.roll ? `<span class="pill">রোল: ${r.roll}</span>` : ''}
+          <div class="sub">${r.exam}</div>
+        </div>
+        <div style="text-align:right">
+          <b class="green" style="font-size:18px">${r.marks}</b>
+          ${r.grade ? `<div class="gold" style="font-size:12px"><b>${r.grade}</b></div>` : ''}
+        </div>
+      </div>
+    `;
+    if (teacher) {
+      const del = el('button', d, 'মুছুন', 'danger sm');
+      del.style.marginTop = '8px';
+      del.onclick = async () => {
+        if (confirm(`${r.name}-এর রেজাল্ট মুছবেন?`)) {
+          try {
+            await deleteDoc(doc(fs, 'results', r.id));
+            toast('রেজাল্ট মুছে ফেলা হয়েছে');
+          } catch (e) {
+            toast('মুছা যায়নি: ' + e.code);
+          }
+        }
+      };
+    }
+  });
+}
+
+function openResultPage() {
+  page.classList.remove('hidden');
+  renderResults();
+}
+
+$('resSearchInput').oninput = renderResults;
+$('resExamFilter').onchange = renderResults;
+
+// শিক্ষক রেজাল্ট পাবলিশ করবেন
+$('publishResultBtn').onclick = async () => {
+  if (!window.staffSession) return;
+  const exam = $('resExamName').value.trim().replace(/[<>"]/g, '');
+  const raw = $('resBulkInput').value.trim();
+  if (!exam || !raw) return toast('পরীক্ষার নাম এবং রেজাল্টের তালিকা দিন');
+
+  const lines = raw.split('\n').map(l => l.trim()).filter(Boolean);
+  $('resPublishMsg').textContent = 'প্রকাশ হচ্ছে...';
+  try {
+    let count = 0;
+    for (const line of lines) {
+      const parts = line.split(',').map(p => p.trim().replace(/[<>"]/g, ''));
+      const name = parts[0];
+      if (!name) continue;
+      const roll = parts[1] || '';
+      const marks = parts[2] || '-';
+      const grade = parts[3] || '';
+      const id = 'res_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+      await setDoc(doc(fs, 'results', id), { id, exam, name, roll, marks, grade, at: Date.now() });
+      count++;
+    }
+    $('resBulkInput').value = '';
+    $('resPublishMsg').textContent = `সফলভাবে ${count} জনের রেজাল্ট প্রকাশ হয়েছে!`;
+    toast('রেজাল্ট প্রকাশ সম্পন্ন');
+  } catch (e) {
+    $('resPublishMsg').textContent = '';
+    toast('সেভ হয়নি: ' + (e.code || e.message));
+  }
+};
+
+// Firebase থেকে রিয়েল-টাইম রেজাল্ট লোড
+onSnapshot(collection(fs, 'results'), snap => {
+  allResults = snap.docs.map(d => d.data()).sort((a, b) => (b.at || 0) - (a.at || 0));
+  if (!page.classList.contains('hidden')) renderResults();
+}, e => console.warn('results error:', e.code));
+
+// Teacher Panel-এ বাটন যুক্ত করা
+const tBtn = el('button', $('teacherView'), '🏆 রেজাল্ট প্রকাশ ও পরিচালনা');
+tBtn.style.marginLeft = '8px';
+tBtn.onclick = openResultPage;
+
+// হোম পেজে স্টুডেন্টের জন্য "রেজাল্ট" আইকন যুক্ত করা
+const addHomeBtn = () => {
+  const icons = document.querySelector('#s-home .icons');
+  if (icons && !document.getElementById('homeResultBtn')) {
+    const b = document.createElement('button');
+    b.id = 'homeResultBtn';
+    b.innerHTML = `<span class="dot" style="background:#fff1c7">🏆</span><span>রেজাল্ট</span>`;
+    b.onclick = openResultPage;
+    icons.append(b);
+  }
+};
+setInterval(addHomeBtn, 800);
+addHomeBtn();
+</script>
 
 </body>
 </html>
