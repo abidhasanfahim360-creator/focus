@@ -1,0 +1,1718 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101c33">
+<title>FOCUS ONLINE COURSE & EXAM</title>
+<style>
+:root{--bg:#101c33;--panel:#243a5e;--panel2:#1a2c49;--gold:#f2c24f;--txt:#eef2fb;--muted:#b8c6e0;--green:#5fe39a;--red:#ff8585;--line:#52698f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px "Noto Sans Bengali","Hind Siliguri",system-ui,sans-serif;line-height:1.6}
+header{position:sticky;top:0;z-index:5;background:#0b1526;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:1px solid #314765}
+main{max-width:1020px;margin:auto;padding:16px}
+button,input,select,textarea{font:inherit;border-radius:9px;padding:10px;border:1px solid #9aabc5}
+button{background:var(--gold);color:#101c33;font-weight:700;cursor:pointer;border:0}
+button.secondary{background:transparent;color:var(--txt);border:1px solid #8195b6}
+button.danger{background:#8f343e;color:#fff}
+button.ok{background:#237a52;color:#fff}
+button.sm{padding:6px 10px;font-size:13px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.switch{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.switch button.active{outline:2px solid #fff}
+.card{background:var(--panel);border:1px solid #314b70;border-radius:15px;padding:16px;margin:12px 0}
+.sub{color:var(--muted);font-size:13px}.pill{display:inline-block;border-radius:30px;padding:3px 10px;background:#344f77;color:#eaf1ff;font-size:12px}
+.green{color:var(--green)}.gold{color:var(--gold)}.red{color:var(--red)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.field{display:grid;gap:5px;margin:10px 0}.field input,.field select,.field textarea{width:100%;background:#fff;color:#14233a}
+.filebox{border:1px dashed #9db0d0;border-radius:10px;padding:12px;margin:8px 0}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(95px,1fr));gap:8px;margin-top:8px}
+.thumbs img{width:100%;height:105px;object-fit:cover;border-radius:8px;background:#fff}
+.nav{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.nav button{flex:1;min-width:115px}
+.stat{background:var(--panel2);padding:12px;border-radius:10px}.stat b{font-size:23px;display:block}
+.notice{background:#493e22;border:1px solid #a98b3d;padding:12px;border-radius:10px;margin:10px 0}
+.pageitem{padding:12px;border-radius:10px;background:#1a2c49;margin:8px 0}
+.qimg{width:100%;max-height:420px;object-fit:contain;background:#fff;border-radius:9px;margin:7px 0}
+.hidden{display:none!important}
+.modal{position:fixed;inset:0;background:#000b;z-index:20;display:grid;place-items:center;padding:18px}
+.modal>div{max-width:540px;width:100%;background:var(--panel);padding:20px;border-radius:16px;border:1px solid #48648d}
+.timer{font-size:32px;font-weight:800;color:var(--green);font-variant-numeric:tabular-nums}
+.toast{position:fixed;bottom:18px;right:18px;z-index:40;background:#0b1526;color:#fff;border:1px solid var(--gold);padding:12px 16px;border-radius:12px}
+.footer{color:var(--muted);font-size:12px;text-align:center;padding:24px}
+@media(min-width:700px){main{padding:24px}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}}
+</style>
+</head>
+<body>
+<header>
+  <div><strong>FOCUS ONLINE COURSE & EXAM</strong><div class="sub">Academic · Online Exam · Admission · Payment</div></div>
+  <div class="switch">
+    <span class="pill" id="roleBadge">STUDENT</span>
+    <button id="openStudentAuthBtn" class="sm">Student Login</button>
+    <button id="logoutStudentBtn" class="secondary sm hidden">Student Logout</button>
+    <button id="openStaffAuthBtn" class="secondary sm hidden">Staff Sign-In</button>
+    <button id="logoutStaffBtn" class="danger sm hidden">Staff Sign Out</button>
+  </div>
+</header>
+
+<main>
+  <!-- TEACHER VIEW (ONLY FOR CREATOR/ADMIN-ASSIGNED TEACHERS) -->
+  <section id="teacherView" class="hidden">
+    <div class="card">
+      <div class="row">
+        <div><b>Authorized Teacher Mode</b><div class="sub" id="teacherSessionInfo"></div></div>
+        <div class="switch">
+          <button id="btnTeacherPanel" class="active sm">Teacher Panel</button>
+          <button id="btnStudentPanel" class="secondary sm">Student View</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div><h2>Teacher Dashboard</h2><div class="sub">শুধুমাত্র Creator/Admin অনুমোদিত শিক্ষকদের জন্য</div></div>
+      <div class="row"><span class="pill green">Teacher Role</span><button id="resetDemo" class="danger sm hidden">Reset Data</button></div>
+    </div>
+
+    <div class="grid">
+      <div class="stat"><b id="statExams">0</b><span class="sub">মোট পরীক্ষা</span></div>
+      <div class="stat"><b id="statPosts">1</b><span class="sub">প্রকাশিত পোস্ট</span></div>
+      <div class="stat"><b id="statPendingPay">0</b><span class="sub">Pending পেমেন্ট</span></div>
+      <div class="stat"><b id="statSubs">0</b><span class="sub">জমা পড়া উত্তরপত্র</span></div>
+    </div>
+
+    <div class="nav">
+      <button data-tpage="create">নতুন পরীক্ষা</button>
+      <button data-tpage="manage" class="secondary">পরীক্ষা পরিচালনা</button>
+      <button data-tpage="payments" class="secondary">পেমেন্ট সেটিংস ও অনুমোদন</button>
+      <button data-tpage="roles" class="secondary hidden">Teacher Role বরাদ্দ</button>
+      <button data-tpage="posts" class="secondary">নোটিশ / পোস্ট</button>
+      <button data-tpage="review" class="secondary">উত্তরপত্র</button>
+    </div>
+
+    <section id="t-create" class="card">
+      <h3>নতুন Online Exam তৈরি করুন</h3>
+      <div class="two">
+        <div class="field"><label>পরীক্ষার নাম</label><input id="examName" value="HSC 2027 – ভূগোল ২য় পত্র পরীক্ষা"></div>
+        <div class="field"><label>Batch ও বিষয়</label><select id="examBatch"><option>HSC 2027 · মানবিক</option><option>HSC 2028 · মানবিক</option><option>HSC 2027 · বিজ্ঞান</option><option>HSC 2027 · ব্যবসায় শিক্ষা</option></select></div>
+      </div>
+      <div class="two">
+        <div class="field"><label>পরীক্ষার তারিখ</label><input id="examDate" type="date"></div>
+        <div class="field"><label>প্রশ্ন প্রকাশের সময়</label><input id="examTime" type="time" value="17:00"></div>
+      </div>
+      <div class="two">
+        <div class="field"><label>সময়সীমা (মিনিট)</label><select id="examDuration"><option value="20">২০</option><option value="30" selected>৩০</option><option value="40">৪০</option><option value="50">৫০</option><option value="60">৬০</option><option value="90">৯০<option><option value="150">১৫০</option></select></div>
+        <div class="field"><label>Tab / পেজ পরিবর্তনের নিয়ম</label><select id="tabLimit"><option value="1">১ বারেই Auto Submit</option><option value="2" selected>২ বার Warning, ৩য় বারে Submit</option><option value="3">৩ বার Warning, ৪র্থ বারে Submit</option></select></div>
+      </div>
+      <div class="two">
+        <div class="filebox"><b>MCQ প্রশ্নপত্র (ছবি)</b><input id="mcqFiles" type="file" accept="image/*" multiple><div id="mcqPreview" class="thumbs"></div></div>
+        <div class="filebox"><b>CQ প্রশ্নপত্র (ছবি)</b><input id="cqFiles" type="file" accept="image/*" multiple><div id="cqPreview" class="thumbs"></div></div>
+      </div>
+      <div class="two">
+        <div class="field"><label>উত্তর জমা</label><select id="answerMode"><option value="both">Camera + Choose File</option><option value="camera">Camera বাধ্যতামূলক</option><option value="file">Choose File বাধ্যতামূলক</option></select></div>
+        <div class="field"><label>নির্দেশনা</label><input id="examInstruction" value="প্রতিটি উত্তরপত্রের পৃষ্ঠা পরিষ্কারভাবে ছবি তুলে জমা দিন।"></div>
+      </div>
+      <div class="row"><button id="publishExam">পরীক্ষা Publish করুন</button><button id="startNow" class="secondary">এখনই Open করে Publish</button></div>
+      <p id="publishMsg" class="green"></p>
+    </section>
+
+    <section id="t-manage" class="card hidden"><h3>পরীক্ষা পরিচালনা</h3><div id="examListTeacher" class="sub">এখনো কোনো পরীক্ষা তৈরি হয়নি।</div></section>
+
+    <section id="t-payments" class="card hidden">
+      <h3>পেমেন্ট নম্বর ও সিস্টেম এডিট</h3>
+      <div class="two">
+        <div class="field"><label>bKash Number</label><input id="payBkash"></div>
+        <div class="field"><label>Nagad Number</label><input id="payNagad"></div>
+      </div>
+      <div class="two">
+        <div class="field"><label>Rocket Number</label><input id="payRocket"></div>
+        <div class="field"><label>Account Type</label><select id="payType"><option>Personal</option><option>Agent</option><option>Merchant</option></select></div>
+      </div>
+      <div class="field"><label>পেমেন্ট নির্দেশনা</label><textarea id="payNote" rows="2"></textarea></div>
+      <button id="savePaySettings">পেমেন্ট সেটিংস সেভ করুন</button>
+      <h3 style="margin-top:20px">Student পেমেন্ট অনুমোদন</h3>
+      <div id="teacherPaymentList" class="sub">এখনো কোনো পেমেন্ট রিকোয়েস্ট আসেনি।</div>
+    </section>
+
+    <section id="t-roles" class="card hidden">
+      <h3>Teacher Role বরাদ্দ (Admin / Creator)</h3>
+      <p class="sub">শুধুমাত্র এখানে অনুমোদিত ইমেইল বা কন্ট্যাক্ট দিয়ে Teacher প্যানেলে প্রবেশ করা যাবে।</p>
+      <div class="two">
+        <div class="field"><label>শিক্ষকের ইমেইল বা নম্বর</label><input id="newTeacherContact" placeholder="teacher2@focus.com"></div>
+        <div class="field"><label>Access Pin (optional)</label><input id="newTeacherPin" placeholder="যেমন: 4321"></div>
+      </div>
+      <button id="grantTeacherRole">Teacher Role দিন</button>
+      <div id="teacherRoleList" style="margin-top:14px"></div>
+    </section>
+
+    <section id="t-posts" class="card hidden">
+      <h3>নোটিশ / কোর্স / পরীক্ষা / ফলাফল পোস্ট</h3>
+      <div class="field"><label>ধরন</label><select id="postType"><option>নোটিশ</option><option>কোর্স</option><option>পরীক্ষা</option><option>ফলাফল</option></select></div>
+      <div class="field"><label>শিরোনাম</label><input id="postTitle" placeholder="পোস্টের শিরোনাম"></div>
+      <div class="field"><label>বিস্তারিত</label><textarea id="postText" rows="2" placeholder="বিস্তারিত লিখুন"></textarea></div>
+      <button id="addPost">প্রকাশ করুন</button>
+      <div id="postList"></div>
+    </section>
+
+    <section id="t-review" class="card hidden"><h3>Student উত্তরপত্র</h3><div id="reviewList" class="sub">এখনো কোনো উত্তর জমা পড়েনি।</div></section>
+  </section>
+
+  <!-- DEFAULT STUDENT VIEW -->
+  <section id="studentView">
+    <div class="row">
+      <div><h2>Student Dashboard</h2><div class="sub" id="studentSessionInfo">Login করলে নিজের কোর্স, পেমেন্ট ও পরীক্ষা ট্র্যাক করতে পারবেন</div></div>
+      <span class="pill green" id="studentStatusPill">Guest View</span>
+    </div>
+    <div class="nav">
+      <button data-spage="home">Home</button>
+      <button data-spage="courses" class="secondary">HSC কোর্স ও ব্যাচ</button>
+      <button data-spage="myPayments" class="secondary">আমার পেমেন্ট</button>
+      <button data-spage="exams" class="secondary">Online Exam</button>
+      <button data-spage="profile" class="secondary">Profile</button>
+    </div>
+
+    <section id="s-home" class="card">
+      <h3>FOCUS-এ স্বাগতম</h3>
+      <div class="grid">
+        <button data-spage="courses">কোর্স ও ব্যাচে ভর্তি</button>
+        <button data-spage="myPayments">পেমেন্ট স্ট্যাটাস</button>
+        <button data-spage="exams">চলমান Online Exam</button>
+        <button data-spage="profile">Student Profile</button>
+      </div>
+      <div id="studentPostList" style="margin-top:14px"></div>
+    </section>
+
+    <section id="s-courses" class="card hidden"><h3>HSC Courses & Exam Batches</h3><div id="courseCatalog" class="grid"></div></section>
+    <section id="s-myPayments" class="card hidden"><h3>আমার পেমেন্ট স্ট্যাটাস</h3><div id="studentPaymentList" class="sub">এখনো কোনো পেমেন্ট সাবমিট করা হয়নি।</div></section>
+    <section id="s-exams" class="card hidden"><h3>Online Exam</h3><div id="studentExamList" class="sub">পরীক্ষা লোড হচ্ছে...</div></section>
+    <section id="s-profile" class="card hidden">
+      <h3>Student Profile</h3>
+      <div class="field"><label>নাম</label><input id="pName" placeholder="তোমার নাম"></div>
+      <div class="field"><label>কলেজ</label><input id="pCollege" placeholder="কলেজের নাম"></div>
+      <div class="field"><label>Batch</label><select id="pBatch"><option>HSC 2027</option><option>HSC 2028</option></select></div>
+      <div class="field"><label>মোবাইল / ইমেইল</label><input id="pPhone" placeholder="01XXXXXXXXX বা email"></div>
+      <button id="saveProfile">সেভ করুন</button>
+    </section>
+  </section>
+
+  <div class="footer">FOCUS ONLINE COURSE & EXAM · GitHub Pages Ready</div>
+</main>
+
+<!-- STUDENT LOGIN / SIGN-UP MODAL -->
+<div id="studentAuthModal" class="modal hidden">
+  <div>
+    <h3>Student Login / Sign Up</h3>
+    <div class="nav">
+      <button id="tabStudentSignIn" type="button">Login</button>
+      <button id="tabStudentSignUp" type="button" class="secondary">Sign Up</button>
+    </div>
+    <div id="studentSignInBox">
+      <div class="field"><label>মোবাইল নম্বর বা ইমেইল</label><input id="sAuthId" placeholder="01XXXXXXXXX বা student@mail.com"></div>
+      <div class="field"><label>PIN / Password</label><input id="sAuthPin" type="password" placeholder="••••"></div>
+      <div class="row"><button id="doStudentSignIn">Login করুন</button><button id="closeStudentAuth" class="secondary">বাতিল</button></div>
+    </div>
+    <div id="studentSignUpBox" class="hidden">
+      <div class="field"><label>পূর্ণ নাম</label><input id="sRegName" placeholder="তোমার নাম"></div>
+      <div class="field"><label>কলেজ</label><input id="sRegCollege" placeholder="কলেজের নাম"></div>
+      <div class="field"><label>Batch</label><select id="sRegBatch"><option>HSC 2027</option><option>HSC 2028</option></select></div>
+      <div class="field"><label>মোবাইল নম্বর বা ইমেইল</label><input id="sRegId" placeholder="01XXXXXXXXX বা student@mail.com"></div>
+      <div class="field"><label>PIN / Password</label><input id="sRegPin" type="password" placeholder="কমপক্ষে ৬ অক্ষর"></div>
+      <div class="row"><button id="doStudentSignUp">Account তৈরি ও Login</button><button id="closeStudentAuth2" class="secondary">বাতিল</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- STAFF AUTH MODAL -->
+<div id="staffAuthModal" class="modal hidden">
+  <div>
+    <h3>Teacher Role Sign-In</h3>
+    <p class="sub">শুধুমাত্র Creator/Admin অনুমোদিত Teacher অ্যাকাউন্ট দিয়ে প্রবেশ করা যাবে।</p>
+    <div class="field"><label>Teacher Email / Contact</label><input id="staffEmail" placeholder="name@example.com"></div>
+    <div class="field"><label>PIN</label><input id="staffPin" type="password" placeholder="••••"></div>
+    <div class="row"><button id="doStaffLogin">Verify & Open</button><button id="closeStaffModal" class="secondary">বাতিল</button></div>
+  </div>
+</div>
+
+<!-- PAYMENT MODAL -->
+<div id="payModal" class="modal hidden">
+  <div>
+    <h3 id="payModalTitle">পেমেন্ট করুন</h3>
+    <div class="notice" id="payNumbersBox"></div>
+    <div class="field"><label>মাধ্যম</label><select id="payMethod"><option>bKash</option><option>Nagad</option><option>Rocket</option></select></div>
+    <div class="field"><label>যে নম্বর থেকে পাঠিয়েছেন</label><input id="paySender" placeholder="01XXXXXXXXX"></div>
+    <div class="field"><label>Transaction ID (TrxID)</label><input id="payTrx" placeholder="যেমন: 9X7K2L1P"></div>
+    <div class="row"><button id="submitPayment">পেমেন্ট সাবমিট করুন</button><button id="closePayModal" class="secondary">বাতিল</button></div>
+  </div>
+</div>
+
+<!-- WARNING MODAL -->
+<div id="warningModal" class="modal hidden">
+  <div>
+    <h2 class="gold">পরীক্ষা শুরু করার আগে সতর্কতা</h2>
+    <p>প্রশ্নপত্র খুললে Timer শুরু হবে। পরীক্ষা চলাকালে Tab/পেজ পরিবর্তন বা Back চাপলে Warning গণনা হবে। সীমা অতিক্রম করলে Auto Submit হতে পারে।</p>
+    <div class="row"><button id="confirmStart">আমি বুঝেছি, পরীক্ষা শুরু</button><button id="cancelStart" class="secondary">ফিরে যান</button></div>
+  </div>
+</div>
+
+<!-- LIVE EXAM MODAL -->
+<div id="examModal" class="modal hidden">
+  <div style="max-width:860px;max-height:92vh;overflow:auto">
+    <div class="row"><div><h2 id="liveExamTitle">Online Exam</h2><span class="sub" id="liveAnswerModeLabel"></span></div><div class="timer" id="timer">30:00</div></div>
+    <div class="notice sub" id="liveInstruction"></div>
+    <div id="liveQuestionPages"></div>
+    <h3>উত্তরপত্র জমা</h3>
+    <div class="two">
+      <div class="filebox" id="fileBox"><b>Choose File</b><input id="answerFiles" type="file" accept="image/*" multiple><div id="answerFileList" class="sub"></div></div>
+      <div class="filebox" id="cameraBox"><b>Camera দিয়ে ছবি তুলুন</b><video id="cameraVideo" autoplay playsinline style="width:100%;border-radius:9px;background:#080d16;max-height:220px"></video><canvas id="cameraCanvas" class="hidden"></canvas><div class="row"><button id="cameraStart" class="secondary">ক্যামেরা চালু</button><button id="capturePhoto">ছবি তুলুন</button></div><div id="capturedPhotos" class="thumbs"></div></div>
+    </div>
+    <div class="row"><span id="warningCount" class="sub">Tab warning: 0</span><button id="submitAnswer" class="ok">পরীক্ষা Submit করুন</button></div>
+  </div>
+</div>
+
+<!-- RESULT MODAL -->
+<div id="resultModal" class="modal hidden">
+  <div><h2 class="green">উত্তরপত্র জমা হয়েছে</h2><p id="resultText"></p><button id="closeResult">বন্ধ করুন</button></div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script>
+const KEY = 'focus_student_login_roles_v1';
+const COURSES = [
+  { id:'c-all', title:'মানবিক অল-সাবজেক্ট কোর্স', price:8000, desc:'সব বিষয়ের ১ম ও ২য় পত্র + লাইভ ক্লাস' },
+  { id:'c-ict', title:'বাংলা, ইংরেজি ও ICT', price:5000, desc:'তিনটি বিষয় একসাথে' },
+  { id:'c-batch', title:'HSC Exam Batch', price:7000, desc:'নিয়মিত মডেল টেস্ট ও এক্সাম' }
+];
+const CREATOR_SEED = [];
+
+window.db = {
+  teacherRoles: [...CREATOR_SEED],
+  students: [],
+  payment:{ bkash:'01700000000', nagad:'01800000000', rocket:'01900000000', type:'Personal', note:'Send Money করে TrxID দিন। Teacher অনুমোদন করলে Access পাবেন।' },
+  exams:[], payments:[], posts:[{ type:'নোটিশ', title:'Focus Online Course & Exam', text:'Student Login করে পেমেন্ট জমা দিন; Teacher অনুমোদন করলে Online Exam সক্রিয় হবে।' }], submissions:[]
+};
+window.staffSession = null;
+let studentSession = null, activeCourse=null, currentExam=null, timerInt=null, secondsLeft=0, tabWarnings=0, captured=[], cameraStream=null, examActive=false, suppressWarningUntil=0;
+const tempUrls=[];
+const $ = id => document.getElementById(id);
+function trackUrl(u){ tempUrls.push(u); return u; }
+function clearTempUrls(){ while(tempUrls.length) URL.revokeObjectURL(tempUrls.pop()); }
+window.save = function(){ try{ localStorage.setItem(KEY, JSON.stringify(window.db)); }catch(_){} };
+function load(){
+  try{
+    const r=localStorage.getItem(KEY);
+    if(r){
+      const p=JSON.parse(r);
+      window.db={...window.db,...p,
+        teacherRoles:(Array.isArray(p.teacherRoles)&&p.teacherRoles.length)?p.teacherRoles:[...CREATOR_SEED],
+        students:Array.isArray(p.students)?p.students:[],
+        exams:(p.exams||[]).map(e=>({...e, mcq:(e.mcq||[]).map(f=>({...f,url:''})), cq:(e.cq||[]).map(f=>({...f,url:''}))}))
+      };
+    }
+  }catch(_){}
+}
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.remove('hidden'); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.add('hidden'),2600); }
+const today=()=>{ const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+$('examDate').value = today();
+const activeStudentKey = () => studentSession ? studentSession.id.toLowerCase() : '';
+
+function openStudentAuth(signup=false){
+  $('studentSignInBox').classList.toggle('hidden',signup);
+  $('studentSignUpBox').classList.toggle('hidden',!signup);
+  $('tabStudentSignIn').classList.toggle('secondary',signup);
+  $('tabStudentSignUp').classList.toggle('secondary',!signup);
+  $('studentAuthModal').classList.remove('hidden');
+}
+$('openStudentAuthBtn').onclick=()=>openStudentAuth(false);
+$('tabStudentSignIn').onclick=()=>openStudentAuth(false);
+$('tabStudentSignUp').onclick=()=>openStudentAuth(true);
+$('closeStudentAuth').onclick=()=>$('studentAuthModal').classList.add('hidden');
+$('closeStudentAuth2').onclick=()=>$('studentAuthModal').classList.add('hidden');
+
+$('doStudentSignUp').onclick=()=>{
+  const name=$('sRegName').value.trim(), college=$('sRegCollege').value.trim(), batch=$('sRegBatch').value, id=$('sRegId').value.trim().toLowerCase(), pin=$('sRegPin').value.trim();
+  if(!name || !id || pin.length<4) return toast('নাম, মোবাইল/ইমেইল ও কমপক্ষে ৬ অক্ষরের PIN দিন');
+  if(window.db.students.some(s=>s.id.toLowerCase()===id)) return toast('এই আইডিতে অ্যাকাউন্ট আছে; Login করুন');
+  const acc={ id, pin, name, college, batch };
+  window.db.students.push(acc); window.save();
+  studentSession={ id:acc.id, name:acc.name };
+  $('studentAuthModal').classList.add('hidden');
+  syncHeader(); window.renderStudentAll(); toast('Student Account তৈরি ও Login হয়েছে');
+};
+$('doStudentSignIn').onclick=()=>{
+  const id=$('sAuthId').value.trim().toLowerCase(), pin=$('sAuthPin').value.trim();
+  const acc=window.db.students.find(s=>s.id.toLowerCase()===id && s.pin===pin);
+  if(!acc) return toast('ভুল মোবাইল/ইমেইল বা PIN');
+  studentSession={ id:acc.id, name:acc.name };
+  $('studentAuthModal').classList.add('hidden');
+  syncHeader(); window.renderStudentAll(); toast('Student Login সফল');
+};
+$('logoutStudentBtn').onclick=()=>{ studentSession=null; syncHeader(); window.renderStudentAll(); toast('Student Logout হয়েছে'); };
+
+$('openStaffAuthBtn').onclick=()=>{ $('staffEmail').value=''; $('staffPin').value=''; $('staffAuthModal').classList.remove('hidden'); };
+$('closeStaffModal').onclick=()=>$('staffAuthModal').classList.add('hidden');
+$('doStaffLogin').onclick=()=>{
+  const contact=$('staffEmail').value.trim().toLowerCase(), pin=$('staffPin').value.trim();
+  const assigned=window.db.teacherRoles.find(r=>r.contact.toLowerCase()===contact && (!r.pin || r.pin===pin));
+  if(!assigned) return toast('অনুমোদিত Teacher Role নেই');
+  window.staffSession={ contact:assigned.contact, isCreator:!!assigned.isCreator };
+  $('staffAuthModal').classList.add('hidden');
+  $('teacherSessionInfo').textContent=`${window.staffSession.contact}${window.staffSession.isCreator?' · Creator/Admin':''}`;
+  syncHeader(); switchPanel('teacher'); toast('Teacher Panel খোলা হয়েছে');
+};
+$('logoutStaffBtn').onclick=()=>{ window.staffSession=null; syncHeader(); switchPanel('student'); toast('Staff Sign Out হয়েছে'); };
+
+function syncHeader(){
+  const isT = !!window.staffSession;
+  $('roleBadge').textContent = isT ? 'TEACHER' : (studentSession ? 'STUDENT LOGGED IN' : 'STUDENT');
+  $('openStaffAuthBtn').classList.toggle('hidden', isT);
+  $('logoutStaffBtn').classList.toggle('hidden', !isT);
+  $('openStudentAuthBtn').classList.toggle('hidden', !!studentSession);
+  $('logoutStudentBtn').classList.toggle('hidden', !studentSession);
+  $('studentStatusPill').textContent = studentSession ? studentSession.name : 'Guest View';
+}
+function switchPanel(target){
+  const isT = target==='teacher' && !!window.staffSession;
+  $('teacherView').classList.toggle('hidden',!isT); $('studentView').classList.toggle('hidden',isT);
+  $('btnTeacherPanel').classList.toggle('active',isT); $('btnTeacherPanel').classList.toggle('secondary',!isT);
+  $('btnStudentPanel').classList.toggle('active',!isT); $('btnStudentPanel').classList.toggle('secondary',isT);
+  if(isT) window.renderTeacherAll(); else window.renderStudentAll();
+}
+$('btnTeacherPanel').onclick=()=>switchPanel('teacher');
+$('btnStudentPanel').onclick=()=>switchPanel('student');
+
+document.querySelectorAll('[data-tpage]').forEach(b=>b.onclick=()=>{ ['create','manage','payments','roles','posts','review'].forEach(p=>$('t-'+p).classList.toggle('hidden',p!==b.dataset.tpage)); document.querySelectorAll('[data-tpage]').forEach(x=>x.classList.toggle('secondary',x!==b)); });
+document.querySelectorAll('[data-spage]').forEach(b=>b.onclick=()=>{ ['home','courses','myPayments','exams','profile'].forEach(p=>$('s-'+p).classList.toggle('hidden',p!==b.dataset.spage)); document.querySelectorAll('[data-spage]').forEach(x=>x.classList.toggle('secondary',x!==b)); if(b.dataset.spage==='exams') renderStudentExams(); });
+
+function preview(input,target){ $(input).onchange=()=>{ const files=[...$(input).files]; $(target).innerHTML=''; files.forEach(f=>{ const d=document.createElement('div'); d.className='sub'; d.textContent=f.name; if(f.type.startsWith('image/')){ const im=document.createElement('img'); im.src=trackUrl(URL.createObjectURL(f)); d.prepend(im); } $(target).append(d); }); }; }
+preview('mcqFiles','mcqPreview'); preview('cqFiles','cqPreview');
+function filesMeta(id){ return [...$(id).files].map(f=>({ name:f.name, type:f.type, url:f.type.startsWith('image/')?trackUrl(URL.createObjectURL(f)):'' })); }
+function publish(openNow=false){
+  if(!window.staffSession) return;
+  const m=filesMeta('mcqFiles'), c=filesMeta('cqFiles');
+  if(!openNow && (!m.length || !c.length)){ $('publishMsg').textContent='MCQ এবং CQ—দুই অংশের অন্তত একটি করে পৃষ্ঠা যোগ করুন।'; return; }
+  window.db.exams.unshift({ id:Date.now(), name:$('examName').value.trim()||'নতুন পরীক্ষা', batch:$('examBatch').value, date:$('examDate').value, time:$('examTime').value, duration:+$('examDuration').value, limit:+$('tabLimit').value, mode:$('answerMode').value, instruction:$('examInstruction').value, mcq:m, cq:c, openNow });
+  window.save(); $('publishMsg').textContent='পরীক্ষা Publish হয়েছে।'; window.renderTeacherAll(); toast('পরীক্ষা Publish হয়েছে');
+}
+$('publishExam').onclick=()=>publish(false); $('startNow').onclick=()=>publish(true);
+
+function isOpen(e){ if(e.openNow) return true; const dt=new Date(`${e.date}T${e.time}:00`); return !Number.isNaN(dt.getTime()) && Date.now()>=dt.getTime(); }
+function hasApprovedPayment(){ const k=activeStudentKey(); return !!k && window.db.payments.some(p=>p.contact===k && p.status==='approved'); }
+
+window.renderTeacherAll = function(){
+  if(!window.staffSession) return;
+  const db = window.db;
+  $('statExams').textContent=db.exams.length; $('statPosts').textContent=db.posts.length;
+  $('statPendingPay').textContent=db.payments.filter(p=>p.status==='pending').length; $('statSubs').textContent=db.submissions.length;
+  $('payBkash').value=db.payment.bkash; $('payNagad').value=db.payment.nagad; $('payRocket').value=db.payment.rocket; $('payType').value=db.payment.type; $('payNote').value=db.payment.note;
+
+  const eBox=$('examListTeacher'); eBox.innerHTML=db.exams.length?'':'এখনো কোনো পরীক্ষা তৈরি হয়নি।';
+  db.exams.forEach(e=>{
+    const d=document.createElement('div'); d.className='pageitem';
+    d.innerHTML=`<div class="row"><b>${e.name}</b><span class="pill green">${e.openNow?'Open Now':'Scheduled'}</span></div><div class="sub">${e.batch} · ${e.date} ${e.time} · ${e.duration} মিনিট · MCQ ${e.mcq.length} / CQ ${e.cq.length}</div>`;
+    const r=document.createElement('div'); r.className='row'; r.style.marginTop='8px';
+    const t=document.createElement('button'); t.className='secondary sm'; t.textContent=e.openNow?'Schedule-এ ফেরান':'এখনই Open করুন'; t.onclick=()=>{ e.openNow=!e.openNow; window.save(); window.renderTeacherAll(); };
+    const del=document.createElement('button'); del.className='danger sm'; del.textContent='মুছুন'; del.onclick=()=>{ db.exams=db.exams.filter(x=>x.id!==e.id); window.save(); window.renderTeacherAll(); };
+    r.append(t,del); d.append(r); eBox.append(d);
+  });
+
+  const pBox=$('teacherPaymentList'); pBox.innerHTML=db.payments.length?'':'এখনো কোনো পেমেন্ট রিকোয়েস্ট আসেনি।';
+  db.payments.forEach(p=>{
+    const d=document.createElement('div'); d.className='pageitem';
+    d.innerHTML=`<div class="row"><b>${p.studentName} (${p.courseTitle})</b><span class="pill">${p.status.toUpperCase()}</span></div><div class="sub">${p.method} · Sender: ${p.sender} · TrxID: <b>${p.trx}</b> · ৳${p.amount}</div>`;
+    const r=document.createElement('div'); r.className='row'; r.style.marginTop='8px';
+    const ok=document.createElement('button'); ok.className='ok sm'; ok.textContent='Approve'; ok.disabled=p.status==='approved'; ok.onclick=()=>{ p.status='approved'; window.save(); window.renderTeacherAll(); toast('পেমেন্ট Approved'); };
+    const no=document.createElement('button'); no.className='danger sm'; no.textContent='Reject'; no.disabled=p.status==='rejected'; no.onclick=()=>{ p.status='rejected'; window.save(); window.renderTeacherAll(); toast('পেমেন্ট Rejected'); };
+    r.append(ok,no); d.append(r); pBox.append(d);
+  });
+
+  const rBox=$('teacherRoleList'); rBox.innerHTML='';
+  db.teacherRoles.forEach(r=>{
+    const d=document.createElement('div'); d.className='pageitem row';
+    d.innerHTML=`<div><b>${r.contact}</b> <span class="pill">${r.isCreator?'Creator/Admin':'Teacher'}</span></div>`;
+    if(!r.isCreator){
+      const rm=document.createElement('button'); rm.className='danger sm'; rm.textContent='Role সরান';
+      rm.onclick=()=>{ db.teacherRoles=db.teacherRoles.filter(x=>x.contact!==r.contact); window.save(); window.renderTeacherAll(); toast('Teacher Role সরানো হয়েছে'); };
+      d.append(rm);
+    }
+    rBox.append(d);
+  });
+
+  $('postList').innerHTML=db.posts.map(p=>`<div class="pageitem"><span class="pill">${p.type||'নোটিশ'}</span><br><b>${p.title}</b><p>${p.text}</p></div>`).join('');
+  $('reviewList').innerHTML=db.submissions.length?db.submissions.map(s=>`<div class="pageitem"><b>${s.exam}</b> · ${s.student} · ${s.count} পৃষ্ঠা · ${s.auto?'Auto Submit':'Student Submit'} · ${s.time}</div>`).join(''):'এখনো কোনো উত্তর জমা পড়েনি।';
+};
+
+$('grantTeacherRole').onclick=()=>{
+  if(!window.staffSession) return;
+  const contact=$('newTeacherContact').value.trim().toLowerCase(), pin=$('newTeacherPin').value.trim();
+  if(!contact) return toast('ইমেইল বা নম্বর দিন');
+  window.db.teacherRoles=window.db.teacherRoles.filter(r=>r.contact.toLowerCase()!==contact);
+  window.db.teacherRoles.push({ contact, pin, isCreator:false });
+  $('newTeacherContact').value=''; $('newTeacherPin').value='';
+  window.save(); window.renderTeacherAll(); toast('Teacher Role যুক্ত হয়েছে');
+};
+$('savePaySettings').onclick=()=>{ if(!window.staffSession) return; window.db.payment={ bkash:$('payBkash').value.trim(), nagad:$('payNagad').value.trim(), rocket:$('payRocket').value.trim(), type:$('payType').value, note:$('payNote').value.trim() }; window.save(); toast('পেমেন্ট সেটিংস সেভ হয়েছে'); };
+$('addPost').onclick=()=>{ if(!window.staffSession||!$('postTitle').value.trim()) return toast('শিরোনাম লিখুন'); window.db.posts.unshift({ type:$('postType').value, title:$('postTitle').value.trim(), text:$('postText').value.trim() }); $('postTitle').value=''; $('postText').value=''; window.save(); window.renderTeacherAll(); toast('পোস্ট প্রকাশিত হয়েছে'); };
+
+window.renderStudentAll = function(){
+  const db = window.db;
+  const acc = studentSession ? db.students.find(s=>s.id.toLowerCase()===activeStudentKey()) : null;
+  $('studentSessionInfo').textContent = acc ? `${acc.name} · ${acc.batch} · ${acc.id}` : 'Login করলে নিজের কোর্স, পেমেন্ট ও পরীক্ষা ট্র্যাক করতে পারবেন';
+  $('pName').value = acc?.name || ''; $('pCollege').value = acc?.college || ''; $('pBatch').value = acc?.batch || 'HSC 2027'; $('pPhone').value = acc?.id || '';
+
+  $('studentPostList').innerHTML=db.posts.map(p=>`<div class="pageitem"><span class="pill">${p.type||'নোটিশ'}</span><br><b>${p.title}</b><p>${p.text}</p></div>`).join('');
+  const cBox=$('courseCatalog'); cBox.innerHTML='';
+  const k=activeStudentKey();
+  COURSES.forEach(c=>{
+    const mine=k?db.payments.find(p=>p.contact===k && p.courseId===c.id):null;
+    const d=document.createElement('div'); d.className='pageitem';
+    const badge=mine?.status==='approved'?'<span class="pill green">Approved</span>':mine?.status==='pending'?'<span class="pill gold">Pending</span>':mine?.status==='rejected'?'<span class="pill red">Rejected</span>':'<span class="pill">Not Paid</span>';
+    d.innerHTML=`<div class="row"><b>${c.title}</b>${badge}</div><p class="sub">${c.desc}</p><b class="gold">৳${c.price}</b>`;
+    const b=document.createElement('button'); b.style.marginTop='8px'; b.style.width='100%';
+    b.textContent = !studentSession ? 'Login করে পেমেন্ট করুন' : (mine?.status==='approved'?'ভর্তি সম্পন্ন':'পেমেন্ট করে ভর্তি হন');
+    b.disabled = mine?.status==='approved';
+    b.onclick = () => studentSession ? openPayModal(c) : openStudentAuth(false);
+    d.append(b); cBox.append(d);
+  });
+
+  const mineList=k?db.payments.filter(p=>p.contact===k):[];
+  $('studentPaymentList').innerHTML = !studentSession ? 'আগে Student Login করুন।' : (mineList.length ? mineList.map(p=>`<div class="pageitem"><b>${p.courseTitle}</b> · ৳${p.amount} · <span class="pill">${p.status}</span><div class="sub">${p.method} · TrxID: ${p.trx}</div></div>`).join('') : 'এখনো কোনো পেমেন্ট সাবমিট করা হয়নি।');
+  renderStudentExams();
+};
+
+function renderStudentExams(){
+  const eBox=$('studentExamList'); eBox.innerHTML='';
+  if(!window.db.exams.length){ eBox.textContent='এখনো কোনো পরীক্ষা প্রকাশিত হয়নি।'; return; }
+  const approved=hasApprovedPayment();
+  window.db.exams.forEach(e=>{
+    const open=isOpen(e);
+    const d=document.createElement('div'); d.className='pageitem';
+    d.innerHTML=`<div class="row"><b>${e.name}</b><span class="pill ${open?'green':''}">${open?'প্রশ্ন Open':'Upcoming'}</span></div><div class="sub">${e.batch} · ${e.date} ${e.time} · ${e.duration} মিনিট · MCQ ${e.mcq.length} / CQ ${e.cq.length}</div>`;
+    const b=document.createElement('button'); b.style.marginTop='8px';
+    if(!studentSession){ b.textContent='Student Login প্রয়োজন'; b.onclick=()=>openStudentAuth(false); }
+    else if(!approved){ b.textContent='Payment Approval প্রয়োজন'; b.disabled=true; }
+    else if(!open){ b.textContent='সময় হলে পরীক্ষা দিতে পারবে'; b.disabled=true; }
+    else { b.textContent='পরীক্ষায় প্রবেশ করুন'; b.onclick=()=>{ currentExam=e; $('warningModal').classList.remove('hidden'); }; }
+    d.append(b); eBox.append(d);
+  });
+}
+
+function openPayModal(course){ activeCourse=course; $('payModalTitle').textContent=`${course.title} — ৳${course.price}`; $('payNumbersBox').innerHTML=`<b>${window.db.payment.type} Numbers:</b><br>bKash: <b>${window.db.payment.bkash}</b> · Nagad: <b>${window.db.payment.nagad}</b> · Rocket: <b>${window.db.payment.rocket}</b><div class="sub" style="margin-top:6px">${window.db.payment.note}</div>`; $('paySender').value=''; $('payTrx').value=''; $('payModal').classList.remove('hidden'); }
+$('closePayModal').onclick=()=>$('payModal').classList.add('hidden');
+$('submitPayment').onclick=()=>{
+  if(!studentSession) return openStudentAuth(false);
+  const sender=$('paySender').value.trim(), trx=$('payTrx').value.trim();
+  if(!sender||!trx) return toast('Sender নম্বর ও TrxID দিন');
+  window.db.payments.unshift({ id:Date.now(), courseId:activeCourse.id, courseTitle:activeCourse.title, amount:activeCourse.price, studentName:studentSession.name, contact:activeStudentKey(), method:$('payMethod').value, sender, trx, status:'pending' });
+  window.save(); $('payModal').classList.add('hidden'); window.renderStudentAll(); toast('পেমেন্ট Pending-এ গেছে');
+};
+
+$('confirmStart').onclick=()=>{ $('warningModal').classList.add('hidden'); startExam(); };
+$('cancelStart').onclick=()=>$('warningModal').classList.add('hidden');
+
+function startExam(){
+  if(!currentExam) return;
+  examActive=true; tabWarnings=0; captured=[]; suppressWarningUntil=Date.now()+1500;
+  $('warningCount').textContent='Tab warning: 0'; $('liveExamTitle').textContent=currentExam.name; $('liveAnswerModeLabel').textContent='জমা দেওয়ার নিয়ম: '+currentExam.mode; $('liveInstruction').textContent=currentExam.instruction;
+  $('fileBox').classList.toggle('hidden',currentExam.mode==='camera'); $('cameraBox').classList.toggle('hidden',currentExam.mode==='file');
+  $('liveQuestionPages').innerHTML='';
+  [['MCQ',currentExam.mcq],['CQ',currentExam.cq]].forEach(([label,arr])=>{
+    const h=document.createElement('h3'); h.textContent=label+' প্রশ্নপত্র'; $('liveQuestionPages').append(h);
+    if(!arr.length){ const p=document.createElement('div'); p.className='sub'; p.textContent='(এই অংশের ফাইল যুক্ত করা হয়নি)'; $('liveQuestionPages').append(p); }
+    arr.forEach((f,i)=>{ const d=document.createElement('div'); d.className='pageitem'; d.textContent=`${label} — পৃষ্ঠা ${i+1}: ${f.name}`; if(f.url){ const im=document.createElement('img'); im.src=f.url; im.className='qimg'; d.append(im); } $('liveQuestionPages').append(d); });
+  });
+  secondsLeft=currentExam.duration*60; updateTimer(); clearInterval(timerInt);
+  timerInt=setInterval(()=>{ secondsLeft--; updateTimer(); if(secondsLeft<=0) submitExam(true); },1000);
+  $('examModal').classList.remove('hidden'); $('examModal').requestFullscreen?.().catch(()=>{}); history.pushState({exam:true},'','#exam-running');
+}
+function updateTimer(){ $('timer').textContent=`${String(Math.floor(secondsLeft/60)).padStart(2,'0')}:${String(secondsLeft%60).padStart(2,'0')}`; }
+function countWarning(reason){ if(!examActive||Date.now()<suppressWarningUntil) return; tabWarnings++; $('warningCount').textContent=`Tab warning: ${tabWarnings} (${reason})`; if(tabWarnings>=currentExam.limit+1){ submitExam(true); return; } suppressWarningUntil=Date.now()+1200; toast(`সতর্কবার্তা ${tabWarnings}: পরীক্ষা চলাকালে পেজ/Tab পরিবর্তন করবেন না।`); }
+document.addEventListener('visibilitychange',()=>{ if(document.hidden) countWarning('Tab changed'); });
+window.addEventListener('popstate',()=>{ if(examActive){ countWarning('Back button'); history.pushState({exam:true},'','#exam-running'); } });
+window.addEventListener('beforeunload',e=>{ if(examActive){ e.preventDefault(); e.returnValue='পরীক্ষা চলমান'; } });
+$('answerFiles').addEventListener('click',()=>{ suppressWarningUntil=Date.now()+5000; });
+$('answerFiles').onchange=()=>{ $('answerFileList').textContent=[...$('answerFiles').files].map(f=>f.name).join(' · ')||'কোনো ফাইল নির্বাচন হয়নি'; };
+$('cameraStart').onclick=async()=>{ suppressWarningUntil=Date.now()+5000; try{ cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false}); $('cameraVideo').srcObject=cameraStream; }catch(_){ toast('ক্যামেরা চালু হয়নি (HTTPS/localhost প্রয়োজন)'); } };
+$('capturePhoto').onclick=()=>{ const v=$('cameraVideo'); if(!v.videoWidth) return toast('আগে ক্যামেরা চালু করুন'); const c=$('cameraCanvas'); c.width=v.videoWidth; c.height=v.videoHeight; c.getContext('2d').drawImage(v,0,0); const url=c.toDataURL('image/jpeg',.82); captured.push(url); const im=document.createElement('img'); im.src=url; $('capturedPhotos').append(im); };
+$('submitAnswer').onclick=()=>{ const fCount=[...$('answerFiles').files].length, cCount=captured.length, modeVal=currentExam.mode; if(modeVal==='file'&&!fCount) return toast('Choose File বাধ্যতামূলক'); if(modeVal==='camera'&&!cCount) return toast('Camera ছবি বাধ্যতামূলক'); if(!(fCount+cCount)) return toast('আগে উত্তরপত্রের পৃষ্ঠা যোগ করুন'); submitExam(false,fCount+cCount); };
+function submitExam(auto=false,n=0){
+  if(!examActive) return; examActive=false; clearInterval(timerInt); timerInt=null;
+  if(cameraStream){ cameraStream.getTracks().forEach(t=>t.stop()); cameraStream=null; }
+  const count=n||([...$('answerFiles').files].length+captured.length);
+  window.db.submissions.unshift({ exam:currentExam.name, student:studentSession?.name||'Student', count, auto, time:new Date().toLocaleString('bn-BD') });
+  window.save(); $('examModal').classList.add('hidden');
+  $('resultText').textContent=auto?'সময় শেষ / নিয়ম ভঙ্গের কারণে পরীক্ষা Auto Submit হয়েছে।':'তোমার উত্তরপত্র সফলভাবে জমা হয়েছে। মোট '+count+' টি পৃষ্ঠা।';
+  $('resultModal').classList.remove('hidden'); document.exitFullscreen?.().catch(()=>{});
+  $('answerFiles').value=''; $('answerFileList').textContent=''; $('capturedPhotos').innerHTML=''; captured=[];
+}
+$('closeResult').onclick=()=>{ $('resultModal').classList.add('hidden'); if(window.staffSession) switchPanel('teacher'); else renderStudentExams(); };
+
+$('saveProfile').onclick=()=>{
+  if(!studentSession) return openStudentAuth(false);
+  const acc=window.db.students.find(s=>s.id.toLowerCase()===activeStudentKey());
+  if(!acc) return;
+  acc.name=$('pName').value.trim()||acc.name; acc.college=$('pCollege').value.trim(); acc.batch=$('pBatch').value;
+  studentSession.name=acc.name; window.save(); window.renderStudentAll(); toast('প্রোফাইল সেভ হয়েছে');
+};
+$('resetDemo').onclick=()=>{ if(!window.staffSession||!confirm('সব ডেটা মুছে ফেলবেন?')) return; localStorage.removeItem(KEY); clearTempUrls(); location.reload(); };
+
+load();
+syncHeader();
+window.renderStudentAll();
+</script> 
+  <script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, doc, getDoc, setDoc, deleteDoc, onSnapshot, query, where } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const app = initializeApp({
+  apiKey: "AIzaSyCMA073rZqLumcytxh-0PAvg3rv2pj1enU",
+  authDomain: "focus-online-course-and-exam.firebaseapp.com",
+  projectId: "focus-online-course-and-exam",
+  storageBucket: "focus-online-course-and-exam.firebasestorage.app",
+  messagingSenderId: "38572206450",
+  appId: "1:38572206450:web:b4be10e6e86bad01e015eb",
+  measurementId: "G-SK3NPZMR7T"
+}), auth = getAuth(app), fs = getFirestore(app);
+const email = id => id.includes('@') ? id : id + '@focus.local';
+const clean = v => typeof v === 'string' ? v.replace(/[<>"]/g, '') : Array.isArray(v) ? v.map(clean) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, clean(x)])) : v;
+const fail = e => { console.error(e); toast('সেভ/লোড হয়নি: ' + (e.code || e.message)); };
+let subs = [], last = {};
+const empty = () => Object.assign(window.db, { teacherRoles: [], students: [], exams: [], payments: [], posts: [], submissions: [] });
+const render = () => { window.renderStudentAll(); if (window.staffSession) window.renderTeacherAll(); };
+
+function listen(name, mine) {
+  const ref = collection(fs, name);
+  subs.push(onSnapshot(mine ? query(ref, where('uid', '==', auth.currentUser.uid)) : ref, snap => {
+    const rows = snap.docs.map(d => clean(d.data())).sort((a, b) => (b.id > a.id ? 1 : -1));
+    last[name] = new Map(snap.docs.map(d => [d.id, JSON.stringify(clean(d.data()))]));
+    window.db[name] = rows;
+    if (name === 'students' && studentSession && rows[0]) studentSession.name = rows[0].name;
+    syncHeader(); render();
+  }, fail));
+}
+
+window.save = () => {
+  const teacher = !!window.staffSession, uid = auth.currentUser?.uid;
+  if (!uid) return;
+  const names = teacher ? ['exams', 'posts', 'payments'] : ['students', 'payments', 'submissions'];
+  names.forEach(name => {
+    const seen = last[name] ||= new Map(), keep = new Set();
+    window.db[name].forEach((item, i) => {
+      if (name === 'students') item.uid ||= uid;
+      else { item.id ||= Date.now() - i; if (!teacher) item.uid ||= uid; }
+      const key = String(name === 'students' ? item.uid : item.id), json = JSON.stringify(item);
+      keep.add(key);
+      if (seen.get(key) !== json) { seen.set(key, json); setDoc(doc(fs, name, key), JSON.parse(json)).catch(fail); }
+    });
+    if (teacher && name === 'exams') [...seen.keys()].filter(k => !keep.has(k)).forEach(k => { seen.delete(k); deleteDoc(doc(fs, name, k)).catch(fail); });
+  });
+  if (teacher) window.db.payments.forEach(p => {
+    const ok = window.db.payments.some(x => x.uid === p.uid && x.status === 'approved');
+    (ok ? setDoc(doc(fs, 'access', p.uid), { ok }) : deleteDoc(doc(fs, 'access', p.uid))).catch(fail);
+  });
+};
+
+onAuthStateChanged(auth, async user => {
+  subs.forEach(stop => stop()); subs = []; last = {}; empty();
+  window.staffSession = null; studentSession = null;
+  listen('posts');
+  subs.push(onSnapshot(doc(fs, 'config', 'payment'), s => { if (s.exists()) window.db.payment = clean(s.data()); }, fail));
+  let teacher = false;
+  if (user) {
+    teacher = (await getDoc(doc(fs, 'teachers', user.uid))).exists();
+    if (teacher) { window.staffSession = { contact: user.email }; $('teacherSessionInfo').textContent = user.email; }
+    else { const id = user.email.replace('@focus.local', ''); studentSession = { id, name: id }; }
+    listen('exams');
+    ['students', 'payments', 'submissions'].forEach(n => listen(n, !teacher));
+  }
+  syncHeader(); switchPanel(teacher ? 'teacher' : 'student');
+});
+
+const baseSync = syncHeader;
+syncHeader = () => { baseSync(); $('openStaffAuthBtn').classList.toggle('hidden', location.hash !== '#teacher' || !!auth.currentUser); };
+addEventListener('hashchange', syncHeader);
+
+$('doStudentSignIn').onclick = () => signInWithEmailAndPassword(auth, email($('sAuthId').value.trim().toLowerCase()), $('sAuthPin').value)
+  .then(() => $('studentAuthModal').classList.add('hidden')).catch(() => toast('ভুল মোবাইল/ইমেইল বা পাসওয়ার্ড'));
+$('doStudentSignUp').onclick = async () => {
+  const name = $('sRegName').value.trim(), id = $('sRegId').value.trim().toLowerCase(), pin = $('sRegPin').value;
+  if (!name || !id || pin.length < 6) return toast('নাম, মোবাইল/ইমেইল ও কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন');
+  try {
+    const { user } = await createUserWithEmailAndPassword(auth, email(id), pin);
+    await setDoc(doc(fs, 'students', user.uid), { uid: user.uid, id, name, college: $('sRegCollege').value.trim(), batch: $('sRegBatch').value });
+    $('studentAuthModal').classList.add('hidden');
+  } catch (e) { fail(e); }
+};
+$('doStaffLogin').onclick = () => signInWithEmailAndPassword(auth, $('staffEmail').value.trim(), $('staffPin').value)
+  .then(() => $('staffAuthModal').classList.add('hidden')).catch(() => toast('ভুল ইমেইল বা পাসওয়ার্ড'));
+$('logoutStudentBtn').onclick = $('logoutStaffBtn').onclick = () => signOut(auth);
+
+// ছবি ছোট করে প্রতিটি পৃষ্ঠা আলাদা ডকুমেন্টে রাখা হয় (Storage লাগে না)
+async function shrink(file) {
+  const img = await createImageBitmap(file);
+  for (let size = 1600, q = .75; ; size *= .85, q = Math.max(.5, q - .05)) {
+    const r = Math.min(1, size / Math.max(img.width, img.height)), c = document.createElement('canvas');
+    c.width = img.width * r; c.height = img.height * r;
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    const url = c.toDataURL('image/jpeg', q);
+    if (url.length < 700000) return url;
+  }
+}
+async function upload(input) {
+  const out = [];
+  for (const f of $(input).files) {
+    const ref = doc(collection(fs, 'pages'));
+    await setDoc(ref, { data: await shrink(f) });
+    out.push({ name: clean(f.name), page: ref.id, url: '' });
+  }
+  return out;
+}
+async function publishExam(openNow) {
+  if (!window.staffSession) return;
+  const files = [...$('mcqFiles').files, ...$('cqFiles').files];
+  if (files.some(f => !f.type.startsWith('image/'))) return toast('শুধু ছবি দিন (PDF নয়)');
+ if (!files.length) return toast('MCQ অথবা CQ-এর ছবি দিন');
+  $('publishMsg').textContent = 'আপলোড হচ্ছে...';
+  try {
+    const mcq = await upload('mcqFiles'), cq = await upload('cqFiles');
+    window.db.exams.unshift({ id: Date.now(), name: clean($('examName').value.trim()) || 'নতুন পরীক্ষা', batch: $('examBatch').value, date: $('examDate').value, time: $('examTime').value, duration: +$('examDuration').value, limit: +$('tabLimit').value, mode: $('answerMode').value, instruction: clean($('examInstruction').value), mcq, cq, openNow });
+    window.save(); window.renderTeacherAll(); $('publishMsg').textContent = 'পরীক্ষা Publish হয়েছে।';
+  } catch (e) { $('publishMsg').textContent = ''; fail(e); }
+}
+$('publishExam').onclick = () => publishExam(false);
+$('startNow').onclick = () => publishExam(true);
+$('confirmStart').onclick = async () => {
+  $('warningModal').classList.add('hidden');
+  try {
+    for (const f of [...currentExam.mcq, ...currentExam.cq]) if (f.page) f.url = (await getDoc(doc(fs, 'pages', f.page))).data()?.data || '';
+    startExam();
+  } catch (e) { fail(e); }
+};
+localStorage.removeItem(KEY);
+// উত্তরপত্রের ছবি আপলোড
+const blobOf = url => { const b = atob(url.split(',')[1]); return new Blob([Uint8Array.from(b, c => c.charCodeAt(0))], { type: 'image/jpeg' }); };
+const baseSubmit = submitExam;
+submitExam = async (auto, n) => {
+  if (!examActive) return;
+  const imgs = [...$('answerFiles').files, ...captured.map(blobOf)];
+  baseSubmit(auto, n);
+  const sub = window.db.submissions[0];
+  $('resultText').textContent = 'উত্তরপত্র আপলোড হচ্ছে, পেজ বন্ধ করবেন না...';
+  try {
+    const pages = [];
+    for (const f of imgs) {
+      const ref = doc(collection(fs, 'answers'));
+      await setDoc(ref, { uid: auth.currentUser.uid, data: await shrink(f) });
+      pages.push(ref.id);
+    }
+    const now = window.db.submissions.find(s => s.id === sub.id) || sub;
+    now.pages = pages; window.save();
+    $('resultText').textContent = 'জমা হয়েছে। মোট ' + pages.length + ' পৃষ্ঠা।';
+  } catch (e) { $('resultText').textContent = 'আপলোড হয়নি। শিক্ষককে জানান।'; fail(e); }
+};
+const baseTeacher = window.renderTeacherAll;
+window.renderTeacherAll = () => {
+  baseTeacher();
+  [...$('reviewList').children].forEach((row, i) => {
+    const b = document.createElement('button'); b.className = 'secondary sm'; b.textContent = 'খাতা দেখুন';
+    b.onclick = async () => {
+      b.disabled = true;
+      for (const id of window.db.submissions[i].pages || []) {
+        const img = document.createElement('img'); img.className = 'qimg';
+        img.src = (await getDoc(doc(fs, 'answers', id))).data()?.data || ''; row.append(img);
+      }
+    };
+    row.append(document.createElement('br'), b);
+  });
+};
+const basePay = $('savePaySettings').onclick;
+$('savePaySettings').onclick = () => { basePay(); setDoc(doc(fs, 'config', 'payment'), window.db.payment).catch(fail); };
+// নতুন হোম পেজ, প্রোফাইল মেনু, নিচের মেনু
+const icon = d => `<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#f2c24f" stroke-width="2"><path d="${d}"/></svg>`;
+document.head.insertAdjacentHTML('beforeend', `<style>
+#roleBadge,#openStudentAuthBtn,#logoutStudentBtn,#openStaffAuthBtn,#logoutStaffBtn,#studentView>.row,#studentView>.nav,#studentStatusPill{display:none!important}
+header{flex-wrap:nowrap}#studentView{padding-bottom:70px}#s-home{background:none;border:0;padding:0}
+#s-home h1{margin:4px 0}.hero,.cat{display:block;width:100%;text-align:left;background:var(--panel);color:var(--txt);border-radius:15px;padding:18px}
+.cats{display:grid;grid-template-columns:1fr 1fr;gap:12px}.cat{min-height:120px}.cat svg{display:block;margin-bottom:14px}
+#me{border-radius:50%;width:42px;height:42px;padding:0;flex:none}
+#menu{position:fixed;right:12px;top:68px;z-index:10;min-width:200px;display:grid;gap:8px}
+#bar{position:fixed;left:0;right:0;bottom:0;display:flex;background:#0b1526;z-index:6;padding-bottom:env(safe-area-inset-bottom,0px)}
+#bar button{flex:1;background:none;color:var(--txt)}</style>`);
+$('s-home').innerHTML = `<h1>Welcome to Focus!</h1><p class="sub">Learn • Practice • Achieve</p>
+<button class="hero" data-go="courses"><b>Explore All Courses</b><div class="sub">Course and exam for HSC | Admission Preparation</div><span class="pill green">Online Learning</span></button>
+<h3>Our Categories</h3><div class="cats">
+<button class="cat" data-go="soon">${icon('M2 4h7l3 2 3-2h7v15h-7l-3 2-3-2H2zM12 6v15')}HSC to Admission</button>
+<button class="cat" data-go="courses">${icon('M2 9l10-5 10 5-10 5zM6 11v6q6 4 12 0v-6')}HSC Courses</button>
+<button class="cat" data-go="soon">${icon('M3 9l9-6 9 6zM5 10v8M10 10v8M14 10v8M19 10v8M3 21h18')}Admission</button>
+<button class="cat" data-go="exams">${icon('M6 4h12v17H6zM9 2h6v4H9zM9 14l2 2 4-4')}Online Exams</button></div><div id="studentPostList"></div>`;
+$('studentView').insertAdjacentHTML('beforeend', '<nav id="bar"><button data-go="home">Home</button><button data-go="courses">Courses</button><button data-go="exams">Exams</button><button data-go="profile">Profile</button></nav>');
+const go = page => {
+  if (page === 'soon') return toast('শীঘ্রই আসছে');
+  ['home', 'courses', 'myPayments', 'exams', 'profile'].forEach(p => $('s-' + p).classList.toggle('hidden', p !== page));
+  if (page === 'exams') renderStudentExams();
+  scrollTo(0, 0);
+};
+document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
+document.querySelector('header').insertAdjacentHTML('beforeend', '<button id="me" aria-label="প্রোফাইল">👤</button>');
+document.body.insertAdjacentHTML('beforeend', '<div id="menu" class="card hidden"></div>');
+$('me').onclick = () => {
+  const menu = $('menu'), user = auth.currentUser;
+  menu.innerHTML = '';
+  const add = (text, run) => { const b = document.createElement('button'); b.textContent = text; b.onclick = () => { menu.classList.add('hidden'); run(); }; menu.append(b); };
+  if (!user) {
+    add('Login / নতুন অ্যাকাউন্ট', () => openStudentAuth(false));
+    if (location.hash === '#teacher') add('শিক্ষক Login', () => $('staffAuthModal').classList.remove('hidden'));
+  } else {
+    menu.append(window.staffSession ? window.staffSession.contact : studentSession?.name || '');
+    if (window.staffSession) add('Teacher Panel', () => switchPanel('teacher'));
+    else { add('Profile', () => go('profile')); add('আমার পেমেন্ট', () => go('myPayments'));
+      const info = document.createElement('div'); info.className = 'sub'; info.style.cssText = 'max-width:260px;word-break:break-all';
+      info.textContent = 'যাচাই হচ্ছে...'; menu.append(info);
+      getDoc(doc(fs, 'teachers', user.uid)).then(s => {
+        info.textContent = 'UID: ' + user.uid + ' | শিক্ষক: ' + (s.exists() ? 'হ্যাঁ, পেজ refresh করুন' : 'না, teachers-এ এই ID নেই');
+      }).catch(e => { info.textContent = 'UID: ' + user.uid + ' | Error: ' + e.code; });
+    }
+    add('Logout', () => signOut(auth));
+  }
+  menu.classList.toggle('hidden');
+};
+const baseSwitch = switchPanel;
+let entered = false;
+switchPanel = target => { baseSwitch(entered ? target : 'student'); entered = true; };
+const baseExams = renderStudentExams;
+renderStudentExams = () => {
+  baseExams();
+  if (window.staffSession) $('studentExamList').querySelectorAll('button').forEach(b => b.remove());
+};
+onAuthStateChanged(auth, user => {
+  entered = false; $('menu').classList.add('hidden'); go('home');
+  if (user) $('studentAuthModal').classList.add('hidden'); else if (location.hash !== '#teacher') openStudentAuth(false);
+});
+// কোর্স ও পরীক্ষা: teacher যোগ, edit, remove
+const CATS = { h2a: 'HSC to Admission', hsc: 'HSC Courses', adm: 'Admission' };
+const BASE = COURSES.map(c => ({ ...c, cat: 'hsc' }));
+let cat = null, saved = [];
+document.body.insertAdjacentHTML('beforeend', '<div id="form" class="modal hidden"><div style="max-height:90vh;overflow:auto"></div></div>');
+function ask(title, fields, done) {
+  const box = $('form').firstChild; box.innerHTML = `<h3>${title}</h3>`;
+  const el = {};
+  for (const [key, label, type, value] of fields) {
+    const w = document.createElement('div'); w.className = 'field'; w.append(label);
+    el[key] = document.createElement('input'); el[key].type = type;
+    if (type === 'file') el[key].accept = 'image/*'; else el[key].value = value ?? '';
+    w.append(el[key]); box.append(w);
+  }
+  const btn = (t, c, run) => { const b = document.createElement('button'); b.textContent = t; b.className = c; b.onclick = run; box.append(b, ' '); };
+  btn('সেভ', '', async () => { try { if (await done(el) !== false) $('form').classList.add('hidden'); } catch (e) { fail(e); } });
+  btn('বাতিল', 'secondary', () => $('form').classList.add('hidden'));
+  $('form').classList.remove('hidden');
+}
+async function small(file) {
+  const img = await createImageBitmap(file), r = Math.min(1, 700 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+  c.width = img.width * r; c.height = img.height * r; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', .7);
+}
+const button = (parent, text, cls, run) => { const b = document.createElement('button'); b.textContent = text; b.className = cls + ' sm'; b.onclick = () => run(b); parent.append(b, ' '); };
+const twice = run => b => { if (b.dataset.sure) return run(); b.dataset.sure = 1; b.textContent = 'নিশ্চিত? আবার চাপুন'; };
+function editCourse(c) {
+  ask(c ? 'কোর্স edit' : 'নতুন কোর্স', [['title', 'নাম', 'text', c?.title], ['price', 'ফি (টাকা)', 'number', c?.price], ['desc', 'বিবরণ', 'text', c?.desc], ['img', 'ছবি', 'file']], async el => {
+    if (!el.title.value.trim() || el.price.value === '') { toast('নাম ও ফি দিন'); return false; }
+    const id = c?.id || 'c' + Date.now(), f = el.img.files[0];
+    await setDoc(doc(fs, 'courses', id), { id, cat: c?.cat || cat || 'hsc', title: clean(el.title.value.trim()), price: +el.price.value, desc: clean(el.desc.value), img: f ? await small(f) : c?.img || '' });
+  });
+}
+function drawCourses() {
+  const map = new Map([...BASE, ...saved].map(c => [c.id, c]));
+  COURSES.splice(0, COURSES.length, ...[...map.values()].filter(c => !c.deleted));
+  const box = $('courseCatalog'), teacher = !!window.staffSession;
+  $('s-courses').querySelector('h3').textContent = cat ? CATS[cat] : 'সব কোর্স';
+  box.innerHTML = '';
+  if (teacher) {
+    const bar = document.createElement('div'); box.append(bar);
+    button(bar, '+ নতুন কোর্স', '', () => editCourse());
+    button(bar, '+ নতুন পরীক্ষা', 'secondary', () => {
+      const name = CATS[cat || 'hsc'], sel = $('examBatch');
+      if (![...sel.options].some(o => o.value === name)) sel.add(new Option(name));
+      sel.value = name; switchPanel('teacher'); document.querySelector('[data-tpage="create"]').click();
+    });
+  }
+  for (const c of COURSES.filter(c => !cat || c.cat === cat)) {
+    const d = document.createElement('div'); d.className = 'pageitem';
+    d.innerHTML = `${c.img ? `<img class="qimg" src="${c.img}" alt="">` : ''}<b>${c.title}</b><p class="sub">${c.desc}</p><b class="gold">৳${c.price}</b><br>`;
+    if (teacher) {
+      button(d, 'Edit', '', () => editCourse(c));
+      button(d, 'Remove', 'danger', twice(() => setDoc(doc(fs, 'courses', c.id), { id: c.id, deleted: true }).catch(fail)));
+    } else {
+      const mine = window.db.payments.find(p => p.courseId === c.id && p.contact === activeStudentKey());
+      button(d, mine ? 'পেমেন্ট: ' + mine.status : 'ভর্তি হন', '', () => studentSession ? openPayModal(c) : openStudentAuth(false));
+    }
+    box.append(d);
+  }
+}
+const baseStudent = window.renderStudentAll;
+window.renderStudentAll = () => { baseStudent(); drawCourses(); };
+const prevExams = renderStudentExams;
+renderStudentExams = () => {
+  prevExams();
+  if (!window.staffSession) return;
+  [...$('studentExamList').children].forEach((row, i) => {
+    const e = window.db.exams[i]; if (!e) return;
+    button(row, 'Edit', '', () => ask('পরীক্ষা edit', [['name', 'নাম', 'text', e.name], ['date', 'তারিখ', 'date', e.date], ['time', 'সময়', 'time', e.time], ['duration', 'মিনিট', 'number', e.duration]], el => {
+      Object.assign(e, { name: clean(el.name.value), date: el.date.value, time: el.time.value, duration: +el.duration.value || e.duration });
+      window.save(); renderStudentExams();
+    }));
+    button(row, 'Remove', 'danger', twice(() => { window.db.exams = window.db.exams.filter(x => x !== e); window.save(); renderStudentExams(); }));
+  });
+};
+const openCat = key => { cat = key; drawCourses(); go('courses'); };
+document.querySelectorAll('.cat').forEach((b, i) => { if (i < 3) b.onclick = () => openCat(['h2a', 'hsc', 'adm'][i]); });
+document.querySelectorAll('.hero, #bar [data-go="courses"]').forEach(b => b.onclick = () => openCat(null));
+onSnapshot(collection(fs, 'courses'), s => { saved = s.docs.map(d => ({ ...clean(d.data()) })); drawCourses(); }, fail);
+// Teacher ও logout অবস্থার জন্য আলাদা Profile
+$('s-profile').insertAdjacentHTML('beforeend', '<div id="pInfo"></div>');
+$('s-home').insertAdjacentHTML('afterbegin', '<button id="homePanel" class="hidden" style="width:100%">Teacher Panel খুলুন</button>');
+$('homePanel').onclick = () => switchPanel('teacher');
+const beforeProfile = window.renderStudentAll;
+window.renderStudentAll = () => {
+  beforeProfile();
+  const staff = window.staffSession, student = !staff && !!studentSession, box = $('pInfo');
+  $('homePanel').classList.toggle('hidden', !staff);
+  [...$('s-profile').children].forEach(el => { if (el !== box) el.classList.toggle('hidden', !student); });
+  box.innerHTML = '';
+  if (student) return;
+  box.innerHTML = staff ? '<h3>Teacher Profile</h3><p class="sub"></p>' : '<h3>Profile</h3><p class="sub">আপনি Login করেননি।</p>';
+  if (staff) box.querySelector('p').textContent = staff.contact;
+  const add = (text, run) => { const b = document.createElement('button'); b.textContent = text; b.onclick = run; box.append(b, ' '); };
+  if (staff) { add('Teacher Panel খুলুন', () => switchPanel('teacher')); add('Logout', () => signOut(auth)); }
+  else { add('Login / নতুন অ্যাকাউন্ট', () => openStudentAuth(false)); if (location.hash === '#teacher') add('শিক্ষক Login', () => $('staffAuthModal').classList.remove('hidden')); }
+};
+window.renderStudentAll();
+
+// প্রশ্নের ছবিতে চাপ দিলে বড় করে দেখা
+$('liveQuestionPages').addEventListener('click', ev => {
+  if (!ev.target.matches('img.qimg')) return;
+  let z = 1;
+  const box = document.createElement('div'), img = document.createElement('img'), bar = document.createElement('div');
+  box.id = 'zoomBox';
+  box.style.cssText = 'position:fixed;inset:0;z-index:50;background:#000;overflow:auto;max-width:none;max-height:none;width:auto;padding:0 0 80px;border:0;border-radius:0';
+  img.src = ev.target.src;
+  img.style.cssText = 'display:block;width:100%;background:#fff';
+  bar.style.cssText = 'position:fixed;left:0;right:0;bottom:12px;display:flex;gap:10px;justify-content:center';
+  for (const [text, run] of [['➖ ছোট', () => z = Math.max(1, z - .5)], ['➕ বড়', () => z = Math.min(4, z + .5)], ['✖ বন্ধ', () => box.remove()]]) {
+    const b = document.createElement('button');
+    b.textContent = text;
+    b.onclick = () => { run(); img.style.width = z * 100 + '%'; };
+    bar.append(b);
+  }
+  box.append(img, bar);
+  $('examModal').append(box);
+});
+const submitBeforeZoom = submitExam;
+submitExam = (auto, n) => { $('zoomBox')?.remove(); return submitBeforeZoom(auto, n); };
+
+// খাতা জমা হলে একই পরীক্ষা আর দেওয়া যাবে না
+const examsBeforeLock = renderStudentExams;
+renderStudentExams = () => {
+  examsBeforeLock();
+  if (window.staffSession || !studentSession) return;
+  [...$('studentExamList').children].forEach((row, i) => {
+    const e = window.db.exams[i], b = row.querySelector('button');
+    if (!e || !b) return;
+    if (window.db.submissions.some(s => s.exam === e.name && s.pages)) {
+      b.textContent = 'জমা দিয়েছ ✓';
+      b.disabled = true;
+      b.onclick = null;
+    }
+  });
+};
+window.renderStudentAll();
+</script>
+
+<!-- পড়ার ঘর: index.html এর </body> লাইনের ঠিক আগে পুরোটা বসান -->
+<script type="module">
+import { getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, doc, getDoc, setDoc, addDoc, deleteDoc, onSnapshot, query, where } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const auth = getAuth(getApp()), fs = getFirestore(getApp());
+const data = { notices: [], routine: [], courseinfo: [], questions: [] };
+let tab = 'notices', stopQ;
+
+const el = (tag, parent, text = '', cls = '') => { const n = document.createElement(tag); n.textContent = text; n.className = cls; parent.append(n); return n; };
+const fail = e => toast('হয়নি: ' + (e.code || e.message));
+const field = (p, label, type = 'text') => { const w = el('div', p, '', 'field'); el('label', w, label); const i = el(type === 'area' ? 'textarea' : 'input', w); if (type !== 'area') i.type = type; return i; };
+const btn = (p, text, run, cls = 'sm') => { const b = el('button', p, text, cls); b.onclick = async () => { b.disabled = true; try { await run(); } catch (e) { fail(e); } b.disabled = false; }; return b; };
+const link = (p, url) => { if (!/^https:\/\//i.test(url || '')) return; const a = el('a', p, 'ফাইল / ভিডিও খুলুন', 'gold'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; };
+async function small(f) {
+  const img = await createImageBitmap(f), r = Math.min(1, 900 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+  c.width = img.width * r; c.height = img.height * r; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', .7);
+}
+
+document.body.insertAdjacentHTML('beforeend', '<div id="study" class="modal hidden"><div style="width:100%;max-height:90vh;overflow:auto"></div></div>');
+const root = document.getElementById('study').firstChild;
+const SECS = { notices: 'নোটিশ', h2a: 'HSC to Admission', hsc: 'HSC Courses', adm: 'Admission', exams: 'Online Exams' };
+const TABS = { ...SECS, courseinfo: 'কোর্স বিস্তারিত', questions: 'প্রশ্নোত্তর', routine: 'ক্লাস রুটিন' };
+
+// আলাদা পুরো পাতা
+document.body.insertAdjacentHTML('beforeend', '<div id="page" class="hidden" style="position:fixed;inset:0;z-index:15;background:var(--bg);overflow:auto;padding:16px 16px 90px"></div>');
+function page() {
+  const p = document.getElementById('page'); p.textContent = ''; p.classList.remove('hidden'); p.scrollTop = 0;
+  document.getElementById('study').classList.add('hidden');
+  btn(p, '← ফিরে যান', () => p.classList.add('hidden'), 'secondary sm');
+  return p;
+}
+function video(p, url) {
+  if (!url) return;
+  const id = (url.match(/(?:youtu\.be\/|v=|shorts\/|live\/|embed\/)([\w-]{11})/) || [])[1];
+  if (!id) return link(p, url);
+  if (window.demoLogin) return el('div', p, '▶ ভিডিও প্লেয়ার (আসল সাইটে এখানে YouTube ভিডিও চলবে)', 'notice');
+  const f = el('iframe', p); f.src = 'https://www.youtube-nocookie.com/embed/' + id; f.allowFullscreen = true;
+  f.style.cssText = 'display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:10px;margin:10px 0';
+}
+const INFO = { video: 'ইন্ট্রো ভিডিও (YouTube লিংক)', includes: 'কোর্সে যা থাকছে (প্রতি লাইনে একটি)', teachers: 'শিক্ষক', routine: 'ক্লাস রুটিন', text: 'কোর্স সম্পর্কে বিস্তারিত', faq: 'সাধারণ প্রশ্ন ও উত্তর' };
+function coursePage(c) {
+  const p = page(), info = data.courseinfo.find(i => i.id === c.id) || {}, teacher = !!window.staffSession;
+  el('h2', p, c.title);
+  const img = info.img || c.img; if (img) el('img', p, '', 'qimg').src = img;
+  video(p, info.video);
+  el('p', p, c.desc || '', 'sub');
+  for (const k of ['includes', 'teachers', 'routine', 'text', 'faq']) {
+    if (!info[k]) continue;
+    const d = el('div', p, '', 'card'); el('h3', d, INFO[k].split(' (')[0]);
+    const body = el('div', d, k === 'includes' ? info[k].split('\n').filter(Boolean).map(x => '✅ ' + x).join('\n') : info[k]); body.style.whiteSpace = 'pre-wrap';
+  }
+  link(p, info.link);
+  if (teacher) {
+    const f = el('div', p, '', 'card'), inputs = {}; el('h3', f, 'এই পাতা এডিট করুন');
+    for (const k in INFO) { inputs[k] = field(f, INFO[k], k === 'video' ? 'url' : 'area'); inputs[k].value = info[k] || ''; }
+    const pic = field(f, 'কভার ছবি', 'file'), u = field(f, 'ফাইল লিংক (https)', 'url'); pic.accept = 'image/*'; u.value = info.link || '';
+    btn(f, 'সেভ করুন', async () => {
+      const row = Object.fromEntries(Object.entries(inputs).map(([k, i]) => [k, i.value.trim()]));
+      Object.assign(row, { link: u.value.trim(), img: pic.files[0] ? await small(pic.files[0]) : info.img || '' });
+      await setDoc(doc(fs, 'courseinfo', c.id), row); toast('সেভ হয়েছে');
+      data.courseinfo = [...data.courseinfo.filter(i => i.id !== c.id), { ...row, id: c.id }]; coursePage(c);
+    });
+  }
+  const bar = el('div', p, '', 'card row'); bar.style.cssText = 'position:fixed;left:0;right:0;bottom:0;margin:0;border-radius:0';
+  el('b', bar, '৳' + c.price, 'gold');
+  if (!teacher) btn(bar, 'ভর্তি হন', () => studentSession ? openPayModal(c) : openStudentAuth(false), '');
+}
+// প্রতিটি কোর্স কার্ডে "বিস্তারিত দেখুন"
+const catalog = document.getElementById('courseCatalog');
+function decorate() {
+  for (const card of catalog.querySelectorAll('.pageitem')) {
+    if (card.querySelector('.more')) continue;
+    const c = COURSES.find(x => x.title === card.querySelector('b')?.textContent); if (!c) continue;
+    btn(card, 'বিস্তারিত দেখুন', () => coursePage(c), 'secondary sm more');
+  }
+}
+new MutationObserver(decorate).observe(catalog, { childList: true }); decorate();
+
+    const postForm = (p, n = {}) => {
+      const t = field(p, 'শিরোনাম'), x = field(p, 'বিস্তারিত', 'area'), pic = field(p, 'ছবি', 'file'), v = field(p, 'ভিডিও (YouTube লিংক)', 'url'), u = field(p, 'ফাইল লিংক (https)', 'url');
+      pic.accept = 'image/*'; t.value = n.title || ''; x.value = n.text || ''; u.value = n.link || ''; v.value = n.video || '';
+      btn(p, n.id ? 'সেভ করুন' : 'প্রকাশ করুন', async () => {
+        if (!t.value.trim()) return toast('শিরোনাম দিন');
+        await setDoc(n.id ? doc(fs, 'notices', n.id) : doc(collection(fs, 'notices')), { sec: n.sec || tab, title: t.value.trim(), text: x.value, link: u.value.trim(), video: v.value.trim(), img: pic.files[0] ? await small(pic.files[0]) : n.img || '', at: n.at || Date.now() });
+        toast('সেভ হয়েছে'); if (n.id) document.getElementById('page').classList.add('hidden'); else draw();
+      });
+    };
+function postPage(n) {
+  const d = page(); el('h2', d, n.title);
+  if (n.img) el('img', d, '', 'qimg').src = n.img;
+  video(d, n.video);
+  el('p', d, n.text).style.whiteSpace = 'pre-wrap';
+  link(d, n.link);
+  if (!window.staffSession) return;
+  const f = el('div', d, '', 'card');
+  postForm(f, n);
+  btn(f, 'মুছুন', async () => { if (confirm('মুছবেন?')) { await deleteDoc(doc(fs, 'notices', n.id)); d.classList.add('hidden'); } }, 'danger sm');
+}
+
+function draw() {
+  if (document.getElementById('study').classList.contains('hidden')) return;
+  const teacher = !!window.staffSession;
+  root.textContent = '';
+  btn(root, '✖ বন্ধ', () => document.getElementById('study').classList.add('hidden'), 'secondary sm');
+  el('h2', root, 'পড়ার ঘর', 'gold');
+  const nav = el('div', root, '', 'nav');
+  for (const [k, label] of Object.entries(teacher ? { ...TABS, design: '🎨 ডিজাইন' } : TABS)) btn(nav, label, () => { tab = k; draw(); }, k === tab ? '' : 'secondary');
+  const item = () => el('div', root, '', 'pageitem');
+  const remove = (p, id) => { if (teacher) btn(p, 'মুছুন', async () => { if (confirm('মুছবেন?')) await deleteDoc(doc(fs, tab, id)); }, 'danger sm'); };
+
+  if (SECS[tab]) {
+    if (teacher) postForm(item());
+    for (const n of data.notices.filter(n => (n.sec || 'notices') === tab).sort((a, b) => b.at - a.at)) {
+      const d = item(); el('b', d, n.title); el('br', d);
+      btn(d, 'বিস্তারিত দেখুন', () => postPage(n));
+    }
+  }
+  if (tab === 'design' && teacher) {
+    const f = item(), inputs = {};
+    for (const [k, label] of Object.entries({ site: 'সাইটের নাম', welcome: 'স্বাগত লেখা' })) { inputs[k] = field(f, label); inputs[k].value = design[k] || ''; }
+    for (const [k, label] of Object.entries({ bg: 'পেছনের রঙ', panel: 'কার্ডের রঙ', gold: 'বাটনের রঙ' })) { inputs[k] = field(f, label, 'color'); inputs[k].value = design[k] || getComputedStyle(document.documentElement).getPropertyValue('--' + k).trim(); }
+    btn(f, 'সেভ করুন', async () => { await setDoc(doc(fs, 'site', 'design'), Object.fromEntries(Object.entries(inputs).map(([k, i]) => [k, i.value.trim()]))); toast('ডিজাইন বদলেছে'); });
+  }
+  if (tab === 'courseinfo') {
+    for (const c of COURSES) { const d = item(); el('b', d, c.title + ' · ৳' + c.price); el('br', d); btn(d, 'বিস্তারিত দেখুন', () => coursePage(c)); }
+  }
+  if (tab === 'questions') {
+    if (!auth.currentUser) return el('p', root, 'প্রশ্ন করতে আগে Login করুন।');
+    if (!teacher) {
+      const f = item(), q = field(f, 'আপনার প্রশ্ন', 'area');
+      btn(f, 'শিক্ষককে পাঠান', async () => {
+        if (!q.value.trim()) return;
+        await addDoc(collection(fs, 'questions'), { uid: auth.currentUser.uid, name: auth.currentUser.email.replace('@focus.local', ''), q: q.value.trim(), a: '', at: Date.now() });
+        toast('প্রশ্ন পাঠানো হয়েছে');
+      });
+    }
+    for (const n of [...data.questions].sort((a, b) => b.at - a.at)) {
+      const d = item(); el('b', d, n.q); el('div', d, n.name, 'sub');
+      if (teacher) {
+        const a = field(d, 'উত্তর', 'area'); a.value = n.a;
+        btn(d, 'উত্তর দিন', async () => { await setDoc(doc(fs, 'questions', n.id), { a: a.value }, { merge: true }); toast('উত্তর গেছে'); });
+        remove(d, n.id);
+      } else el('p', d, n.a || 'উত্তরের অপেক্ষায়');
+    }
+  }
+  if (tab === 'routine') {
+    if (teacher) {
+      const f = item(), t = field(f, 'যেমন: রবিবার, পৌরনীতি, বিকাল ৪টা');
+      btn(f, 'যোগ করুন', async () => { if (t.value.trim()) await addDoc(collection(fs, 'routine'), { text: t.value.trim(), at: Date.now() }); });
+    }
+    for (const n of [...data.routine].sort((a, b) => a.at - b.at)) { const d = item(); el('b', d, n.text); remove(d, n.id); }
+  }
+}
+
+const listen = (name, ref) => onSnapshot(ref, s => {
+  data[name] = s.docs.map(d => ({ ...d.data(), id: d.id }));
+  // লেখার মাঝখানে পর্দা যেন রিফ্রেশ না হয়
+  if (name === tab && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) draw();
+}, e => console.warn(name, e.code));
+['notices', 'routine', 'courseinfo'].forEach(n => listen(n, collection(fs, n)));
+
+const open = () => { document.getElementById('study').classList.remove('hidden'); draw(); };
+const card = el('button', document.querySelector('.cats'), '📚 পড়ার ঘর', 'cat'); card.onclick = open;
+document.getElementById('bar').addEventListener('click', () => document.getElementById('page').classList.add('hidden'));
+const tBtn = el('button', document.getElementById('teacherView'), '📚 পড়ার ঘর (নোটিশ, প্রশ্নোত্তর, রুটিন)'); tBtn.onclick = open;
+
+
+// লগআউট বাটন (সবসময় উপরে)
+const out = el('button', document.querySelector('header'), 'Logout', 'danger sm hidden');
+out.onclick = () => signOut(auth);
+onAuthStateChanged(auth, u => out.classList.toggle('hidden', !u));
+
+// শিক্ষক Login: teachers তালিকায় না থাকলে ঢুকতে পারবে না
+document.getElementById('doStaffLogin').onclick = async () => {
+  try {
+    const { user } = await signInWithEmailAndPassword(auth, document.getElementById('staffEmail').value.trim(), document.getElementById('staffPin').value);
+    if (!(await getDoc(doc(fs, 'teachers', user.uid))).exists()) { await signOut(auth); return toast('আপনার শিক্ষক অনুমতি নেই'); }
+    document.getElementById('staffAuthModal').classList.add('hidden');
+  } catch (e) { toast('ভুল ইমেইল বা পাসওয়ার্ড'); }
+};
+
+// ডিজাইন
+let design = {};
+onSnapshot(doc(fs, 'site', 'design'), s => {
+  design = s.data() || {};
+  for (const k of ['bg', 'panel', 'gold']) if (design[k]) document.documentElement.style.setProperty('--' + k, design[k]);
+  if (design.site) document.querySelector('header strong').textContent = design.site;
+  const h = document.querySelector('#s-home h1'); if (h && design.welcome) h.textContent = design.welcome;
+}, e => console.warn('site', e.code));
+
+// হোমের বিভাগে ঢুকলে সেই বিভাগের পোস্ট
+const post = el('button', document.getElementById('s-courses'), '📄 এই বিভাগের পোস্ট ও ফাইল', 'sm');
+let sec = 'hsc';
+document.getElementById('s-courses').prepend(post);
+post.onclick = () => { tab = sec; open(); };
+document.querySelectorAll('.cats .cat').forEach((b, i) => b.addEventListener('click', () => { sec = ['h2a', 'hsc', 'adm'][i] || sec; }));
+document.querySelector('.cats').insertAdjacentHTML('afterend', '<button id="examPosts" class="secondary" style="width:100%;margin-top:12px">পরীক্ষার পোস্ট ও ফাইল</button>');
+document.getElementById('examPosts').onclick = () => { tab = 'exams'; open(); };
+
+// পরীক্ষা খোলার কাউন্টডাউন
+setInterval(() => {
+  const rows = document.getElementById('studentExamList').children;
+  window.db.exams.forEach((e, i) => {
+    const row = rows[i]; if (!row || e.openNow) return;
+    const left = Math.floor((new Date(e.date + 'T' + e.time).getTime() - Date.now()) / 1000);
+    let t = row.querySelector('.count');
+    if (left > 0) {
+      t ||= el('div', row, '', 'timer count');
+      const d = Math.floor(left / 86400), hms = [Math.floor(left / 3600) % 24, Math.floor(left / 60) % 60, left % 60].map(n => String(n).padStart(2, '0')).join(':');
+      t.textContent = '⏳ ' + (d ? d + ' দিন ' : '') + hms;
+    } else if (t) window.renderStudentAll();
+  });
+}, 1000);
+
+onAuthStateChanged(auth, user => {
+  stopQ?.(); stopQ = null; data.questions = [];
+  document.getElementById('study').classList.add('hidden');
+  document.getElementById('page').classList.add('hidden');
+  if (!user) return;
+  const all = collection(fs, 'questions');
+  // কে শিক্ষক তা মূল কোড ঠিক করার পর প্রশ্ন আনা হয়
+  const wait = setInterval(() => {
+    if (auth.currentUser !== user) return clearInterval(wait);
+    if (window.staffSession) stopQ = listen('questions', all);
+    else if (studentSession) stopQ = listen('questions', query(all, where('uid', '==', user.uid)));
+    else return;
+    clearInterval(wait);
+  }, 300);
+});
+</script>
+<script type="module">
+import { getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, doc, getDoc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const fs = getFirestore(getApp());
+let items = [], path = ['root'], cache = {};
+// পেইড কোর্সের ভেতরের জিনিস 'secret'-এ থাকে; Rules অনুযায়ী শুধু ক্রেতা ও শিক্ষক পড়তে পারে
+const paidRoot = id => { let i = items.find(x => x.id === id); while (i && i.price === undefined) i = items.find(x => x.id === i.parent); return i && i.price > 0 ? i.id : ''; };
+async function store(row) {
+  const course = row.price === undefined ? paidRoot(row.parent) : '';
+  if (!course) return setDoc(doc(fs, 'items', row.id), row);
+  const { text = '', video = '', link = '', img = '', locked, hasLink, ...open } = row;
+  await setDoc(doc(fs, 'secret', row.id), { course, text, video, link, img });
+  cache[row.id] = { text, video, link, img };
+  await setDoc(doc(fs, 'items', row.id), { ...open, locked: true, hasLink: !!link });
+}
+// স্থায়ী ঘর: এক্সপ্লোর → HSC → শাখা → কোর্স → বিষয় → অধ্যায় → ক্লাস/শিট/পরীক্ষা
+const FIXED = { root: ['এক্সপ্লোর', ['h26', 'h27', 'h28', 'eon', 'eoff', 'skill', 'free']], eon: ['ইংলিশ অনলাইন'], eoff: ['ইংলিশ অফলাইন'], skill: ['স্কিলস'], free: ['ফ্রি কোর্সসমূহ'] };
+for (const [y, bn] of [['26', '২৬'], ['27', '২৭'], ['28', '২৮']]) {
+  FIXED['h' + y] = ['এইচএসসি ' + bn, ['s' + y, 'b' + y, 'a' + y]];
+  FIXED['s' + y] = ['বিজ্ঞান']; FIXED['b' + y] = ['ব্যবসায় শিক্ষা']; FIXED['a' + y] = ['মানবিক'];
+}
+document.body.insertAdjacentHTML('beforeend', '<div id="ex" class="hidden" style="position:fixed;left:0;right:0;top:0;bottom:60px;z-index:15;background:var(--bg);overflow:auto;padding:16px 16px 60px"></div>');
+const box = document.getElementById('ex');
+const el = (tag, p, text = '', cls = '') => { const n = document.createElement(tag); n.textContent = text; n.className = cls; p.append(n); return n; };
+const btn = (p, text, run, cls = 'sm') => { const b = el('button', p, text, cls); b.onclick = run; return b; };
+async function small(f) {
+  const i = await createImageBitmap(f), r = Math.min(1, 900 / Math.max(i.width, i.height)), c = document.createElement('canvas');
+  c.width = i.width * r; c.height = i.height * r; c.getContext('2d').drawImage(i, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', .7);
+}
+function media(p, n) {
+  if (n.img) el('img', p, '', 'qimg').src = n.img;
+  const id = (n.video?.match(/(?:youtu\.be\/|v=|shorts\/|live\/)([\w-]{11})/) || [])[1];
+  if (id) { const f = el('iframe', p); f.src = 'https://www.youtube-nocookie.com/embed/' + id; f.allowFullscreen = true; f.style.cssText = 'width:100%;aspect-ratio:16/9;border:0'; }
+  if (n.text) el('p', p, n.text).style.whiteSpace = 'pre-wrap';
+  if (/^https:\/\//i.test(n.link || '')) { const a = el('a', p, '🔗 লিংক / ফাইল খুলুন', 'gold'); a.href = n.link; a.target = '_blank'; a.rel = 'noopener'; }
+}
+function form(p, parent, n = {}) {
+  const f = el('div', p, '', 'card'), v = {}; el('b', f, n.id ? 'এডিট করুন' : '+ নতুন যোগ করুন');
+  const isCourse = n.price !== undefined || (!n.id && FIXED[parent]);
+  for (const [k, label, type] of [['title', 'শিরোনাম'], ['text', 'বিস্তারিত', 'area'], ['video', 'ভিডিও (YouTube লিংক)'], ['link', 'লিংক / ফাইল (https)'], ...(isCourse ? [['price', 'ফি (টাকা)', 'number']] : []), ...(isCourse ? [] : [['date', 'ক্লাস/পরীক্ষার তারিখ ও সময়', 'datetime-local']]), ['img', 'ছবি', 'file']]) {
+    const w = el('div', f, '', 'field'); el('label', w, label);
+    v[k] = el(type === 'area' ? 'textarea' : 'input', w);
+    if (type === 'file') { v[k].type = 'file'; v[k].accept = 'image/*'; } else { if (type === 'number' || type === 'datetime-local') v[k].type = type; v[k].value = n[k] ?? ''; }
+  }
+  btn(f, 'সেভ করুন', async () => {
+    const title = v.title.value.trim().replace(/[<>"]/g, '');
+    if (!title) return toast('শিরোনাম দিন');
+    try {
+      const id = n.id || 'i' + Date.now();
+      const row = { id, parent, title, text: v.text.value, video: v.video.value.trim(), link: v.link.value.trim(), img: v.img.files[0] ? await small(v.img.files[0]) : n.img || '', at: n.at || Date.now(), date: v.date?.value || '' };
+      if (isCourse) row.price = +v.price.value || 0;
+      await store(row); toast('সেভ হয়েছে');
+    } catch (e) { toast('হয়নি: ' + (e.code || e.message)); }
+  });
+}
+function draw() {
+  if (box.classList.contains('hidden')) return;
+  const id = path.at(-1), teacher = !!window.staffSession, fixed = FIXED[id];
+  let n = items.find(i => i.id === id);
+  if (n?.locked && !cache[id]) getDoc(doc(fs, 'secret', id)).then(s => { cache[id] = s.data() || {}; draw(); }).catch(() => { cache[id] = { text: '🔒 এটি দেখতে কোর্সটি কিনতে হবে।' }; draw(); });
+  if (n) n = { ...n, ...cache[id] };
+  if (!fixed && !n) { path = ['root']; return draw(); }
+  box.textContent = '';
+  btn(box, '← ফিরে যান', () => { path.pop(); if (path.length) draw(); else { path = ['root']; box.classList.add('hidden'); } }, 'secondary sm');
+  el('h2', box, fixed ? fixed[0] : n.title);
+  const go = key => { path.push(key); box.scrollTop = 0; draw(); };
+  const list = () => {
+    if (fixed?.[1]) { let g; for (const k of fixed[1]) { const head = { h26: 'একাডেমিক', eon: 'ইংলিশ', skill: 'অন্যান্য' }[k]; if (head) el('h3', box, head).style.textAlign = 'center'; if (head || !g) g = el('div', box, '', 'grid'); btn(g, ({ h: '🎒 ', s: '🔬 ', e: '💻 ' }[k[0]] || '📘 ') + FIXED[k][0], () => go(k), 'tile'); } return; }
+    for (const c of items.filter(i => i.parent === id).sort((a, b) => a.at - b.at)) {
+      const d = el('div', box, '', 'card'); if (c.img) el('img', d, '', 'qimg').src = c.img;
+      el('b', d, c.title); el('br', d); btn(d, 'বিস্তারিত দেখুন', () => go(c.id));
+    }
+    if (teacher) form(box, id);
+  };
+  if (fixed) return list();
+  media(box, n);
+  if (n.price === undefined) list();
+  else {
+    const mine = window.db.payments.filter(p => p.courseId === n.id && p.contact === activeStudentKey());
+    if (teacher || n.price === 0 || mine.some(p => p.status === 'approved')) {
+      if (!teacher && n.price) el('p', box, 'আপনি এই কোর্সটি ইতিমধ্যে কিনেছেন।', 'green');
+      const inside = k => items.filter(i => i.parent === k).flatMap(i => [i, ...inside(i.id)]);
+      const dated = inside(n.id).filter(i => i.date).sort((a, b) => a.date.localeCompare(b.date));
+      const tabs = el('div', box, '', 'nav'), out = el('div', box);
+      const show = k => {
+        out.textContent = '';
+        const month = k === 'all' ? el('input', out) : null; if (month) month.type = 'month';
+        const rows = el('div', out);
+        const fill = () => {
+          rows.textContent = '';
+          const now = Date.now(), pick = dated.filter(i => k === 'all' ? (!month.value || i.date.startsWith(month.value)) : k === 'up' ? new Date(i.date) >= now : new Date(i.date) < now && !localStorage.getItem('seen_' + i.id));
+          for (const i of pick) btn(rows, new Date(i.date).toLocaleString('bn-BD') + ' · ' + i.title, () => { localStorage.setItem('seen_' + i.id, 1); go(i.id); }, 'secondary sm');
+          if (!pick.length) el('p', rows, 'কিছু নেই', 'sub');
+        };
+        if (month) month.onchange = fill; fill();
+      };
+      for (const [k, l] of [['up', 'আপকামিং'], ['miss', 'মিসড'], ['all', 'ক্লাস লিস্ট']]) btn(tabs, l, () => show(k));
+      show('up');
+      el('h3', box, 'কোর্সের বিষয়সমূহ'); list();
+    } else {
+      el('h3', box, 'ফি: ৳' + n.price, 'gold');
+      if (mine.some(p => p.status === 'pending')) el('p', box, 'অনুমোদনের অপেক্ষায়', 'notice');
+      else btn(box, 'কোর্সটি কিনুন', () => studentSession ? openPayModal(n) : openStudentAuth(false), '');
+    }
+  }
+  if (teacher) {
+    form(box, n.parent, n);
+    btn(box, 'এটি মুছুন', async () => {
+      if (items.some(i => i.parent === n.id)) return toast('আগে ভেতরের জিনিসগুলো মুছুন');
+      if (confirm('মুছবেন?')) { await deleteDoc(doc(fs, 'items', n.id)); if (n.locked) await deleteDoc(doc(fs, 'secret', n.id)); path.pop(); draw(); }
+    }, 'danger sm');
+  }
+}
+onSnapshot(collection(fs, 'items'), s => { items = s.docs.map(d => d.data()); if (!/INPUT|TEXTAREA/.test(document.activeElement.tagName)) draw(); }, e => console.warn('items', e.code));
+const base = window.renderStudentAll;
+window.renderStudentAll = () => { base(); if (!/INPUT|TEXTAREA/.test(document.activeElement.tagName)) draw(); };
+window.FOCUS = { items: () => items, store, paidRoot, clear: () => { cache = {}; }, open: id => { path = ['root']; if (id && id !== 'root') path.push(id); box.classList.remove('hidden'); draw(); }, close: () => box.classList.add('hidden') };
+const open = () => { path = ['root']; box.classList.remove('hidden'); draw(); };
+const nav = document.querySelector('#bar [data-go="courses"]'); nav.textContent = 'Explore'; nav.onclick = open;
+document.querySelectorAll('#bar button').forEach(b => b !== nav && b.addEventListener('click', () => box.classList.add('hidden')));
+onAuthStateChanged(getAuth(getApp()), () => { cache = {}; box.classList.add('hidden'); });
+const tb = el('button', document.getElementById('teacherView'), '📂 কোর্স ও এক্সপ্লোর সাজান'); tb.onclick = open;
+document.getElementById('logoutStudentBtn').addEventListener('click', () => box.classList.add('hidden'));
+document.querySelector('header .danger:last-of-type')?.addEventListener('click', () => box.classList.add('hidden'));
+</script>
+<style>
+:root{--bg:#101c33;--panel:#243a5e;--panel2:#1a2c49;--gold:#f2c24f;--txt:#eef2fb;--muted:#b8c6e0;--green:#5fe39a;--red:#ff8585;--line:#52698f}
+body{background:var(--bg);color:var(--txt)}
+header{display:flex!important;background:#0b1526;border-bottom:1px solid #314765}
+button{background:var(--gold);color:#101c33}
+button.secondary{color:var(--txt);border-color:#8195b6;background:transparent}
+button.danger{background:#8f343e;color:#fff}
+button.ok{background:#237a52;color:#fff}
+.card,.pageitem,.modal>div,.stat{background:var(--panel);border:1px solid #314b70;color:var(--txt)}
+.pageitem{background:var(--panel2)}
+.notice{background:#493e22;border-color:#a98b3d;color:var(--txt)}
+#bar{background:#0b1526!important;border-top:1px solid #314765}
+#bar button{background:none;color:var(--muted);font-size:12px;padding:8px 2px}
+#bar button.on{color:var(--gold)}
+.top{margin:-16px -16px 12px;padding:20px 16px 14px;background:linear-gradient(180deg,#1d3354,#14243d);border-bottom:1px solid #314b70}
+.top select,.top button{background:#0b1526;color:var(--txt);border:1px solid #48648d}
+.icons{display:flex;gap:6px;overflow-x:auto}
+.icons button{border:0!important;background:none!important;color:var(--txt);font-size:12px;font-weight:600;min-width:84px;padding:4px}
+.dot{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;margin:auto;font-size:24px;flex:none}
+.li{display:flex!important;gap:14px;align-items:center;border:0!important;border-bottom:1px dashed #3e587e!important;border-radius:0!important}
+.tile{background:var(--panel2)!important;color:var(--txt)!important;border:1px solid #48648d!important;border-radius:16px!important;text-align:left;padding:16px}
+.top .dot{margin:0}
+</style>
+<script type="module">
+import { getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged, updatePassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+const auth = getAuth(getApp()), $ = i => document.getElementById(i);
+const el = (tag, p, text = '', cls = '') => { const n = document.createElement(tag); n.textContent = text; n.className = cls; p.append(n); return n; };
+const btn = (p, text, run, cls = 'secondary') => { const b = el('button', p, text, cls); b.onclick = run; b.style.cssText = 'display:block;width:100%;margin:8px 0;text-align:left'; return b; };
+document.head.insertAdjacentHTML('beforeend', '<style>#s-home .hero,#s-home .cats,#s-home>h3,#s-home>h1,#s-home>p,#examPosts,#me{display:none!important}.row2{display:flex;gap:10px;overflow-x:auto}.row2>*{flex:0 0 72%}</style>');
+document.body.insertAdjacentHTML('beforeend', '<div id="pg" class="hidden" style="position:fixed;left:0;right:0;top:0;bottom:60px;z-index:14;background:var(--bg);overflow:auto;padding:16px"></div>');
+const pg = $('pg'), home = el('div', $('s-home'));
+$('s-home').prepend(home);
+const close = () => { pg.classList.add('hidden'); window.FOCUS.close(); $('study').classList.add('hidden'); $('page').classList.add('hidden'); };
+const section = id => { close(); ['home', 'courses', 'myPayments', 'exams', 'profile'].forEach(p => $('s-' + p).classList.toggle('hidden', p !== id)); scrollTo(0, 0); };
+const page = title => { close(); pg.textContent = ''; pg.classList.remove('hidden'); el('h2', pg, title); return pg; };
+const me = () => window.db.students.find(s => s.id.toLowerCase() === activeStudentKey());
+const mine = () => window.db.payments.filter(p => p.contact === activeStudentKey());
+const study = () => { close(); const c = [...document.querySelectorAll('.cats .cat')].at(-1); c.click(); };
+const card = (p, c) => { const d = el('div', p, '', 'card'); if (c.img) el('img', d, '', 'qimg').src = c.img; el('b', d, c.title); btn(d, 'বিস্তারিত দেখুন', () => window.FOCUS.open(c.id)); };
+const dot = (i, c) => `<span class="dot" style="background:${c}">${i}</span>`;
+const icon = (p, i, c, text, run, cls) => { const x = btn(p, '', run, cls); x.style.cssText = ''; x.innerHTML = dot(i, c); el('span', x, text); return x; };
+let tab = 'up';
+function drawHome() {
+  home.textContent = '';
+  const acc = me(), all = window.FOCUS.items(), courses = all.filter(i => i.price !== undefined);
+  const top = el('div', home, '', 'top'), who = el('div', top, '', 'row'); who.style.justifyContent = 'flex-start';
+  if (acc?.photo) { const i = el('img', who); i.src = acc.photo; i.style.cssText = 'width:52px;height:52px;border-radius:50%;object-fit:cover'; } else who.insertAdjacentHTML('beforeend', dot('👤', '#fff'));
+  const nm = el('div', who); el('h3', nm, 'হ্যালো, ' + (window.staffSession ? 'শিক্ষক' : acc?.name || 'শিক্ষার্থী') + ' !').style.margin = 0; el('div', nm, acc?.college || 'কলেজের নাম যোগ করুন', 'sub');
+  const tools = el('div', top, '', 'row'), year = el('select', tools);
+  for (const [y, t] of [['26', 'এইচএসসি ২৬'], ['27', 'এইচএসসি ২৭'], ['28', 'এইচএসসি ২৮']]) year.add(new Option(t, y));
+  year.value = localStorage.getItem('year') || '27'; year.onchange = () => { localStorage.setItem('year', year.value); window.FOCUS.open('h' + year.value); };
+  const act = el('div', tools);
+  el('button', act, '🔍', 'sm').onclick = () => { q.classList.toggle('hidden'); q.focus(); };
+  el('button', act, '🔔', 'sm').onclick = () => $('studentPostList').scrollIntoView();
+  const q = el('input', top, '', 'hidden'), found = el('div', top); q.placeholder = 'কোর্স খুঁজুন'; q.style.width = '100%';
+  q.oninput = () => { found.textContent = ''; if (q.value.trim()) courses.filter(c => c.title.toLowerCase().includes(q.value.trim().toLowerCase())).forEach(c => btn(found, c.title, () => window.FOCUS.open(c.id))); };
+  const g = el('div', home, '', 'icons');
+  icon(g, '📖', '#ffdcc2', 'আমার কোর্সসমূহ', myCourses); icon(g, '▶️', '#ffd0d0', 'ফ্রি ক্লাস', () => window.FOCUS.open('free'));
+  icon(g, '📊', '#ead6ff', 'লার্নিং রিপোর্ট', report); icon(g, '📝', '#d6e8ff', 'অনলাইন পরীক্ষা', () => section('exams')); icon(g, '🗓️', '#d5f5e0', 'রুটিন ও প্রশ্ন', study);
+  const banner = all.find(i => i.id === 'banner'); if (banner?.img) el('img', home, '', 'qimg').src = banner.img;
+  const tabs = el('div', home, '', 'nav');
+  for (const [k, t] of [['up', 'আপকামিং'], ['miss', 'মিসড']]) el('button', tabs, t, k === tab ? 'sm' : 'secondary sm').onclick = () => { tab = k; drawHome(); };
+  const rootOf = i => { while (i && i.price === undefined) i = all.find(x => x.id === i.parent); return i; };
+  const ok = new Set(mine().filter(x => x.status === 'approved').map(x => x.courseId));
+  const list = all.filter(i => i.date && (window.staffSession || rootOf(i)?.price === 0 || ok.has(rootOf(i)?.id)) && (tab === 'up') === (new Date(i.date) >= Date.now()) && (tab === 'up' || !localStorage.getItem('seen_' + i.id))).sort((a, b) => a.date.localeCompare(b.date));
+  for (const i of list.slice(0, 5)) btn(home, new Date(i.date).toLocaleString('bn-BD') + ' · ' + i.title, () => window.FOCUS.open(i.id));
+  if (!list.length) el('p', home, 'কোনো ক্লাস নেই', 'sub');
+  if (courses.length) { el('h3', home, 'তোমার জন্য কোর্স'); const r = el('div', home, '', 'row2'); courses.forEach(c => card(r, c)); btn(home, 'সব দেখুন', () => window.FOCUS.open('root')); }
+  el('h3', home, 'নোটিশ');
+}
+function myCourses() {
+  const p = page('আমার কোর্স'), list = mine();
+  for (const x of list) btn(p, x.courseTitle + (x.status === 'approved' ? ' · শুরু করুন' : ' · ' + x.status), () => window.FOCUS.items().some(i => i.id === x.courseId) ? window.FOCUS.open(x.courseId) : section('courses'));
+  if (!list.length) el('p', p, 'এখনো কোনো কোর্স কেনা হয়নি।');
+}
+function report() {
+  const p = page('লার্নিং রিপোর্ট'), subs = window.db.submissions;
+  el('p', p, 'জমা দেওয়া পরীক্ষা: ' + subs.length);
+  for (const s of subs) el('div', p, s.exam + ' · ' + s.count + ' পৃষ্ঠা · ' + s.time, 'pageitem');
+}
+function downloads() {
+  const p = page('ডাউনলোড'), all = window.FOCUS.items(), ok = new Set(mine().filter(x => x.status === 'approved').map(x => x.courseId));
+  const root = i => { while (i && i.price === undefined) i = all.find(x => x.id === i.parent); return i; };
+  const files = all.filter(i => (i.hasLink || /^https:\/\//i.test(i.link || '')) && (window.staffSession || !root(i) || root(i).price === 0 || ok.has(root(i).id)));
+  for (const f of files) { const a = el('a', p, '⬇️ ' + f.title, 'pageitem gold'); if (f.locked) { a.href = '#'; a.onclick = e => { e.preventDefault(); window.FOCUS.open(f.id); }; } else a.href = f.link; a.target = '_blank'; a.rel = 'noopener'; a.style.display = 'block'; }
+  if (!files.length) el('p', p, 'এখনো কোনো ফাইল নেই।');
+}
+const FIELDS = { name: 'নাম', klass: 'শ্রেণি', district: 'জেলা', college: 'কলেজ', version: 'ভার্সন', batch: 'ব্যাচ', board: 'শিক্ষা বোর্ড', roll: 'রোল', reg: 'রেজিস্ট্রেশন', address: 'ঠিকানা', guardian: 'অভিভাবকের নম্বর', social: 'সোশ্যাল লিংক' };
+function profile() {
+  const p = page('প্রোফাইল তথ্যাবলি'), acc = me();
+  if (!acc) return el('p', p, 'শিক্ষার্থী হিসেবে Login করুন।');
+  const inputs = {};
+  for (const k in FIELDS) { const w = el('div', p, '', 'field'); el('label', w, FIELDS[k]); inputs[k] = el('input', w); inputs[k].value = acc[k] || ''; }
+  btn(p, 'সেভ করুন', () => { for (const k in inputs) acc[k] = inputs[k].value.trim().replace(/[<>"]/g, ''); studentSession.name = acc.name; window.save(); toast('প্রোফাইল সেভ হয়েছে'); }, '');
+}
+function password() {
+  const p = page('পাসওয়ার্ড পরিবর্তন'), i = el('input', p); i.type = 'password'; i.placeholder = 'নতুন পাসওয়ার্ড (কমপক্ষে ৬)';
+  btn(p, 'বদলান', async () => { try { await updatePassword(auth.currentUser, i.value); toast('পাসওয়ার্ড বদলেছে'); } catch (e) { toast(e.code === 'auth/requires-recent-login' ? 'Logout করে আবার Login করে চেষ্টা করুন' : 'হয়নি'); } }, '');
+}
+const old = tp => { close(); $('btnTeacherPanel').click(); if (tp) document.querySelector(`[data-tpage="${tp}"]`).click(); };
+const inStudy = i => { study(); [...document.querySelectorAll('#study .nav button')][i]?.click(); };
+function teacher() {
+  const p = page('টিচার প্যানেল');
+  el('p', p, `শিক্ষার্থী ${window.db.students.length} · পেমেন্ট বাকি ${window.db.payments.filter(x => x.status === 'pending').length} · উত্তরপত্র ${window.db.submissions.length}`, 'sub');
+  const g = el('div', p, '', 'grid');
+  for (const [t, run] of [['📚 কোর্স, বিষয়, অধ্যায়', () => window.FOCUS.open('root')], ['🗂️ সব কনটেন্ট এডিট', allContent], ['🖼️ ব্যানার বদলান', bannerPage], ['📢 নোটিশ', () => inStudy(0)], ['🗓️ রুটিন ও প্রশ্নোত্তর', study], ['📝 নতুন পরীক্ষা', () => old('create')], ['⏱️ পরীক্ষা পরিচালনা', () => old('manage')], ['📄 উত্তরপত্র ও নম্বর', () => old('review')], ['💳 পেমেন্ট অনুমোদন', () => old('payments')], ['👥 শিক্ষার্থী তালিকা', students], ['🔒 নিরাপত্তা চালু করুন', () => window.secureAll()], ['🎨 নাম ও রঙ', () => { study(); [...document.querySelectorAll('#study .nav button')].at(-1).click(); }]]) btn(g, t, run, 'tile');
+}
+function allContent() {
+  const p = page('সব কনটেন্ট'), q = el('input', p), out = el('div', p); q.placeholder = 'খুঁজুন'; q.style.width = '100%';
+  const fill = () => { out.textContent = ''; for (const i of window.FOCUS.items().filter(i => i.id !== 'banner' && i.title.includes(q.value))) btn(out, '✏️ ' + i.title, () => window.FOCUS.open(i.id)); };
+  q.oninput = fill; fill();
+}
+function students() {
+  const p = page('শিক্ষার্থী তালিকা');
+  for (const s of window.db.students) el('div', p, `${s.name} · ${s.id} · ${s.college || ''} · অভিভাবক: ${s.guardian || 'নেই'}`, 'pageitem');
+}
+function bannerPage() {
+  const p = page('ব্যানার বদলান'); el('p', p, 'হোমে গেলে উপরে ছবি বাছাইয়ের ঘর পাবেন।');
+  const f = el('input', p); f.type = 'file'; f.accept = 'image/*'; f.onchange = () => window.setBanner(f.files[0]);
+}
+function more() {
+  const p = page('হ্যালো, ' + (window.staffSession ? 'শিক্ষক' : me()?.name || '') + ' !');
+  if (!auth.currentUser) return btn(p, 'Login', () => { close(); openStudentAuth(false); }, '');
+  const head = el('div', p, '', 'row'); el('span', head, 'একাউন্ট', 'sub'); el('button', head, 'লগ আউট', 'danger sm').onclick = () => { close(); signOut(auth); };
+  const row = (i, c, t, run) => icon(p, i, c, t, run, 'secondary li');
+  if (!window.staffSession) row('👤', '#ffe6d9', 'প্রোফাইল তথ্যাবলি', profile);
+  row('🔒', '#dde9ff', 'পাসওয়ার্ড পরিবর্তন', password);
+  if (window.staffSession) row('🧑‍🏫', '#d5f5e0', 'টিচার প্যানেল', teacher);
+  el('p', p, 'আমার আইটেম', 'sub'); row('📘', '#dde9ff', 'আমার কোর্সসমূহ', myCourses); row('🏆', '#fff1c7', 'আমার সার্টিফিকেটসমূহ', report);
+  el('p', p, 'পেমেন্ট', 'sub'); row('💳', '#d5f2f0', 'পেমেন্ট ও অর্ডার হিস্ট্রি', () => section('myPayments'));
+}
+const bar = $('bar'); bar.textContent = '';
+for (const [l, run] of [['ড্যাশবোর্ড', () => { section('home'); drawHome(); }], ['এক্সপ্লোর', () => { close(); window.FOCUS.open('root'); }], ['রিপোর্ট', report], ['ডাউনলোড', downloads], ['আরো', more]]) { const b = el('button', bar, l); b.onclick = () => { [...bar.children].forEach(x => x.className = x === b ? 'on' : ''); run(); }; }
+const base = window.renderStudentAll;
+window.renderStudentAll = () => { base(); drawHome(); };
+onAuthStateChanged(auth, () => pg.classList.add('hidden'));
+setInterval(() => { if (!$('s-home').classList.contains('hidden') && home.dataset.n !== String(window.FOCUS.items().length)) { home.dataset.n = window.FOCUS.items().length; drawHome(); } }, 1000);
+drawHome();
+</script>
+<script type="module">
+import { getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const fs = getFirestore(getApp()), $ = i => document.getElementById(i), start = Date.now();
+const el = (tag, p, text = '', cls = '') => { const n = document.createElement(tag); n.textContent = text; n.className = cls; p.append(n); return n; };
+const me = () => window.db.students.find(s => s.id.toLowerCase() === activeStudentKey());
+const courses = () => window.FOCUS.items().filter(i => i.price !== undefined);
+async function small(f, max) {
+  const i = await createImageBitmap(f), r = Math.min(1, max / Math.max(i.width, i.height)), c = document.createElement('canvas');
+  c.width = i.width * r; c.height = i.height * r; c.getContext('2d').drawImage(i, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', .7);
+}
+// কোর্স অনুযায়ী পরীক্ষা
+const w = el('div', $('t-create'), '', 'field'); el('label', w, 'কোন কোর্সের পরীক্ষা'); const sel = el('select', w);
+$('t-create').querySelector('h3').after(w);
+const fillSel = () => { const v = sel.value; sel.textContent = ''; sel.add(new Option('সব অনুমোদিত শিক্ষার্থী', '')); courses().forEach(c => sel.add(new Option(c.title, c.id))); sel.value = v; };
+sel.onfocus = fillSel; fillSel();
+const save = window.save;
+window.save = () => { if (window.staffSession) window.db.exams.forEach(e => { if (e.id >= start && e.courseId === undefined) e.courseId = sel.value; }); save(); };
+const exams = renderStudentExams;
+renderStudentExams = () => {
+  exams();
+  if (window.staffSession || !studentSession) return;
+  [...$('studentExamList').children].forEach((row, i) => {
+    const e = window.db.exams[i], b = row.querySelector('button');
+    if (!e?.courseId || !b || window.db.payments.some(p => p.courseId === e.courseId && p.contact === activeStudentKey() && p.status === 'approved')) return;
+    b.textContent = 'আগে এই কোর্সটি কিনুন'; b.disabled = false; b.onclick = () => window.FOCUS.open(e.courseId);
+  });
+};
+// শিক্ষক নম্বর দেবেন
+const teacherView = window.renderTeacherAll;
+window.renderTeacherAll = () => {
+  teacherView();
+  [...$('reviewList').children].forEach((row, i) => {
+    const s = window.db.submissions[i]; if (!s) return;
+    const n = el('input', row); n.placeholder = 'নম্বর'; n.value = s.marks || '';
+    const b = el('button', row, 'নম্বর সেভ', 'sm');
+    b.onclick = async () => { try { await setDoc(doc(fs, 'submissions', String(s.id)), { marks: n.value.trim() }, { merge: true }); toast('নম্বর সেভ হয়েছে'); } catch (e) { toast('হয়নি: ' + e.code); } };
+  });
+};
+window.setBanner = async file => { try { await setDoc(doc(fs, 'items', 'banner'), { id: 'banner', parent: '-', title: 'ব্যানার', img: await small(file, 900), at: 0 }); toast('ব্যানার সেভ হয়েছে'); } catch (e) { toast('হয়নি'); } };
+// প্রোফাইল ছবি ও সার্টিফিকেট
+const pg = $('pg');
+new MutationObserver(() => setTimeout(() => {
+  const title = pg.querySelector('h2')?.textContent;
+  if (pg.querySelector('.plus')) return;
+  if (title === 'প্রোফাইল তথ্যাবলি' && me()) {
+    const d = el('div', pg, '', 'field plus'); el('label', d, 'প্রোফাইল ছবি'); const f = el('input', d); f.type = 'file'; f.accept = 'image/*';
+    f.onchange = async () => { me().photo = await small(f.files[0], 300); window.save(); toast('ছবি সেভ হয়েছে'); };
+  }
+  if (title === 'লার্নিং রিপোর্ট') {
+    const d = el('div', pg, '', 'plus'); el('h3', d, 'নম্বর ও সার্টিফিকেট');
+    for (const s of window.db.submissions.filter(s => s.marks)) {
+      const c = el('div', d, '', 'card'); c.style.cssText = 'text-align:center;border:4px double var(--gold)';
+      el('h3', c, 'কৃতিত্ব সনদ'); el('p', c, (me()?.name || s.student) + ' · ' + s.exam + ' · প্রাপ্ত নম্বর: ' + s.marks); el('small', c, 'FOCUS ONLINE COURSE & EXAM');
+    }
+  }
+})).observe(pg, { childList: true });
+</script>
+<script type="module">
+import { getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const fs = getFirestore(getApp());
+const bad = e => toast('নিরাপত্তা সেভ হয়নি: ' + (e.code || e.message));
+// প্রশ্নের প্রতিটি পৃষ্ঠায় কোর্স ও খোলার সময়, আর প্রতি শিক্ষার্থীর কেনা কোর্সের তালিকা
+function lock() {
+  const jobs = [];
+  for (const e of window.db.exams) {
+    const openAt = e.openNow ? 0 : new Date(`${e.date}T${e.time}:00`).getTime();
+    for (const f of [...(e.mcq || []), ...(e.cq || [])]) if (f.page) jobs.push(setDoc(doc(fs, 'pages', f.page), { course: e.courseId || '', openAt }, { merge: true }));
+  }
+  const bought = {};
+  for (const p of window.db.payments) if (p.status === 'approved' && p.uid) (bought[p.uid] ||= new Set()).add(p.courseId);
+  for (const uid in bought) jobs.push(setDoc(doc(fs, 'access', uid), { ok: true, courses: [...bought[uid]] }));
+  return Promise.all(jobs);
+}
+const prev = window.save;
+window.save = () => { prev(); if (window.staffSession) lock().catch(bad); };
+window.secureAll = async () => {
+  try {
+    await lock();
+    for (const i of window.FOCUS.items()) if (!i.locked && i.price === undefined && window.FOCUS.paidRoot(i.parent)) await window.FOCUS.store(i);
+    toast('নিরাপত্তা চালু হয়েছে');
+  } catch (e) { bad(e); }
+};
+// পেমেন্ট অনুমোদনের আগে আসল কোর্স ও ফি দেখানো
+const view = window.renderTeacherAll;
+window.renderTeacherAll = () => {
+  view();
+  [...document.getElementById('teacherPaymentList').children].forEach((row, i) => {
+    const p = window.db.payments[i]; if (!p) return;
+    const c = window.FOCUS.items().find(x => x.id === p.courseId) || COURSES.find(x => x.id === p.courseId);
+    const d = document.createElement('div'); d.className = 'notice'; d.textContent = c ? `আসল কোর্স: ${c.title} · আসল ফি: ৳${c.price}` : 'সতর্কতা: এই কোর্স পাওয়া যায়নি'; row.append(d);
+  });
+};
+</script>
+<!-- রেজাল্ট প্রকাশ ও সার্চ সিস্টেম (Fixed) -->
+<script type="module">
+import { getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const fs = getFirestore(getApp());
+const $ = id => document.getElementById(id);
+let allResults = [];
+
+const el = (tag, parent, text = '', cls = '') => {
+  const n = document.createElement(tag);
+  n.textContent = text;
+  n.className = cls;
+  parent.append(n);
+  return n;
+};
+
+document.body.insertAdjacentHTML('beforeend', `
+  <div id="resultPage" class="hidden" style="position:fixed;inset:0;z-index:30;background:var(--bg);overflow:auto;padding:16px 16px 84px">
+    <div style="max-width:800px;margin:auto">
+      <div class="row" style="margin-bottom:12px">
+        <button id="closeResultPage" class="secondary sm">← ফিরে যান</button>
+        <h3 style="margin:0">🏆 পরীক্ষার ফলাফল</h3>
+      </div>
+
+      <div class="card">
+        <div class="field">
+          <label>নাম বা রোল লিখে রেজাল্ট খুঁজুন</label>
+          <input id="resSearchInput" placeholder="যেমন: ফাহিম অথবা 101...">
+        </div>
+        <div class="field">
+          <label>পরীক্ষা অনুযায়ী ফিল্টার</label>
+          <select id="resExamFilter"><option value="">সব পরীক্ষা</option></select>
+        </div>
+      </div>
+
+      <div id="resTeacherBox" class="card hidden">
+        <h3 class="gold">নতুন রেজাল্ট প্রকাশ করুন</h3>
+        <div class="field">
+          <label>পরীক্ষার নাম</label>
+          <input id="resExamName" placeholder="যেমন: পৌরনীতি ও সুশাসন – ১ম পত্র মডেল টেস্ট">
+        </div>
+        <div class="field">
+          <label>রেজাল্টের তালিকা (প্রতি লাইনে: নাম, রোল, নম্বর, মেধা/মন্তব্য)</label>
+          <textarea id="resBulkInput" rows="5" placeholder="ফাহিম, 101, 87/100, MCQ 29/30 · CQ 58/70 · ভুল (11)&#10;রাহিম, 102, 82/100, A+"></textarea>
+        </div>
+        <button id="publishResultBtn">রেজাল্ট প্রকাশ করুন</button>
+        <p id="resPublishMsg" class="green"></p>
+      </div>
+
+      <div id="resListContainer"></div>
+    </div>
+  </div>
+`);
+
+const page = $('resultPage');
+$('closeResultPage').onclick = () => page.classList.add('hidden');
+
+function renderResults() {
+  const teacher = !!window.staffSession;
+  $('resTeacherBox').classList.toggle('hidden', !teacher);
+
+  const filterSel = $('resExamFilter');
+  const currentVal = filterSel.value;
+  const exams = [...new Set(allResults.map(r => r.exam).filter(Boolean))];
+  filterSel.innerHTML = '<option value="">সব পরীক্ষা</option>';
+  exams.forEach(ex => filterSel.add(new Option(ex, ex)));
+  filterSel.value = exams.includes(currentVal) ? currentVal : '';
+
+  const q = $('resSearchInput').value.trim().toLowerCase();
+  const selExam = filterSel.value;
+
+  const filtered = allResults.filter(r => {
+    const matchExam = !selExam || r.exam === selExam;
+    const matchQuery = !q ||
+      (r.name || '').toLowerCase().includes(q) ||
+      (r.roll || '').toLowerCase().includes(q) ||
+      (r.exam || '').toLowerCase().includes(q);
+    return matchExam && matchQuery;
+  });
+
+  const box = $('resListContainer');
+  box.innerHTML = '';
+
+  if (!allResults.length) {
+    el('div', box, 'এখনো কোনো রেজাল্ট প্রকাশ করা হয়নি।', 'card sub');
+    return;
+  }
+  if (!q && !selExam && !teacher) {
+    el('div', box, 'উপরের সার্চ বক্সে তোমার নাম বা রোল লিখে রেজাল্ট দেখো।', 'notice');
+    return;
+  }
+  if (!filtered.length) {
+    el('div', box, 'এই নাম বা রোলে কোনো রেজাল্ট পাওয়া যায়নি।', 'card sub');
+    return;
+  }
+
+  filtered.forEach(r => {
+    const d = el('div', box, '', 'pageitem');
+    d.innerHTML = `
+      <div class="row">
+        <div>
+          <b style="font-size:16px">${r.name}</b>
+          ${r.roll ? `<span class="pill">রোল: ${r.roll}</span>` : ''}
+          <div class="sub">${r.exam}</div>
+        </div>
+        <div style="text-align:right">
+          <b class="green" style="font-size:18px">${r.marks}</b>
+          ${r.grade ? `<div class="gold" style="font-size:12px"><b>${r.grade}</b></div>` : ''}
+        </div>
+      </div>
+    `;
+    if (teacher) {
+      const del = el('button', d, 'মুছুন', 'danger sm');
+      del.style.marginTop = '8px';
+      del.onclick = async () => {
+        if (!confirm(`${r.name}-এর রেজাল্ট মুছবেন?`)) return;
+        try {
+          await deleteDoc(doc(fs, 'results', r.id));
+          toast('রেজাল্ট মুছে ফেলা হয়েছে');
+        } catch (e) {
+          toast('মুছা যায়নি: ' + (e.code || e.message));
+        }
+      };
+    }
+  });
+}
+
+function openResultPage() {
+  page.classList.remove('hidden');
+  renderResults();
+}
+
+$('resSearchInput').oninput = renderResults;
+$('resExamFilter').onchange = renderResults;
+
+$('publishResultBtn').onclick = async () => {
+  if (!window.staffSession) return toast('আগে Teacher Login করুন');
+  const exam = $('resExamName').value.trim().replace(/[<>"]/g, '');
+  const raw = $('resBulkInput').value.trim();
+  if (!exam || !raw) return toast('পরীক্ষার নাম এবং রেজাল্টের তালিকা দিন');
+
+  const lines = raw.split('
+').map(l => l.trim()).filter(Boolean);
+  $('resPublishMsg').textContent = 'প্রকাশ হচ্ছে...';
+  try {
+    let count = 0;
+    for (const line of lines) {
+      const parts = line.split(',').map(p => p.trim().replace(/[<>"]/g, ''));
+      const name = parts[0];
+      if (!name) continue;
+      const id = 'res_' + Date.now() + '_' + count + '_' + Math.random().toString(36).slice(2, 6);
+      await setDoc(doc(fs, 'results', id), {
+        id,
+        exam,
+        name,
+        roll: parts[1] || '',
+        marks: parts[2] || '-',
+        grade: parts.slice(3).join(', ') || '',
+        at: Date.now()
+      });
+      count++;
+    }
+    $('resBulkInput').value = '';
+    $('resPublishMsg').textContent = `সফলভাবে ${count} জনের রেজাল্ট প্রকাশ হয়েছে!`;
+    toast('রেজাল্ট প্রকাশ সম্পন্ন');
+  } catch (e) {
+    $('resPublishMsg').textContent = '';
+    toast('প্রকাশ হয়নি: ' + (e.code || e.message));
+  }
+};
+
+onSnapshot(collection(fs, 'results'), snap => {
+  allResults = snap.docs.map(d => d.data()).sort((a, b) => (b.at || 0) - (a.at || 0));
+  if (!page.classList.contains('hidden')) renderResults();
+}, e => console.warn('results error:', e.code));
+
+const tBtn = el('button', $('teacherView'), '🏆 রেজাল্ট প্রকাশ ও পরিচালনা');
+tBtn.style.marginLeft = '8px';
+tBtn.onclick = openResultPage;
+
+const addHomeBtn = () => {
+  const icons = document.querySelector('#s-home .icons');
+  if (icons && !document.getElementById('homeResultBtn')) {
+    const b = document.createElement('button');
+    b.id = 'homeResultBtn';
+    b.innerHTML = `<span class="dot" style="background:#344f77">🏆</span><span>রেজাল্ট</span>`;
+    b.onclick = openResultPage;
+    icons.append(b);
+  }
+};
+setInterval(addHomeBtn, 800);
+addHomeBtn();
+</script>
+
+</body>
+</html>
