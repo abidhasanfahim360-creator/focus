@@ -130,7 +130,7 @@ th{background:var(--surface2);font-weight:700}
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { getFirestore, doc, collection, getDoc, getDocs, setDoc, updateDoc, deleteDoc, query, where } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import { getFirestore, doc, collection, getDoc, getDocs, setDoc, updateDoc, deleteDoc, query, where, writeBatch, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 (() => {
   'use strict';
 
@@ -802,10 +802,10 @@ import { getFirestore, doc, collection, getDoc, getDocs, setDoc, updateDoc, dele
       document.documentElement.requestFullscreen?.().catch(()=>{});
       this.renderExamPhase();
       liveExam.timer=setInterval(()=>{
-        if(!liveExam)return; liveExam.seconds--;
+        if(!liveExam)return; liveExam.seconds = liveExam.end ? Math.round((liveExam.end - Date.now())/1000) : liveExam.seconds - 1;
         const t=document.getElementById('examTimer');
         if(t) t.textContent=`${String(Math.floor(liveExam.seconds/60)).padStart(2,'0')}:${String(Math.max(0,liveExam.seconds%60)).padStart(2,'0')}`;
-        if(liveExam.seconds<=0){ if(liveExam.phase==='mcq') this.moveToCqPhase(); else App.submitExam(); }
+        if(liveExam.seconds<=0){ if(liveExam.phase==='mcq') this.moveToCqPhase(); else { clearInterval(liveExam.timer); App.submitExam(); } }
       },1000);
     },
     toggleFullScreenModal() {
@@ -1032,12 +1032,42 @@ import { getFirestore, doc, collection, getDoc, getDocs, setDoc, updateDoc, dele
     async publishKey(id) { const e = state.exams.find(x => x.id === id); await updateDoc(D('f_exams', id), { publishSolution: !e.publishSolution }); await reload(); },
     async deleteExam(id) { if (!confirm('মুছবেন?')) return; for (const x of await all(C('f_exams', id, 'paper'))) await deleteDoc(D('f_exams', id, 'paper', x.id)); await deleteDoc(D('f_exams', id, 'key', 'main')); await deleteDoc(D('f_exams', id)); await reload(); },
   });
-  const begin = window.App.startExam;
+  // পরীক্ষার অগ্রগতি এই ফোনে জমা থাকে
+  const key = () => 'fx_' + liveExam.examId + '_' + auth.currentUser.uid;
+  const keep = () => {
+    if (!liveExam?.end) return;
+    window.App.captureMcqAnswers();
+    const { phase, end, mcqAnswers, tabSwitches } = liveExam;
+    try { localStorage.setItem(key(), JSON.stringify({ phase, end, mcqAnswers, tabSwitches })); } catch {}
+  };
+  document.addEventListener('change', keep);
+  document.addEventListener('visibilitychange', keep);
+  const begin = window.App.startExam, toCq = window.App.moveToCqPhase;
+  window.App.moveToCqPhase = function () {
+    if (!liveExam) return;
+    toCq.call(window.App);
+    liveExam.end = Date.now() + liveExam.seconds * 1000; keep();
+  };
   window.App.startExam = async function (id) {
-    const e = state.exams.find(x => x.id === id), paper = await all(C('f_exams', id, 'paper'));
+    const e = state.exams.find(x => x.id === id), me = auth.currentUser.uid, aid = id + '_' + me;
+    const paper = await all(C('f_exams', id, 'paper'));
     e.questions = paper.find(x => x.id === 'q')?.questions || [];
     for (const k of ['mcq','cq']) e[k + 'Images'] = paper.filter(x => x.kind === k).map(x => x.img);
+    let at = await one('f_attempts', aid);
+    if (!at) {
+      await setDoc(D('f_attempts', aid), { userId: me, examId: id, startedAt: serverTimestamp() });
+      at = await one('f_attempts', aid);
+    }
+    const t0 = at.startedAt.toMillis(), hard = t0 + e.duration * 60000;
+    if (Date.now() > hard + 5 * 60000) { closeModal(); return toast('এই পরীক্ষার সময় শেষ হয়ে গেছে'); }
     begin.call(window.App, id);
+    let old; try { old = JSON.parse(localStorage.getItem(key())); } catch {}
+    const combo = e.examType === 'combo', mcqEnd = t0 + e.mcqMinutes * 60000;
+    const phase = old?.phase || (!combo ? 'single' : Date.now() < mcqEnd ? 'mcq' : 'cq');
+    const end = old?.end || (phase === 'mcq' ? mcqEnd : hard);
+    Object.assign(liveExam, { phase, end: Math.min(end, hard), mcqAnswers: old?.mcqAnswers || {}, tabSwitches: old?.tabSwitches || 0 });
+    liveExam.seconds = Math.round((liveExam.end - Date.now()) / 1000);
+    window.App.renderExamPhase(); keep();
   };
   let sending = false;
   Object.assign(window.App, {
@@ -1047,8 +1077,12 @@ import { getFirestore, doc, collection, getDoc, getDocs, setDoc, updateDoc, dele
         window.App.captureMcqAnswers();
         const u = currentUser(), e = state.exams.find(x => x.id === liveExam.examId), id = e.id + '_' + u.id;
         const pages = []; for (const f of files('ansImgs')) pages.push(await small(f));
-        await setDoc(D('f_submissions', id), { userId: u.id, examId: e.id, examTitle: e.title, studentName: u.name, roll: u.roll || '', answers: { ...liveExam.mcqAnswers }, mcqTotal: e.questions.length, totalMarks: e.totalMarks, tabSwitches: liveExam.tabSwitches, pageCount: pages.length, status:'pending', recheckRequest:'', submittedAt: nowStr() });
-        for (let i = 0; i < pages.length; i++) await setDoc(D('f_submissions', id, 'pages', String(i)), { img: pages[i] });
+        const batch = writeBatch(db);
+        batch.set(D('f_submissions', id), { userId: u.id, examId: e.id, examTitle: e.title, studentName: u.name, roll: u.roll || '', answers: { ...liveExam.mcqAnswers }, mcqTotal: e.questions.length, totalMarks: e.totalMarks, tabSwitches: liveExam.tabSwitches, pageCount: pages.length, status:'pending', recheckRequest:'', submittedAt: nowStr() });
+        pages.forEach((img, i) => batch.set(D('f_submissions', id, 'pages', String(i)), { img }));
+        toast('জমা হচ্ছে, পেজ বন্ধ করবেন না');
+        await batch.commit();
+        try { localStorage.removeItem(key()); } catch {}
         closeModal(); state.ui.view = 'results'; await reload(); toast('উত্তরপত্র জমা হয়েছে');
       } finally { sending = false; }
     },
