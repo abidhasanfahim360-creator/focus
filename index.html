@@ -1110,5 +1110,30 @@ window.App.openAuth = mode => {
     `<button class="linkbtn" style="margin-top:12px" onclick="App.openAuth('signup')">নতুন অ্যাকাউন্ট খুলুন (Sign Up)</button>`);
 };
 </script>
+  <script type="module">
+const modal = document.getElementById('modal');
+const box = document.getElementById('modalBox');
+let zoom;
+const closeZoom = () => { zoom?.remove(); zoom = null; };
+
+window.App.zoomImage = src => {
+  closeZoom();
+  zoom = document.createElement('div');
+  zoom.style.cssText = 'position:fixed;inset:0;z-index:55;background:#000;overflow:auto;padding:12px';
+  const btn = document.createElement('button');
+  btn.textContent = '← ফিরুন';
+  btn.onclick = closeZoom;
+  const img = document.createElement('img');
+  img.src = src;
+  img.style.cssText = 'display:block;width:100%;margin-top:10px';
+  zoom.append(btn, img);
+  document.body.append(zoom);
+};
+
+// ধাপ বদলালে বা পরীক্ষা জমা হলে Zoom বন্ধ হবে
+const watch = new MutationObserver(closeZoom);
+watch.observe(box, { childList: true });
+watch.observe(modal, { attributes: true });
+</script>
 </body>
 </html>
