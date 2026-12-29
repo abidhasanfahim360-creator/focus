@@ -605,6 +605,7 @@ import { getFirestore, doc, collection, getDoc, getDocs, setDoc, updateDoc, dele
               ${s.images?.length?`<button class="info sm" onclick="App.openInspector('${s.id}')">খাতা দেখুন (${s.images.length} পাতা)</button>`:''}
             </div>
             <div class="two">
+              <div class="field"><label>MCQ নম্বর (খাতা দেখে)</label><input id="mq_${s.id}" type="number" value="${s.mcqScore??0}"></div>
               <div class="field"><label>CQ / লিখিত নম্বর</label><input id="gr_${s.id}" type="number" value="${s.writtenMarks??''}"></div>
               <div class="field"><label>মন্তব্য</label><input id="fb_${s.id}" value="${esc(s.feedback||'')}"></div>
             </div>
@@ -948,7 +949,7 @@ import { getFirestore, doc, collection, getDoc, getDocs, setDoc, updateDoc, dele
     state.exams = await all(C('f_exams'));
     state.qna = await all(C('f_qna'));
     const subs = await all(mine('f_submissions'));
-    const results = await all(C('f_results'));
+    const results = await all(mine('f_results'));
     const keys = {};
     for (const e of state.exams) if (teacher || e.publishSolution) {
       keys[e.id] = await one('f_exams', e.id, 'key', 'main');
@@ -1094,13 +1095,75 @@ import { getFirestore, doc, collection, getDoc, getDocs, setDoc, updateDoc, dele
     async openInspector(id) { const x = state.submissions.find(s => s.id === id); x.images = (await all(C('f_submissions', id, 'pages'))).map(p => p.img); state.ui.inspector = { subId: id, imgIdx:0, zoom:1, rot:0 }; render(); },
     async saveGrade(id) {
       const x = state.submissions.find(s => s.id === id), feedback = val('fb_' + id);
-      await setDoc(D('f_results', id), { userId: x.userId, examId: x.examId, examTitle: x.examTitle, studentName: x.studentName, roll: x.roll, mcqScore: x.mcqScore, mcqTotal: x.mcqTotal, totalMarks: x.totalMarks, writtenMarks: Math.max(0, +val('gr_' + id) || 0), feedback, status:'graded', submittedAt: x.submittedAt });
-      await updateDoc(D('f_submissions', id), { status:'graded' }); await reload(); toast('রেজাল্ট প্রকাশ হয়েছে');
+      await setDoc(D('f_results', id), { userId: x.userId, examId: x.examId, examTitle: x.examTitle, studentName: x.studentName, roll: x.roll, mcqScore: Math.max(0, +val('mq_' + id) || 0), mcqTotal: x.mcqTotal, totalMarks: x.totalMarks, writtenMarks: Math.max(0, +val('gr_' + id) || 0), feedback, status:'graded', submittedAt: x.submittedAt });
+      await updateDoc(D('f_submissions', id), { status:'graded' }); state.ui.inspector.subId = ''; await reload(); toast('রেজাল্ট প্রকাশ হয়েছে');
     },
     async requestRecheck(id) { const note = prompt('কারণ লিখুন:'); if (!note) return; await updateDoc(D('f_submissions', id), { recheckRequest: note }); await reload(); },
     async askQuestion() { const u = currentUser(), q = val('qInput'); if (!q) return; await setDoc(D('f_qna', uid('q')), { userId: u.id, studentName: u.name, question: q, answer:'', date: today() }); await reload(); },
     async answerQna(id) { await updateDoc(D('f_qna', id), { answer: val('qa_' + id) }); await reload(); }
   });
+  // ===== Update v7 =====
+  state.pics = {};
+  const PICS = [['examRoutine','অনলাইন এক্সাম ব্যাচ রুটিন'],['classRoutine','ক্লাস রুটিন'],['courseBanner','কোর্সসমূহ']];
+  const picCards = () => PICS.filter(([k]) => state.pics[k]).map(([k,t]) => `<div class="card"><h3>${t}</h3><img src="${state.pics[k]}" style="width:100%" onclick="App.zoomImage(this.src)"></div>`).join('');
+  const baseReload = reload;
+  reload = async function () {
+    for (const [k] of PICS) state.pics[k] = (await one('f_public', k))?.img || '';
+    await baseReload();
+  };
+  const baseHome = renderHomeView, baseSettings = renderTSettings, baseProfile = renderProfileView;
+  renderHomeView = () => baseHome() + `<div class="card"><button onclick="App.go('qna')">💬 শিক্ষককে প্রশ্ন করুন</button></div>` + picCards();
+  renderTSettings = () => baseSettings() + `<div class="card"><h3>🖼️ রুটিন ও কোর্সের ছবি</h3>${PICS.map(([k,t]) => `<div class="item"><b>${t}</b>${state.pics[k] ? `<img src="${state.pics[k]}" style="width:100%"><button class="danger sm" onclick="App.delPic('${k}')">মুছুন</button>` : ''}<input type="file" accept="image/*" onchange="App.setPic('${k}',this)"></div>`).join('')}</div>`;
+  window.App.setPic = async (k, i) => { if (!i.files[0]) return; await setDoc(D('f_public', k), { img: await compressImage(i.files[0], 1100, 0.8) }); await reload(); toast('ছবি সেভ হয়েছে'); };
+  window.App.delPic = async k => { if (!confirm('ছবিটা মুছবেন?')) return; await deleteDoc(D('f_public', k)); await reload(); };
+
+  renderProfileView = () => {
+    const u = currentUser();
+    if (!u) return baseProfile();
+    const pays = baseProfile().split('<div class="card">')[2] || '';
+    const hasPay = state.payments.some(p => p.userId === u.id);
+    return `<div class="card">
+      <div class="row-start" style="gap:14px"><label style="cursor:pointer">${avatarHtml(u,'avatar')}<input type="file" accept="image/*" hidden onchange="App.uploadMyPhoto(this)"></label>
+      <div><h3>${esc(u.name)}</h3><div class="sub">রোল: ${esc(u.roll||'-')} · ব্যাচ: ${esc(u.batch||'-')}</div><div class="sub">ছবি বদলাতে ছবিতে চাপুন</div></div></div>
+      <input type="hidden" id="pfRoll" value="${esc(u.roll||'')}"><input type="hidden" id="pfBatch" value="${esc(u.batch||'')}">
+      <div class="field"><label>নাম</label><input id="pfName" value="${esc(u.name)}"></div>
+      <div class="field"><label>কলেজ</label><input id="pfCollege" value="${esc(u.college||'')}"></div>
+      <button onclick="App.saveProfile()">সেভ করুন</button></div>
+    <details class="card"><summary>🔒 পাসওয়ার্ড পরিবর্তন</summary>
+      <div class="field"><input id="pwOld" type="password" placeholder="পুরাতন PIN"></div>
+      <div class="field"><input id="pwNew" type="password" placeholder="নতুন PIN (কমপক্ষে ৬)"></div>
+      <div class="field"><input id="pwNew2" type="password" placeholder="নতুন PIN আবার"></div>
+      <button onclick="App.changePin()">সাবমিট করুন</button></details>
+    <div class="card"><button class="secondary" onclick="App.go('courses')">📚 কোর্সসমূহ</button> <button class="secondary" onclick="App.go('qna')">💬 সমস্যা / প্রশ্ন জানাও</button> <a href="tel:01830080106">📞 হটলাইন 01830080106</a></div>
+    <details class="card"><summary>💳 পেমেন্ট ও রিসিট</summary><div>${hasPay ? pays : '<div class="sub">এখনো কোনো পেমেন্ট নেই। Approve হলে এখানে রিসিট আসবে।</div></div>'}</details>`;
+  };
+  window.App.changePin = async () => {
+    const a = val('pwOld'), b = val('pwNew');
+    if (b.length < 6 || b !== val('pwNew2')) return toast('নতুন PIN মিলছে না বা ৬ অক্ষরের কম');
+    const m = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js');
+    try {
+      await m.reauthenticateWithCredential(auth.currentUser, m.EmailAuthProvider.credential(auth.currentUser.email, a));
+      await m.updatePassword(auth.currentUser, b); render(); toast('PIN বদলানো হয়েছে');
+    } catch { toast('হয়নি: পুরাতন PIN ঠিক আছে কিনা দেখুন'); }
+  };
+
+  renderResultsView = () => {
+    const u = currentUser();
+    if (!u) return `<div class="card"><button onclick="App.openAuth('login')">Login করুন</button></div>`;
+    const mine = state.submissions.filter(s => s.userId === u.id);
+    return `<div class="card" style="overflow-x:auto"><h3>🏆 আমার রেজাল্ট</h3><table><thead><tr><th>পরীক্ষা</th><th>তারিখ</th><th>CQ</th><th>MCQ</th><th>মোট</th></tr></thead><tbody>${mine.map(s => {
+      const g = s.status === 'graded', cq = Number(s.writtenMarks||0), mq = Number(s.mcqScore||0);
+      return `<tr><td>${esc(s.examTitle)}</td><td>${esc(String(s.submittedAt||'').slice(0,10))}</td><td>${g?cq:'-'}</td><td>${g?mq:'-'}</td><td><b>${g?cq+mq:'Pending'}</b></td></tr>`;
+    }).join('') || '<tr><td colspan="5">এখনো পরীক্ষা দেননি</td></tr>'}</tbody></table></div>` + mine.filter(s => s.status === 'graded').map(s => `<div class="card"><b>${esc(s.examTitle)}</b><div class="sub">${esc(s.feedback||'')}</div><button class="secondary sm" onclick="App.printResultCard('${s.id}')">🖨️ মার্কশিট</button> ${s.recheckRequest?'':`<button class="warn sm" onclick="App.requestRecheck('${s.id}')">পুনর্মূল্যায়ন রিকোয়েস্ট</button>`}</div>`).join('');
+  };
+
+  // শুধু "ক খ গ ঘ" লিখলেই ছবির MCQ-এর উত্তরমালা হবে
+  const baseCreate = window.App.createExam;
+  window.App.createExam = open => {
+    const t = document.getElementById('teMcqLines'), v = t?.value.trim() || '';
+    if (/^[কখগঘ\s,]+$/.test(v)) t.value = v.match(/[কখগঘ]/g).map((x,i) => `প্রশ্ন ${i+1}|ক|খ|গ|ঘ|${'কখগঘ'.indexOf(x)+1}`).join('\n');
+    return baseCreate.call(window.App, open);
+  };
   for (const [k,f] of Object.entries(window.App)) if (f.constructor.name === 'AsyncFunction')
     window.App[k] = (...a) => f.apply(window.App, a).catch(e => { console.error(e); toast('হয়নি: ' + (e.code || e.message)); });
   onAuthStateChanged(auth, () => reload().catch(e => toast('ডেটা আনা যায়নি: ' + e.code)));
