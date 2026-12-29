@@ -238,7 +238,7 @@ import { getFirestore, doc, collection, getDoc, getDocs, setDoc, updateDoc, dele
         c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
         res(c.toDataURL('image/jpeg', q));
       };
-      img.onerror = rej; reader.src = reader.result;
+      img.onerror = rej; img.src = reader.result;
     };
     reader.onerror = rej; reader.readAsDataURL(file);
   });
@@ -1017,6 +1017,10 @@ import { getFirestore, doc, collection, getDoc, getDocs, setDoc, updateDoc, dele
     async createExam(openNow) {
       const title = val('teTitle'), start = new Date(val('teDate') + 'T' + val('teTime'));
       if (!title || isNaN(start)) return toast('নাম, তারিখ ও সময় দিন');
+      if (window.__publishing) return toast('আপলোড হচ্ছে, অপেক্ষা করুন');
+      window.__publishing = true;
+      try {
+      toast('আপলোড হচ্ছে, পেজ বন্ধ করবেন না');
       const id = uid('e'), type = val('teType'), m = +val('teMcqMin') || 15, c = +val('teCqMin') || 25;
       const rows = val('teMcqLines').split('\n').filter(x => x.trim()).map(l => l.split('|').map(x => x.trim()));
       // আগে প্রশ্ন, পরে পরীক্ষা
@@ -1027,6 +1031,7 @@ import { getFirestore, doc, collection, getDoc, getDocs, setDoc, updateDoc, dele
         for (const f of files(input)) await setDoc(D('f_exams', id, 'paper', 'img' + (n++)), { kind, img: await small(f) });
       await setDoc(D('f_exams', id), { title, examType: type, mcqMinutes: m, cqMinutes: c, duration: type === 'combo' ? m + c : +val('teDur') || 30, negativeMark: +val('teNeg') || 0, courseId: val('teCourse'), batch: val('teBatch'), date: val('teDate'), time: val('teTime'), startAt: start, openNow, closed: false, publishSolution: false, totalMarks: +val('teTotal') || 30, instruction: val('teIns') });
       await reload(); toast('পরীক্ষা তৈরি হয়েছে');
+      } finally { window.__publishing = false; }
     },
     async toggleExamOpen(id) { const e = state.exams.find(x => x.id === id); await updateDoc(D('f_exams', id), { openNow: !e.openNow, closed: !!e.openNow }); await reload(); },
     async publishKey(id) { const e = state.exams.find(x => x.id === id); await updateDoc(D('f_exams', id), { publishSolution: !e.publishSolution }); await reload(); },
