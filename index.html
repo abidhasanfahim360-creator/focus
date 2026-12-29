@@ -51,10 +51,6 @@ header.topbar{position:sticky;top:0;z-index:20;background:var(--surface);border-
 .avatar{width:68px;height:68px;border-radius:50%;background:#e2e8f0;color:#334155;display:grid;place-items:center;font-size:26px;font-weight:800;overflow:hidden;border:3px solid var(--primary);flex:none}
 .avatar img{width:100%;height:100%;object-fit:cover;display:block}
 
-/* Demo Switcher */
-.demo-bar{background:#0f172a;color:#fff;padding:6px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;flex-wrap:wrap}
-.demo-bar button{padding:4px 10px;font-size:12px;border-radius:6px}
-.demo-bar button.active{background:#22c55e;color:#052e16}
 
 /* Hero & Icons */
 .hero{background:linear-gradient(135deg,#0f6b43,#15803d);color:#fff;border-radius:18px;padding:20px;margin-bottom:14px}
@@ -108,15 +104,6 @@ th{background:var(--surface2);font-weight:700}
 </head>
 <body>
 
-<div class="demo-bar">
-  <span><strong>DEMO MODE</strong> — এক ক্লিকে রোল পরিবর্তন করুন:</span>
-  <div class="row-start">
-    <button id="demoGuestBtn" onclick="App.demoLogin('guest')">Guest</button>
-    <button id="demoStudentBtn" onclick="App.demoLogin('student')">Student</button>
-    <button id="demoTeacherBtn" onclick="App.demoLogin('teacher')">Teacher (Full Control)</button>
-  </div>
-</div>
-
 <header class="topbar">
   <div class="brand">
     <div class="brand-dot" id="headerLogo">F</div>
@@ -140,7 +127,10 @@ th{background:var(--surface2);font-weight:700}
 </div>
 <div class="toast hidden" id="toast"></div>
 
-<script>
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import { getFirestore, doc, collection, getDoc, getDocs, setDoc, updateDoc, deleteDoc, query, where, writeBatch, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 (() => {
   'use strict';
 
@@ -152,10 +142,11 @@ th{background:var(--surface2);font-weight:700}
   const uid = p => `${p}_${Date.now()}_${Math.random().toString(36).slice(2,6)}`;
 
   const defaultState = () => ({
-    session: { role: 'guest', userId: null },
+    authVersion: 2,
+      session: { role: 'guest', userId: null },
     ui: {
       view: 'home', teacherTab: 'overview', courseGroup: 'science',
-      activeCourseId: null, showDemoBar: true, examFilter: 'all',
+      activeCourseId: null, examFilter: 'all',
       inspector: { subId: '', imgIdx: 0, zoom: 1, rot: 0 }
     },
     settings: {
@@ -172,11 +163,7 @@ th{background:var(--surface2);font-weight:700}
       { code: 'FOCUS10', type: 'percent', value: 10, active: true },
       { code: 'ARTS200', type: 'flat', value: 200, active: true }
     ],
-    users: [
-      { id: 'u_teacher', role: 'teacher', name: 'প্রধান শিক্ষক', contact: 'teacher@focus.com', pin: '1234', college: 'Focus Academy', batch: 'Admin', roll: 'T-01', photo: '' },
-      { id: 'u_s1', role: 'student', name: 'রাফি আহমেদ', contact: '01711111111', pin: '123456', college: 'নটর ডেম কলেজ', batch: 'HSC 2027', roll: 'ART-101', guardian: '01722222222', address: 'ময়মনসিংহ', photo: '' },
-      { id: 'u_s2', role: 'student', name: 'তানিশা আক্তার', contact: '01711111112', pin: '123456', college: 'আনন্দ মোহন কলেজ', batch: 'HSC 2027', roll: 'ART-102', guardian: '01722222223', address: 'ময়মনসিংহ', photo: '' }
-    ],
+    users: [],
     courses: [
       { id: 'sc_lmp', group: 'science', title: 'HSC 27 Last Minute Preparation Course [Science Bundle]', summary: '৭টি বিষয় (পদার্থবিজ্ঞান, রসায়ন, উচ্চতর গণিত, জীববিজ্ঞান, বাংলা, ইংরেজি, ICT)', enrolled: 2410, price: 3200, oldPrice: 6500, features: ['৭টি বিষয়ের বোর্ড-ভিত্তিক রিভিশন ও সাজেশন', 'CQ ও MCQ সলভ ক্লাস', 'অধ্যায়ভিত্তিক লেকচার শিট ও মডেল টেস্ট'], materials: [{ title: 'অধ্যায় ১: ভৌত জগৎ শিট', note: 'PDF/নোটস লিংক বা সারসংক্ষেপ', unlockDate: '2026-01-01' }] },
       { id: 'sc_pcmb', group: 'science', title: 'HSC 27 Online Batch (Physics, Chemistry, Math, Biology)', summary: 'কোর্সটি করছেন ৩৩৩২ জন', enrolled: 3332, price: 7500, oldPrice: 12000, features: ['পদার্থ, রসায়ন, গণিত ও জীববিজ্ঞানের লাইভ ক্লাস', 'আর্কাইভ ক্লাস ও প্র্যাকটিস শিট', 'সাপ্তাহিক ও মাসিক এক্সাম'], materials: [] },
@@ -193,55 +180,17 @@ th{background:var(--surface2);font-weight:700}
       { id: 'r_2', day: 'মঙ্গলবার', time: 'বিকাল ৪:০০', subject: 'ভূগোল ২য় পত্র', teacher: 'প্রধান শিক্ষক' },
       { id: 'r_3', day: 'শুক্রবার', time: 'বিকাল ৫:০০', subject: 'মডেল টেস্ট (MCQ + CQ)', teacher: 'Focus Team' }
     ],
-    payments: [
-      { id: 'p_1', userId: 'u_s1', studentName: 'রাফি আহমেদ', contact: '01711111111', courseId: 'ar_civ', courseTitle: 'HSC 27 Online Batch - Civics', amount: 1620, coupon: 'FOCUS10', method: 'bKash', sender: '01711111111', trx: 'DEMO99X', status: 'approved', rejectReason: '', date: today() }
-    ],
-    exams: [
-      {
-        id: 'e_1', courseId: 'ar_civ', examType: 'combo', mcqMinutes: 15, cqMinutes: 25,
-        negativeMark: 0.25, title: 'পৌরনীতি ১ম পত্র — অধ্যায় ১ (MCQ + CQ Combo)',
-        batch: 'HSC 2027 · মানবিক', date: today(), time: '10:00', duration: 40,
-        tabLimit: 3, totalMarks: 32, openNow: true, publishSolution: true,
-        solutionNote: 'উত্তর ১: ক, উত্তর ২: খ। সৃজনশীলে সংজ্ঞা, বৈশিষ্ট্য ও উপসংহার বাধ্যতামূলক।',
-        instruction: 'প্রথমে MCQ টাইমার চলবে, এরপর CQ টাইমার। ফুল-স্ক্রিন মোডে প্রশ্নপত্র দেখুন।',
-        questions: [
-          { q: 'পৌরনীতি শব্দের ইংরেজি প্রতিশব্দ কোনটি?', opts: ['Civics', 'Politics', 'Ethics', 'Sociology'], ans: 0 },
-          { q: 'সুশাসনের মূল স্তম্ভ কোনটি?', opts: ['স্বজনপ্রীতি', 'জবাবদিহিতা', 'দুর্নীতি', 'নিরক্ষরতা'], ans: 1 }
-        ],
-        mcqImages: [], cqImages: [], paperImages: []
-      }
-    ],
-    submissions: [
-      { id: 'sub_1', examId: 'e_1', examTitle: 'পৌরনীতি ১ম পত্র — অধ্যায় ১ (MCQ + CQ Combo)', userId: 'u_s1', studentName: 'রাফি আহমেদ', roll: 'ART-101', mcqScore: 2, mcqRaw: 2, mcqTotal: 2, writtenMarks: 18, totalMarks: 32, tabSwitches: 0, status: 'graded', feedback: 'সুন্দর উপস্থাপনা!', recheckRequest: '', images: [], submittedAt: today() + ' 11:20' }
-    ],
-    qna: [
-      { id: 'q_1', userId: 'u_s1', studentName: 'রাফি আহমেদ', question: 'স্যার, শুক্রবারের পরীক্ষার সিলেবাস কি অধ্যায় ১ ও ২?', answer: 'অধ্যায় ১ সম্পূর্ণ এবং অধ্যায় ২-এর প্রথম অংশ।', date: today() }
-    ],
-    auditLogs: [
-      { id: 'al_1', actor: 'প্রধান শিক্ষক', action: 'সিস্টেম v6.1 index.html ইনিশিয়ালাইজড', at: nowStr() }
-    ]
+    payments: [], exams: [], submissions: [], qna: [], auditLogs: []
   });
 
   let state = loadState();
   let liveExam = null;
 
   function loadState() {
-    try {
-      const raw = localStorage.getItem(STORE_KEY);
-      if (!raw) return defaultState();
-      const parsed = JSON.parse(raw);
-      return {
-        ...defaultState(),
-        ...parsed,
-        ui: { ...defaultState().ui, ...(parsed.ui || {}) },
-        settings: { ...defaultState().settings, ...(parsed.settings || {}) }
-      };
-    } catch { return defaultState(); }
+    const d = defaultState(); d.seed = d.courses; d.courses = []; d.notices = []; d.routine = [];
+    return d;
   }
-  function saveState() {
-    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
-    catch { toast('স্টোরেজ পূর্ণ! Export ব্যাকআপ নিন বা কিছু ছবি মুছুন।'); }
-  }
+  function saveState() {}
   const logAudit = action => {
     const actor = currentUser()?.name || state.session.role;
     state.auditLogs.unshift({ id: uid('al'), actor, action, at: nowStr() });
@@ -326,12 +275,6 @@ th{background:var(--surface2);font-weight:700}
   }
 
   function render() {
-    const demoBar = document.querySelector('.demo-bar');
-    demoBar.classList.toggle('hidden', !state.ui.showDemoBar);
-    ['guest','student','teacher'].forEach(r => {
-      document.getElementById('demo' + r[0].toUpperCase() + r.slice(1) + 'Btn')?.classList.toggle('active', state.session.role === r);
-    });
-
     const logoEl = document.getElementById('headerLogo');
     if (state.settings.logoData) { logoEl.innerHTML = `<img src="${state.settings.logoData}" alt="logo">`; logoEl.style.background = '#fff'; }
     else { logoEl.textContent = (state.settings.siteName || 'F').charAt(0).toUpperCase(); logoEl.style.background = 'var(--primary)'; }
@@ -458,7 +401,7 @@ th{background:var(--surface2);font-weight:700}
       ${list.map(e => {
         const sub = u && state.submissions.find(s => s.examId === e.id && s.userId === u.id);
         const allowed = u && (!e.courseId || hasCourseAccess(u.id, e.courseId));
-        const open = !!e.openNow || Date.now() >= new Date(`${e.date}T${e.time}`).getTime();
+        const open = !e.closed && (!!e.openNow || Date.now() >= new Date(`${e.date}T${e.time}`).getTime());
         const pics = (e.mcqImages?.length||0) + (e.cqImages?.length||0) + (e.paperImages?.length||0);
         let btn = !u ? `<button onclick="App.openAuth('login')">Login করুন</button>`
           : sub ? `<button class="secondary" onclick="App.go('results')">জমা দিয়েছেন ✓ রেজাল্ট</button>`
@@ -470,7 +413,7 @@ th{background:var(--surface2);font-weight:700}
             <div class="row">
               <div>
                 <h3 style="margin:0">${esc(e.title)} <span class="pill blue">${esc(examTypeLabel(e.examType))}</span></h3>
-                <div class="sub">${esc(e.batch)} · ${e.examType==='combo'?`MCQ ${e.mcqMinutes}m + CQ ${e.cqMinutes}m`:`${e.duration}m`} · Neg: -${e.negativeMark||0} · MCQ ছবি: ${(e.mcqImages||[]).length} · CQ ছবি: ${(e.cqImages||[]).length} · মোট ছবি: ${pics}</div>
+                <div class="sub">${esc(e.batch)} · ${e.examType==='combo'?`MCQ ${e.mcqMinutes}m + CQ ${e.cqMinutes}m`:`${e.duration}m`} · Neg: -${e.negativeMark||0}</div>
               </div>
               <span class="pill ${open?'green':'amber'}">${open?'Open':'Scheduled'}</span>
             </div>
@@ -557,7 +500,6 @@ th{background:var(--surface2);font-weight:700}
     return `
       <div class="row" style="margin-bottom:8px">
         <div><h2 style="margin:0">🧑‍🏫 Teacher Control Panel (v6.1)</h2><div class="sub">MCQ ছবি, CQ ছবি, ২ টাইমার, ফুল-স্ক্রিন প্রশ্ন, খাতা ইন্সপেক্টর, কুপন ও ব্যাকআপ।</div></div>
-        <button class="secondary sm" onclick="App.demoLogin('student')">Student View</button>
       </div>
       <div class="tabs">${tabs.map(([k,l])=>`<button class="${tab===k?'active':''}" onclick="App.setTeacherTab('${k}')">${l}</button>`).join('')}</div>
       ${(map[tab]||renderTOverview)()}
@@ -572,10 +514,8 @@ th{background:var(--surface2);font-weight:700}
         <div class="stat"><b>${state.courses.length}</b><span class="sub">কোর্স</span></div>
         <div class="stat"><b>${state.exams.length}</b><span class="sub">পরীক্ষা</span></div>
         <div class="stat"><b style="color:var(--accent)">${state.payments.filter(p=>p.status==='pending').length}</b><span class="sub">Pending পেমেন্ট</span></div>
-        <div class="stat"><b style="color:var(--info)">${pct}%</b><span class="sub">Storage ব্যবহার</span></div>
-      </div>
-      <div class="card" style="margin-top:12px"><h3>📜 Audit Log</h3>${state.auditLogs.slice(0,10).map(a=>`<div class="sub">• <b>${esc(a.actor)}</b>: ${esc(a.action)} <span style="opacity:.7">(${esc(a.at)})</span></div>`).join('')}</div>
-    `;
+              </div>
+          `;
   }
 
   function renderTCourses() {
@@ -630,7 +570,7 @@ th{background:var(--surface2);font-weight:700}
       </div>
       <div class="card">
         <h3>📝 পরিচালিত পরীক্ষা (${state.exams.length})</h3>
-        ${state.exams.map(e=>`<div class="item row"><div><b>${esc(e.title)}</b> <span class="pill blue">${esc(examTypeLabel(e.examType))}</span><div class="sub">MCQ ছবি: ${(e.mcqImages||[]).length} · CQ ছবি: ${(e.cqImages||[]).length} · Neg: -${e.negativeMark||0}</div></div><div class="row-start"><button class="secondary sm" onclick="App.toggleExamOpen('${e.id}')">${e.openNow?'Close':'Open'}</button><button class="danger sm" onclick="App.deleteExam('${e.id}')">মুছুন</button></div></div>`).join('')}
+        ${state.exams.map(e=>`<div class="item row"><div><b>${esc(e.title)}</b> <span class="pill blue">${esc(examTypeLabel(e.examType))}</span></div><div class="row-start"><button class="info sm" onclick="App.publishKey('${e.id}')">${e.publishSolution?'সমাধান লুকান':'সমাধান প্রকাশ'}</button><button class="secondary sm" onclick="App.toggleExamOpen('${e.id}')">${e.openNow?'Close':'Open'}</button><button class="danger sm" onclick="App.deleteExam('${e.id}')">মুছুন</button></div></div>`).join('')}
       </div>
     `;
   }
@@ -718,22 +658,14 @@ th{background:var(--surface2);font-weight:700}
     const s = state.settings;
     return `
       <div class="card">
-        <h3>🖼️ লোগো, DEMO বার ও সেটিংস</h3>
-        <div class="row-start" style="gap:12px;margin-bottom:10px"><input type="file" accept="image/*" onchange="App.uploadSiteLogo(this)"><button class="secondary sm" onclick="App.toggleDemoBar()">DEMO বার Show/Hide</button></div>
+        <h3>🖼️ লোগো ও সেটিংস</h3>
+        <div class="row-start" style="gap:12px;margin-bottom:10px"><input type="file" accept="image/*" onchange="App.uploadSiteLogo(this)"></div>
         <div class="field"><label>সাইটের নাম</label><input id="stName" value="${esc(s.siteName)}"></div>
         <div class="two">
           <div class="field"><label>bKash</label><input id="stBkash" value="${esc(s.bkash)}"></div>
           <div class="field"><label>Nagad</label><input id="stNagad" value="${esc(s.nagad)}"></div>
         </div>
         <button onclick="App.saveSettings()">সেভ করুন</button>
-      </div>
-      <div class="card">
-        <h3>💾 JSON Export / Import ব্যাকআপ</h3>
-        <div class="row-start">
-          <button onclick="App.exportJson()">Export JSON</button>
-          <input type="file" accept="application/json" onchange="App.importJson(this)">
-          <button class="danger" onclick="App.resetDemo()">রিসেট</button>
-        </div>
       </div>
     `;
   }
@@ -744,13 +676,12 @@ th{background:var(--surface2);font-weight:700}
     openCourseDetail(id) { state.ui.activeCourseId = id; state.ui.view = 'course_detail'; saveState(); render(); scrollTo(0,0); },
     setTeacherTab(t) { state.ui.teacherTab = t; saveState(); render(); scrollTo(0,0); },
     setExamFilter(f) { state.ui.examFilter = f; saveState(); render(); },
-    toggleDemoBar() { state.ui.showDemoBar = !state.ui.showDemoBar; saveState(); render(); },
-
-    demoLogin(role) {
-      state.session = role==='guest' ? {role:'guest',userId:null} : role==='student' ? {role:'student',userId:'u_s1'} : {role:'teacher',userId:'u_teacher'};
-      saveState(); render(); toast(`মোড: ${role.toUpperCase()}`);
+    
+    logout() {
+      state.session = { role: 'guest', userId: null };
+      state.ui.view = 'home';
+      saveState(); render(); toast('লগ আউট হয়েছে');
     },
-    logout() { this.demoLogin('guest'); },
 
     async uploadMyPhoto(input) { const u=currentUser(), f=input.files?.[0]; if(!u||!f)return; u.photo=await compressImage(f,360,0.8); saveState(); render(); },
     async uploadSiteLogo(input) { const f=input.files?.[0]; if(!f)return; state.settings.logoData=await compressImage(f,320,0.85); logAudit('লোগো আপডেট'); saveState(); render(); },
@@ -871,10 +802,10 @@ th{background:var(--surface2);font-weight:700}
       document.documentElement.requestFullscreen?.().catch(()=>{});
       this.renderExamPhase();
       liveExam.timer=setInterval(()=>{
-        if(!liveExam)return; liveExam.seconds--;
+        if(!liveExam)return; liveExam.seconds = liveExam.end ? Math.round((liveExam.end - Date.now())/1000) : liveExam.seconds - 1;
         const t=document.getElementById('examTimer');
         if(t) t.textContent=`${String(Math.floor(liveExam.seconds/60)).padStart(2,'0')}:${String(Math.max(0,liveExam.seconds%60)).padStart(2,'0')}`;
-        if(liveExam.seconds<=0){ if(liveExam.phase==='mcq') this.moveToCqPhase(); else App.submitExam(); }
+        if(liveExam.seconds<=0){ if(liveExam.phase==='mcq') this.moveToCqPhase(); else { clearInterval(liveExam.timer); App.submitExam(); } }
       },1000);
     },
     toggleFullScreenModal() {
@@ -984,6 +915,190 @@ th{background:var(--surface2);font-weight:700}
     resetDemo(){if(!confirm('রিসেট করবেন?'))return;localStorage.removeItem(STORE_KEY);state=defaultState();state.session={role:'teacher',userId:'u_teacher'};saveState();render();}
   };
 
+
+  const fapp = initializeApp({apiKey:"AIzaSyCMA073rZqLumcytxh-0PAvg3rv2pj1enU",authDomain:"focus-online-course-and-exam.firebaseapp.com",projectId:"focus-online-course-and-exam",storageBucket:"focus-online-course-and-exam.firebasestorage.app",messagingSenderId:"38572206450",appId:"1:38572206450:web:b4be10e6e86bad01e015eb"});
+  const auth = getAuth(fapp), db = getFirestore(fapp);
+  const D = (...p) => doc(db, ...p), C = (...p) => collection(db, ...p);
+  const all = async q => (await getDocs(q)).docs.map(d => ({ ...d.data(), id: d.id }));
+  const one = async (...p) => { try { return (await getDoc(D(...p))).data(); } catch { return undefined; } };
+  const val = id => (document.getElementById(id)?.value || '').trim();
+  const files = id => [...(document.getElementById(id)?.files || [])].slice(0, 6);
+  const small = f => compressImage(f, 1100, 0.7);
+  const saveSite = () => setDoc(D('f_public','site'), { settings: state.settings, notices: state.notices, routine: state.routine, coupons: state.coupons });
+
+  async function reload() {
+    const me = auth.currentUser;
+    const site = await one('f_public','site');
+    if (site) Object.assign(state, site);
+    state.courses = await all(C('f_courses'));
+    state.users = []; state.payments = []; state.exams = []; state.submissions = []; state.qna = [];
+    state.session = { role:'guest', userId:null };
+    if (!me) return render();
+    const teacher = !!(await one('teachers', me.uid));
+    state.session = { role: teacher ? 'teacher' : 'student', userId: me.uid };
+    if (teacher && !site) {
+      for (const c of state.seed) { const { materials, enrolled, ...x } = c; await setDoc(D('f_courses', c.id), x); }
+      await saveSite(); state.courses = await all(C('f_courses'));
+    }
+    const mine = n => teacher ? C(n) : query(C(n), where('userId','==',me.uid));
+    state.users = teacher ? await all(C('f_users')) : [];
+    if (!state.users.some(u => u.id === me.uid))
+      state.users.push({ name: teacher ? 'শিক্ষক' : 'শিক্ষার্থী', ...(await one('f_users', me.uid)), id: me.uid });
+    state.payments = await all(mine('f_payments'));
+    state.exams = await all(C('f_exams'));
+    state.qna = await all(C('f_qna'));
+    const subs = await all(mine('f_submissions'));
+    const results = await all(C('f_results'));
+    const keys = {};
+    for (const e of state.exams) if (teacher || e.publishSolution) {
+      keys[e.id] = await one('f_exams', e.id, 'key', 'main');
+      e.solutionNote = keys[e.id]?.solutionNote || '';
+    }
+    for (const c of state.courses) c.materials = (await one('f_materials', c.id))?.list || [];
+    for (const x of subs) {
+      const r = results.find(r => r.id === x.id);
+      let right = 0, wrong = 0;
+      (keys[x.examId]?.ans || []).forEach((a,i) => { const g = x.answers?.[i]; if (g !== undefined) g === a ? right++ : wrong++; });
+      const neg = state.exams.find(e => e.id === x.examId)?.negativeMark || 0;
+      Object.assign(x, { mcqScore: teacher ? Math.max(0, +(right - wrong*neg).toFixed(2)) : '—', writtenMarks: null, images: Array(x.pageCount || 0) }, r || {});
+    }
+    state.submissions = subs.concat(results.filter(r => !subs.some(x => x.id === r.id)));
+    render();
+  }
+
+  Object.assign(window.App, {
+    async logout() { await signOut(auth); state.ui.view = 'home'; },
+    async submitAuth(mode) {
+      const contact = val('auContact').toLowerCase(), pin = val('auPin'), name = val('auName');
+      if (!contact || pin.length < 6 || (mode === 'signup' && !name)) return toast('সব তথ্য দিন, PIN কমপক্ষে ৬ অক্ষর');
+      const email = contact.includes('@') ? contact : contact + '@focus.app';
+      if (mode === 'signup') {
+        const r = await createUserWithEmailAndPassword(auth, email, pin);
+        await setDoc(D('f_users', r.user.uid), { name, contact, role:'student', roll:'STD-' + r.user.uid.slice(0,4), batch:'HSC 2027' });
+        await reload();
+      } else await signInWithEmailAndPassword(auth, email, pin);
+      closeModal();
+    },
+    async saveProfile() { const u = currentUser(); await setDoc(D('f_users', u.id), { ...u, name: val('pfName') || u.name, roll: val('pfRoll'), college: val('pfCollege'), batch: val('pfBatch') }); await reload(); toast('সেভ হয়েছে'); },
+    async uploadMyPhoto(i) { const u = currentUser(); if (!i.files[0]) return; await setDoc(D('f_users', u.id), { ...u, photo: await compressImage(i.files[0], 360, 0.8) }); await reload(); },
+    async uploadSiteLogo(i) { if (!i.files[0]) return; state.settings.logoData = await compressImage(i.files[0], 320, 0.85); await saveSite(); render(); },
+    async saveSettings() { Object.assign(state.settings, { siteName: val('stName') || state.settings.siteName, bkash: val('stBkash'), nagad: val('stNagad') }); await saveSite(); render(); toast('সেভ হয়েছে'); },
+    async addNotice() { if (!val('tnTitle')) return; state.notices.unshift({ id: uid('n'), type:'নোটিশ', title: val('tnTitle'), body: val('tnBody'), date: today() }); await saveSite(); render(); },
+    async deleteNotice(id) { state.notices = state.notices.filter(n => n.id !== id); await saveSite(); render(); },
+    async addCoupon() { const code = val('cpCode').toUpperCase(), v = +val('cpVal'); if (!code || !v) return; state.coupons.push({ code, type: val('cpType'), value: v, active: true }); await saveSite(); render(); },
+    async deleteCoupon(i) { state.coupons.splice(i,1); await saveSite(); render(); },
+    async addCourse() {
+      if (!val('tcTitle')) return toast('নাম দিন');
+      const f = files('tcThumb')[0];
+      await setDoc(D('f_courses', uid('c')), { group: val('tcGroup'), title: val('tcTitle'), summary: val('tcSummary'), price: +val('tcPrice') || 0, oldPrice: +val('tcOldPrice') || 0, thumb: f ? await compressImage(f,760,0.75) : '', features: val('tcFeatures').split('\n').filter(Boolean) });
+      await reload(); toast('কোর্স যোগ হয়েছে');
+    },
+    async saveEditCourse(id) {
+      const { id: _, materials, ...c } = state.courses.find(x => x.id === id), f = files('ecThumb')[0], m = val('ecMat');
+      c.title = val('ecTitle') || c.title; if (f) c.thumb = await compressImage(f,760,0.75);
+      await setDoc(D('f_courses', id), c);
+      if (m) { const [title, note='', unlockDate=today()] = m.split('|').map(x => x.trim()); await setDoc(D('f_materials', id), { list: [...materials, { title, note, unlockDate }] }); }
+      closeModal(); await reload();
+    },
+    async deleteCourse(id) { if (!confirm('মুছবেন?')) return; await deleteDoc(D('f_courses', id)); await reload(); },
+    async submitPayment(courseId) {
+      const u = currentUser(), c = state.courses.find(x => x.id === courseId), sender = val('pmSender'), trx = val('pmTrx').toUpperCase();
+      if (!sender || !trx) return toast('Sender ও TrxID দিন');
+      const { code, amount } = window.App.applyCouponPreview(c.price);
+      await setDoc(D('f_payments', uid('p')), { userId: u.id, studentName: u.name, courseId, courseTitle: c.title, amount, coupon: code, method: val('pmMethod'), sender, trx, status:'pending', rejectReason:'', date: today() });
+      closeModal(); await reload(); toast('পেমেন্ট Pending');
+    },
+    async setPayStatus(id, status) {
+      const p = state.payments.find(x => x.id === id), a = D('f_access', p.userId + '_' + p.courseId);
+      await updateDoc(D('f_payments', id), { status, rejectReason: status === 'rejected' ? val('rj_' + id) || 'যাচাইয়ে মেলেনি' : '' });
+      status === 'approved' ? await setDoc(a, { ok: true }) : await deleteDoc(a);
+      await reload();
+    },
+    async createExam(openNow) {
+      const title = val('teTitle'), start = new Date(val('teDate') + 'T' + val('teTime'));
+      if (!title || isNaN(start)) return toast('নাম, তারিখ ও সময় দিন');
+      const id = uid('e'), type = val('teType'), m = +val('teMcqMin') || 15, c = +val('teCqMin') || 25;
+      const rows = val('teMcqLines').split('\n').filter(x => x.trim()).map(l => l.split('|').map(x => x.trim()));
+      // আগে প্রশ্ন, পরে পরীক্ষা
+      await setDoc(D('f_exams', id, 'key', 'main'), { ans: rows.map(p => Math.min(3, Math.max(0, (+p[5] || 1) - 1))), solutionNote: val('teSol') });
+      await setDoc(D('f_exams', id, 'paper', 'q'), { questions: rows.map(p => ({ q: p[0], opts: [1,2,3,4].map(i => p[i] || '-') })) });
+      let n = 0;
+      for (const [kind, input] of [['mcq','teMcqImg'],['cq','teCqImg']])
+        for (const f of files(input)) await setDoc(D('f_exams', id, 'paper', 'img' + (n++)), { kind, img: await small(f) });
+      await setDoc(D('f_exams', id), { title, examType: type, mcqMinutes: m, cqMinutes: c, duration: type === 'combo' ? m + c : +val('teDur') || 30, negativeMark: +val('teNeg') || 0, courseId: val('teCourse'), batch: val('teBatch'), date: val('teDate'), time: val('teTime'), startAt: start, openNow, closed: false, publishSolution: false, totalMarks: +val('teTotal') || 30, instruction: val('teIns') });
+      await reload(); toast('পরীক্ষা তৈরি হয়েছে');
+    },
+    async toggleExamOpen(id) { const e = state.exams.find(x => x.id === id); await updateDoc(D('f_exams', id), { openNow: !e.openNow, closed: !!e.openNow }); await reload(); },
+    async publishKey(id) { const e = state.exams.find(x => x.id === id); await updateDoc(D('f_exams', id), { publishSolution: !e.publishSolution }); await reload(); },
+    async deleteExam(id) { if (!confirm('মুছবেন?')) return; for (const x of await all(C('f_exams', id, 'paper'))) await deleteDoc(D('f_exams', id, 'paper', x.id)); await deleteDoc(D('f_exams', id, 'key', 'main')); await deleteDoc(D('f_exams', id)); await reload(); },
+  });
+  // পরীক্ষার অগ্রগতি এই ফোনে জমা থাকে
+  const key = () => 'fx_' + liveExam.examId + '_' + auth.currentUser.uid;
+  const keep = () => {
+    if (!liveExam?.end) return;
+    window.App.captureMcqAnswers();
+    const { phase, end, mcqAnswers, tabSwitches } = liveExam;
+    try { localStorage.setItem(key(), JSON.stringify({ phase, end, mcqAnswers, tabSwitches })); } catch {}
+  };
+  document.addEventListener('change', keep);
+  document.addEventListener('visibilitychange', keep);
+  const begin = window.App.startExam, toCq = window.App.moveToCqPhase;
+  window.App.moveToCqPhase = function () {
+    if (!liveExam) return;
+    toCq.call(window.App);
+    liveExam.end = Date.now() + liveExam.seconds * 1000; keep();
+  };
+  window.App.startExam = async function (id) {
+    const e = state.exams.find(x => x.id === id), me = auth.currentUser.uid, aid = id + '_' + me;
+    const paper = await all(C('f_exams', id, 'paper'));
+    e.questions = paper.find(x => x.id === 'q')?.questions || [];
+    for (const k of ['mcq','cq']) e[k + 'Images'] = paper.filter(x => x.kind === k).map(x => x.img);
+    let at = await one('f_attempts', aid);
+    if (!at) {
+      await setDoc(D('f_attempts', aid), { userId: me, examId: id, startedAt: serverTimestamp() });
+      at = await one('f_attempts', aid);
+    }
+    const t0 = at.startedAt.toMillis(), hard = t0 + e.duration * 60000;
+    if (Date.now() > hard + 5 * 60000) { closeModal(); return toast('এই পরীক্ষার সময় শেষ হয়ে গেছে'); }
+    begin.call(window.App, id);
+    let old; try { old = JSON.parse(localStorage.getItem(key())); } catch {}
+    const combo = e.examType === 'combo', mcqEnd = t0 + e.mcqMinutes * 60000;
+    const phase = old?.phase || (!combo ? 'single' : Date.now() < mcqEnd ? 'mcq' : 'cq');
+    const end = old?.end || (phase === 'mcq' ? mcqEnd : hard);
+    Object.assign(liveExam, { phase, end: Math.min(end, hard), mcqAnswers: old?.mcqAnswers || {}, tabSwitches: old?.tabSwitches || 0 });
+    liveExam.seconds = Math.round((liveExam.end - Date.now()) / 1000);
+    window.App.renderExamPhase(); keep();
+  };
+  let sending = false;
+  Object.assign(window.App, {
+    async submitExam() {
+      if (!liveExam || sending) return; sending = true;
+      try {
+        window.App.captureMcqAnswers();
+        const u = currentUser(), e = state.exams.find(x => x.id === liveExam.examId), id = e.id + '_' + u.id;
+        const pages = []; for (const f of files('ansImgs')) pages.push(await small(f));
+        const batch = writeBatch(db);
+        batch.set(D('f_submissions', id), { userId: u.id, examId: e.id, examTitle: e.title, studentName: u.name, roll: u.roll || '', answers: { ...liveExam.mcqAnswers }, mcqTotal: e.questions.length, totalMarks: e.totalMarks, tabSwitches: liveExam.tabSwitches, pageCount: pages.length, status:'pending', recheckRequest:'', submittedAt: nowStr() });
+        pages.forEach((img, i) => batch.set(D('f_submissions', id, 'pages', String(i)), { img }));
+        toast('জমা হচ্ছে, পেজ বন্ধ করবেন না');
+        await batch.commit();
+        try { localStorage.removeItem(key()); } catch {}
+        closeModal(); state.ui.view = 'results'; await reload(); toast('উত্তরপত্র জমা হয়েছে');
+      } finally { sending = false; }
+    },
+    async openInspector(id) { const x = state.submissions.find(s => s.id === id); x.images = (await all(C('f_submissions', id, 'pages'))).map(p => p.img); state.ui.inspector = { subId: id, imgIdx:0, zoom:1, rot:0 }; render(); },
+    async saveGrade(id) {
+      const x = state.submissions.find(s => s.id === id), feedback = val('fb_' + id);
+      await setDoc(D('f_results', id), { userId: x.userId, examId: x.examId, examTitle: x.examTitle, studentName: x.studentName, roll: x.roll, mcqScore: x.mcqScore, mcqTotal: x.mcqTotal, totalMarks: x.totalMarks, writtenMarks: Math.max(0, +val('gr_' + id) || 0), feedback, status:'graded', submittedAt: x.submittedAt });
+      await updateDoc(D('f_submissions', id), { status:'graded' }); await reload(); toast('রেজাল্ট প্রকাশ হয়েছে');
+    },
+    async requestRecheck(id) { const note = prompt('কারণ লিখুন:'); if (!note) return; await updateDoc(D('f_submissions', id), { recheckRequest: note }); await reload(); },
+    async askQuestion() { const u = currentUser(), q = val('qInput'); if (!q) return; await setDoc(D('f_qna', uid('q')), { userId: u.id, studentName: u.name, question: q, answer:'', date: today() }); await reload(); },
+    async answerQna(id) { await updateDoc(D('f_qna', id), { answer: val('qa_' + id) }); await reload(); }
+  });
+  for (const [k,f] of Object.entries(window.App)) if (f.constructor.name === 'AsyncFunction')
+    window.App[k] = (...a) => f.apply(window.App, a).catch(e => { console.error(e); toast('হয়নি: ' + (e.code || e.message)); });
+  onAuthStateChanged(auth, () => reload().catch(e => toast('ডেটা আনা যায়নি: ' + e.code)));
   render();
 })();
 </script>
