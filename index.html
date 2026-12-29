@@ -1102,5 +1102,13 @@ import { getFirestore, doc, collection, getDoc, getDocs, setDoc, updateDoc, dele
   render();
 })();
 </script>
+  <script type="module">
+const open = window.App.openAuth;
+window.App.openAuth = mode => {
+  open.call(window.App, mode);
+  if (mode === 'login') document.getElementById('modalBox').insertAdjacentHTML('beforeend',
+    `<button class="linkbtn" style="margin-top:12px" onclick="App.openAuth('signup')">নতুন অ্যাকাউন্ট খুলুন (Sign Up)</button>`);
+};
+</script>
 </body>
 </html>
