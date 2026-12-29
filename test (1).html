@@ -1,0 +1,1106 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0f6b43">
+<title>FOCUS ONLINE COURSE & EXAM</title>
+<style>
+:root{
+  --bg:#f4f6f9;--surface:#ffffff;--surface2:#f8fafc;--border:#e2e8f0;
+  --text:#0f172a;--muted:#64748b;--primary:#0f6b43;--primary-2:#148a57;
+  --accent:#d97706;--danger:#dc2626;--info:#2563eb;--radius:14px;
+  --shadow:0 2px 10px rgba(15,23,42,.06);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 "Noto Sans Bengali","Hind Siliguri",system-ui,sans-serif;padding-bottom:84px}
+button,input,select,textarea{font:inherit;border-radius:10px;border:1px solid var(--border);padding:10px 12px;color:var(--text);background:#fff}
+button{background:var(--primary);color:#fff;border:0;font-weight:700;cursor:pointer;transition:.15s}
+button:hover{filter:brightness(.95)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.secondary{background:#fff;color:var(--text);border:1px solid var(--border)}
+button.danger{background:var(--danger);color:#fff}
+button.warn{background:var(--accent);color:#fff}
+button.info{background:var(--info);color:#fff}
+button.linkbtn{background:transparent;color:var(--primary);padding:0;border:0;font-weight:700;text-decoration:none}
+button.linkbtn:hover{text-decoration:underline;filter:none}
+button.sm{padding:6px 10px;font-size:13px;border-radius:8px}
+.hidden{display:none!important}
+.container{max-width:1040px;margin:0 auto;padding:16px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:12px;box-shadow:var(--shadow)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.two{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:720px){.two{grid-template-columns:1fr 1fr}}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.row-start{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.field{display:grid;gap:5px;margin-bottom:10px}
+.field label{font-size:13px;font-weight:700;color:var(--text)}
+.sub{color:var(--muted);font-size:13px}
+.pill{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;background:#e2e8f0;color:#334155}
+.pill.green{background:#dcfce7;color:#166534}
+.pill.amber{background:#fef3c7;color:#92400e}
+.pill.red{background:#fee2e2;color:#991b1b}
+.pill.blue{background:#dbeafe;color:#1e40af}
+.notice{background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:10px 12px;font-size:13px;color:#78350f}
+
+/* Header */
+header.topbar{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--border);padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:16px;color:var(--primary)}
+.brand-dot{width:40px;height:40px;border-radius:50%;background:var(--primary);color:#fff;display:grid;place-items:center;font-weight:900;overflow:hidden;border:2px solid var(--primary);flex:none}
+.brand-dot img{width:100%;height:100%;object-fit:cover;display:block}
+.avatar{width:68px;height:68px;border-radius:50%;background:#e2e8f0;color:#334155;display:grid;place-items:center;font-size:26px;font-weight:800;overflow:hidden;border:3px solid var(--primary);flex:none}
+.avatar img{width:100%;height:100%;object-fit:cover;display:block}
+
+
+/* Hero & Icons */
+.hero{background:linear-gradient(135deg,#0f6b43,#15803d);color:#fff;border-radius:18px;padding:20px;margin-bottom:14px}
+.hero h1{margin:0 0 4px;font-size:22px}
+.hero p{margin:0;opacity:.92;font-size:14px}
+.quick-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+@media(max-width:520px){.quick-grid{grid-template-columns:repeat(2,1fr)}}
+.qbtn{background:#fff;color:var(--text);border:1px solid var(--border);border-radius:14px;padding:12px 8px;display:grid;justify-items:center;gap:6px;font-size:13px;font-weight:700;box-shadow:var(--shadow)}
+.qbtn span.ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:20px;background:#ecfdf5}
+
+/* Stats */
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px;box-shadow:var(--shadow)}
+.stat b{display:block;font-size:24px;color:var(--primary)}
+
+/* Tabs */
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px}
+.tabs button{flex:0 0 auto;background:#fff;color:var(--text);border:1px solid var(--border)}
+.tabs button.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+
+/* Bottom Nav */
+nav.bottom{position:fixed;left:0;right:0;bottom:0;z-index:25;background:#fff;border-top:1px solid var(--border);display:flex;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}
+nav.bottom button{flex:1;background:transparent;color:var(--muted);font-size:12px;padding:6px 2px;display:grid;justify-items:center;gap:2px;border-radius:10px}
+nav.bottom button.active{color:var(--primary);background:#ecfdf5}
+
+/* Course Cards */
+.course-card{background:#fff;border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:var(--shadow)}
+.course-thumb{width:100%;height:175px;object-fit:cover;border-radius:12px;border:1px solid var(--border);margin-bottom:12px;background:#ecfdf5;display:block}
+.course-thumb-hero{width:100%;max-height:240px;object-fit:cover;border-radius:14px;border:1px solid var(--border);margin-bottom:14px;background:#ecfdf5;display:block}
+.course-title{margin:0 0 6px;font-size:18px;font-weight:800;color:#0f172a;line-height:1.35}
+.course-summary{color:var(--muted);font-size:14px;margin-bottom:10px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.course-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px}
+.price-old{color:#64748b;text-decoration:line-through;font-size:14px;margin-left:6px}
+.price-now{color:var(--primary);font-size:20px;font-weight:900}
+.feature-list{list-style:none;margin:10px 0;padding:0;display:grid;gap:8px}
+.feature-list li{display:flex;align-items:flex-start;gap:8px;font-size:14px}
+.sticky-buy{position:sticky;bottom:68px;background:#fff;border:1px solid var(--border);border-radius:14px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 8px 24px rgba(15,23,42,.12);margin-top:16px}
+
+/* Items */
+.item{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:10px}
+.qimg{width:100%;max-height:360px;object-fit:contain;border-radius:10px;background:#fff;border:1px solid var(--border);margin:8px 0}
+.timer{font-size:26px;font-weight:900;color:var(--primary);font-variant-numeric:tabular-nums}
+
+/* Modal & Toast */
+.modal{position:fixed;inset:0;z-index:50;background:rgba(15,23,42,.55);display:grid;place-items:center;padding:16px}
+.modal-box{background:#fff;border-radius:16px;padding:18px;width:100%;max-width:620px;max-height:90vh;overflow:auto;box-shadow:0 18px 40px rgba(0,0,0,.22)}
+.toast{position:fixed;bottom:86px;right:16px;z-index:60;background:#0f172a;color:#fff;padding:10px 14px;border-radius:10px;font-size:13px;box-shadow:0 8px 20px rgba(0,0,0,.2)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{background:var(--surface2);font-weight:700}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-dot" id="headerLogo">F</div>
+    <div>
+      <div id="headerSiteName">FOCUS COURSE & EXAM</div>
+      <div class="sub" style="font-weight:500">Academic · Online Exam · Result</div>
+    </div>
+  </div>
+  <div class="row-start">
+    <span class="pill" id="roleBadge">GUEST</span>
+    <button class="sm" id="loginBtn" onclick="App.openAuth('login')">Login</button>
+    <button class="secondary sm hidden" id="logoutBtn" onclick="App.logout()">Logout</button>
+  </div>
+</header>
+
+<main class="container" id="appRoot"></main>
+<nav class="bottom" id="bottomNav"></nav>
+
+<div class="modal hidden" id="modal">
+  <div class="modal-box" id="modalBox"></div>
+</div>
+<div class="toast hidden" id="toast"></div>
+
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import { getFirestore, doc, collection, getDoc, getDocs, setDoc, updateDoc, deleteDoc, query, where, writeBatch, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+(() => {
+  'use strict';
+
+  const STORE_KEY = 'focus_edu_v6_1_index';
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+  const nowStr = () => today() + ' ' + new Date().toTimeString().slice(0,5);
+  const fmtMoney = n => '৳' + Number(n || 0).toLocaleString('bn-BD');
+  const uid = p => `${p}_${Date.now()}_${Math.random().toString(36).slice(2,6)}`;
+
+  const defaultState = () => ({
+    authVersion: 2,
+      session: { role: 'guest', userId: null },
+    ui: {
+      view: 'home', teacherTab: 'overview', courseGroup: 'science',
+      activeCourseId: null, examFilter: 'all',
+      inspector: { subId: '', imgIdx: 0, zoom: 1, rot: 0 }
+    },
+    settings: {
+      siteName: 'FOCUS COURSE & EXAM',
+      tagline: 'Academic · Online Exam · Result',
+      logoData: '',
+      bkash: '01700-000000',
+      nagad: '01800-000000',
+      rocket: '01900-000000',
+      payType: 'Personal',
+      payNote: 'Send Money করে সঠিক TrxID দিন। Teacher অনুমোদন করলে কোর্স ও পরীক্ষা চালু হবে।'
+    },
+    coupons: [
+      { code: 'FOCUS10', type: 'percent', value: 10, active: true },
+      { code: 'ARTS200', type: 'flat', value: 200, active: true }
+    ],
+    users: [],
+    courses: [
+      { id: 'sc_lmp', group: 'science', title: 'HSC 27 Last Minute Preparation Course [Science Bundle]', summary: '৭টি বিষয় (পদার্থবিজ্ঞান, রসায়ন, উচ্চতর গণিত, জীববিজ্ঞান, বাংলা, ইংরেজি, ICT)', enrolled: 2410, price: 3200, oldPrice: 6500, features: ['৭টি বিষয়ের বোর্ড-ভিত্তিক রিভিশন ও সাজেশন', 'CQ ও MCQ সলভ ক্লাস', 'অধ্যায়ভিত্তিক লেকচার শিট ও মডেল টেস্ট'], materials: [{ title: 'অধ্যায় ১: ভৌত জগৎ শিট', note: 'PDF/নোটস লিংক বা সারসংক্ষেপ', unlockDate: '2026-01-01' }] },
+      { id: 'sc_pcmb', group: 'science', title: 'HSC 27 Online Batch (Physics, Chemistry, Math, Biology)', summary: 'কোর্সটি করছেন ৩৩৩২ জন', enrolled: 3332, price: 7500, oldPrice: 12000, features: ['পদার্থ, রসায়ন, গণিত ও জীববিজ্ঞানের লাইভ ক্লাস', 'আর্কাইভ ক্লাস ও প্র্যাকটিস শিট', 'সাপ্তাহিক ও মাসিক এক্সাম'], materials: [] },
+      { id: 'cm_fa', group: 'commerce', title: 'HSC 27 Online Batch (Finance and Accounting)', summary: 'কোর্সটি করছেন ১৬১৭ জন', enrolled: 1617, price: 2400, oldPrice: 4200, features: ['হিসাববিজ্ঞান ও ফিন্যান্স ১ম-২য় পত্র', 'লাইভ ক্লাস + আর্কাইভ', 'অধ্যায়ভিত্তিক শিট ও এক্সাম'], materials: [] },
+      { id: 'ar_ge', group: 'arts', title: 'HSC 27 Online Batch (Geography and Economics 2.0)', summary: 'কোর্সটি করছেন ৭৩৪ জন', enrolled: 734, price: 2250, oldPrice: 4850, features: ['ভূগোল ও অর্থনীতি ১ম-২য় পত্রের Board-based A+ প্রস্তুতি', 'প্রতি সপ্তাহে ৪টি লাইভ ক্লাস', 'অধ্যায়ভিত্তিক গোছানো লেকচার শিট'], materials: [] },
+      { id: 'ar_ce', group: 'arts', title: 'HSC 27 Online Batch (Civics and Economics 2.0)', summary: 'পৌরনীতি ১ম-২য়, ইকোনমিক্স ১ম-২য় এই ৪টি বিষয়ের প্রস্তুতি', enrolled: 159, price: 2250, oldPrice: 5850, features: ['বোর্ড-প্যাটার্নে উত্তর লেখার প্র্যাকটিস', 'লাইভ ও আর্কাইভ ক্লাস', 'ডেইলি ও মান্থলি এক্সাম'], materials: [] },
+      { id: 'ar_civ', group: 'arts', title: 'HSC 27 Online Batch - Civics', summary: 'কোর্সটি করছেন ৩৬০ জন', enrolled: 360, price: 1800, oldPrice: 3200, features: ['পৌরনীতি ও সুশাসন ১ম ও ২য় পত্র', 'বোর্ড প্রশ্ন সমাধান', 'ডেইলি ও মান্থলি এক্সাম'], materials: [{ title: 'পৌরনীতি ১ম পত্র — লেকচার ১', note: 'সুশাসন ও নাগরিকতার ধারণা', unlockDate: '2026-01-01' }] }
+    ],
+    notices: [
+      { id: 'n_1', type: 'নোটিশ', title: 'HSC 27 Science, Arts & Commerce ব্যাচে ভর্তি চলছে', body: 'কুপন কোড FOCUS10 বা ARTS200 ব্যবহার করে ছাড় নিন।', date: today() }
+    ],
+    routine: [
+      { id: 'r_1', day: 'রবিবার', time: 'বিকাল ৪:০০', subject: 'পৌরনীতি ও সুশাসন ১ম পত্র', teacher: 'প্রধান শিক্ষক' },
+      { id: 'r_2', day: 'মঙ্গলবার', time: 'বিকাল ৪:০০', subject: 'ভূগোল ২য় পত্র', teacher: 'প্রধান শিক্ষক' },
+      { id: 'r_3', day: 'শুক্রবার', time: 'বিকাল ৫:০০', subject: 'মডেল টেস্ট (MCQ + CQ)', teacher: 'Focus Team' }
+    ],
+    payments: [], exams: [], submissions: [], qna: [], auditLogs: []
+  });
+
+  let state = loadState();
+  let liveExam = null;
+
+  function loadState() {
+    const d = defaultState(); d.seed = d.courses; d.courses = []; d.notices = []; d.routine = [];
+    return d;
+  }
+  function saveState() {}
+  const logAudit = action => {
+    const actor = currentUser()?.name || state.session.role;
+    state.auditLogs.unshift({ id: uid('al'), actor, action, at: nowStr() });
+    state.auditLogs = state.auditLogs.slice(0, 80);
+  };
+  const storagePercent = () => {
+    try {
+      const used = new Blob([localStorage.getItem(STORE_KEY) || '']).size;
+      return Math.min(100, Math.round((used / (5 * 1024 * 1024)) * 100));
+    } catch { return 0; }
+  };
+
+  const currentUser = () => state.users.find(u => u.id === state.session.userId) || null;
+  const isTeacher = () => state.session.role === 'teacher';
+  const isStudent = () => state.session.role === 'student';
+  const hasCourseAccess = (userId, courseId) => {
+    const c = state.courses.find(x => x.id === courseId);
+    if (!c || Number(c.price) === 0) return true;
+    return state.payments.some(p => p.userId === userId && p.courseId === courseId && p.status === 'approved');
+  };
+  const toast = msg => {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.classList.remove('hidden');
+    clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.add('hidden'), 2600);
+  };
+  const openModal = html => {
+    document.getElementById('modalBox').innerHTML = html;
+    document.getElementById('modal').classList.remove('hidden');
+  };
+  const closeModal = () => {
+    if (liveExam?.timer) { clearInterval(liveExam.timer); liveExam = null; }
+    if (document.fullscreenElement) document.exitFullscreen?.().catch(()=>{});
+    const box = document.getElementById('modalBox');
+    if (box) { box.style.maxWidth = '620px'; box.style.maxHeight = '90vh'; box.style.height = 'auto'; }
+    document.getElementById('modal').classList.add('hidden');
+  };
+  const compressImage = (file, max = 1100, q = 0.8) => new Promise((res, rej) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const r = Math.min(1, max / Math.max(img.width, img.height));
+        const c = document.createElement('canvas');
+        c.width = img.width * r; c.height = img.height * r;
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        res(c.toDataURL('image/jpeg', q));
+      };
+      img.onerror = rej; reader.src = reader.result;
+    };
+    reader.onerror = rej; reader.readAsDataURL(file);
+  });
+  const avatarHtml = (u, cls = 'avatar') => {
+    if (u?.photo) return `<div class="${cls}"><img src="${u.photo}" alt="profile"></div>`;
+    return `<div class="${cls}">${esc((u?.name || 'U').trim().charAt(0).toUpperCase())}</div>`;
+  };
+  const groupLabel = g => ({ science: 'Science (বিজ্ঞান)', arts: 'Arts / Humanities (মানবিক)', commerce: 'Commerce (ব্যবসায় শিক্ষা)' }[g] || 'সব কোর্স');
+  const examTypeLabel = t => ({ model: 'Model Test', normal: 'Normal Exam', class: 'Class Exam', combo: 'MCQ + CQ (2 Timers)' }[t] || 'Normal Exam');
+  const defaultThumb = g => {
+    const p = {
+      science: ['#0f6b43','#16a34a','SCIENCE','HSC 27 · বিজ্ঞান'],
+      arts: ['#1d4ed8','#0284c7','ARTS','HSC 27 · মানবিক'],
+      commerce: ['#b45309','#d97706','COMMERCE','HSC 27 · ব্যবসায় শিক্ষা']
+    }[g] || ['#0f6b43','#15803d','FOCUS','HSC 27'];
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="360" viewBox="0 0 800 360"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${p[0]}"/><stop offset="100%" stop-color="${p[1]}"/></linearGradient></defs><rect width="800" height="360" fill="url(#g)"/><circle cx="690" cy="65" r="120" fill="#fff" fill-opacity=".08"/><text x="44" y="155" fill="#fff" font-family="system-ui,sans-serif" font-size="64" font-weight="900">${p[2]}</text><text x="46" y="218" fill="#fff" font-family="sans-serif" font-size="30" font-weight="700">${p[3]}</text><text x="46" y="305" fill="#dcfce7" font-family="sans-serif" font-size="22">FOCUS ONLINE COURSE &amp; EXAM</text></svg>`;
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  };
+  const courseThumb = c => c.thumb || defaultThumb(c.group);
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && liveExam) {
+      liveExam.tabSwitches = (liveExam.tabSwitches || 0) + 1;
+      toast(`⚠️ সতর্কতা: ট্যাব বদলানো হয়েছে (${liveExam.tabSwitches} বার)`);
+    }
+  });
+
+  function openPrintHtml(title, bodyHtml) {
+    const w = window.open('', '_blank');
+    if (!w) return toast('Popup ব্লক করা আছে, অনুমতি দিন।');
+    w.document.open();
+    w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>' + esc(title) + '</title><style>body{font-family:sans-serif;padding:24px;color:#0f172a}</style></head><body>' + bodyHtml + '<script>window.onload=function(){window.print();}<\/script></body></html>');
+    w.document.close();
+  }
+
+  function render() {
+    const logoEl = document.getElementById('headerLogo');
+    if (state.settings.logoData) { logoEl.innerHTML = `<img src="${state.settings.logoData}" alt="logo">`; logoEl.style.background = '#fff'; }
+    else { logoEl.textContent = (state.settings.siteName || 'F').charAt(0).toUpperCase(); logoEl.style.background = 'var(--primary)'; }
+    document.getElementById('headerSiteName').textContent = state.settings.siteName || 'FOCUS COURSE & EXAM';
+
+    const badge = document.getElementById('roleBadge');
+    const u = currentUser();
+    badge.textContent = isTeacher() ? 'TEACHER' : isStudent() ? `${u?.name || 'STUDENT'} (${u?.roll||''})` : 'GUEST';
+    badge.className = 'pill ' + (isTeacher() ? 'amber' : isStudent() ? 'green' : '');
+    document.getElementById('loginBtn').classList.toggle('hidden', !!u);
+    document.getElementById('logoutBtn').classList.toggle('hidden', !u);
+
+    const root = document.getElementById('appRoot');
+    if (isTeacher()) root.innerHTML = renderTeacherDashboard();
+    else {
+      const v = state.ui.view;
+      if (v === 'courses') root.innerHTML = renderCoursesView();
+      else if (v === 'course_detail') root.innerHTML = renderCourseDetailView();
+      else if (v === 'exams') root.innerHTML = renderExamsView();
+      else if (v === 'results') root.innerHTML = renderResultsView();
+      else if (v === 'qna') root.innerHTML = renderQnaView();
+      else if (v === 'profile') root.innerHTML = renderProfileView();
+      else root.innerHTML = renderHomeView();
+    }
+    renderBottomNav();
+  }
+
+  function renderBottomNav() {
+    const nav = document.getElementById('bottomNav');
+    const tabs = isTeacher()
+      ? [['overview','📊','ড্যাশবোর্ড'],['courses','📚','কোর্স'],['exams','📝','পরীক্ষা'],['grading','✅','রেজাল্ট'],['settings','⚙️','সেটিংস']]
+      : [['home','🏠','হোম'],['courses','📚','কোর্স'],['exams','📝','পরীক্ষা'],['results','🏆','রেজাল্ট'],['profile','👤','প্রোফাইল']];
+    const active = isTeacher() ? state.ui.teacherTab : (state.ui.view==='course_detail'?'courses':state.ui.view);
+    nav.innerHTML = tabs.map(([k,ic,lb]) => `<button class="${active===k?'active':''}" onclick="App.${isTeacher()?'setTeacherTab':'go'}('${k}')"><span style="font-size:18px">${ic}</span>${lb}</button>`).join('');
+  }
+
+  function renderHomeView() {
+    const u = currentUser();
+    return `
+      <div class="hero">
+        <div class="row-start" style="gap:12px">
+          ${u ? avatarHtml(u, 'avatar') : ''}
+          <div>
+            <h1>স্বাগতম, ${esc(u?.name || 'শিক্ষার্থী')}!</h1>
+            <p>${esc(state.settings.siteName)} — Science, Arts & Commerce কোর্স, ফুল-স্ক্রিন পরীক্ষা ও মেরিট লিস্ট।</p>
+          </div>
+        </div>
+      </div>
+      <div class="quick-grid">
+        <button class="qbtn" onclick="App.openCourseGroup('science')"><span class="ic">🔬</span>Science কোর্স</button>
+        <button class="qbtn" onclick="App.openCourseGroup('arts')"><span class="ic">📘</span>Arts কোর্স</button>
+        <button class="qbtn" onclick="App.openCourseGroup('commerce')"><span class="ic">💼</span>Commerce কোর্স</button>
+        <button class="qbtn" onclick="App.go('exams')"><span class="ic">📝</span>Online Exam</button>
+      </div>
+      <div class="two">
+        <div class="card">
+          <div class="row"><h3>📢 সর্বশেষ নোটিশ</h3><span class="pill">${state.notices.length}</span></div>
+          ${state.notices.map(n=>`<div class="item"><div class="row"><b>${esc(n.title)}</b><span class="pill blue">${esc(n.type)}</span></div><div style="margin-top:4px">${esc(n.body)}</div><div class="sub">${esc(n.date)}</div></div>`).join('')}
+        </div>
+        <div class="card">
+          <h3>🗓️ ক্লাস রুটিন</h3>
+          <table><thead><tr><th>দিন</th><th>সময়</th><th>বিষয়</th></tr></thead><tbody>${state.routine.map(r=>`<tr><td>${esc(r.day)}</td><td>${esc(r.time)}</td><td>${esc(r.subject)}</td></tr>`).join('')}</tbody></table>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderCoursesView() {
+    const grp = state.ui.courseGroup;
+    const groups = [['science','🔬 Science'],['arts','📘 Arts (মানবিক)'],['commerce','💼 Commerce'],['all','সব কোর্স']];
+    const list = grp === 'all' ? state.courses : state.courses.filter(c => c.group === grp);
+    return `
+      <div class="row" style="margin-bottom:8px"><div><h2 style="margin:0">📚 HSC 27 কোর্সসমূহ</h2><div class="sub">${esc(groupLabel(grp))}</div></div><button class="secondary sm" onclick="App.go('home')">← হোম</button></div>
+      <div class="tabs">${groups.map(([k,l])=>`<button class="${grp===k?'active':''}" onclick="App.openCourseGroup('${k}')">${l}</button>`).join('')}</div>
+      ${list.map(c => `
+        <div class="course-card">
+          <img class="course-thumb" src="${courseThumb(c)}" alt="${esc(c.title)}" onclick="App.openCourseDetail('${c.id}')" style="cursor:pointer">
+          <div class="course-title">${esc(c.title)}</div>
+          <div class="course-summary">${esc(c.summary)}</div>
+          <div class="course-meta">
+            <button class="linkbtn" onclick="App.openCourseDetail('${c.id}')">বিস্তারিত দেখা →</button>
+            <div><span class="price-now">${fmtMoney(c.price)}</span>${c.oldPrice?`<span class="price-old">${fmtMoney(c.oldPrice)}</span>`:''}</div>
+          </div>
+        </div>`).join('')}
+    `;
+  }
+
+  function renderCourseDetailView() {
+    const c = state.courses.find(x => x.id === state.ui.activeCourseId) || state.courses[0];
+    if (!c) return renderCoursesView();
+    const u = currentUser();
+    const bought = u && hasCourseAccess(u.id, c.id);
+    const pending = u && state.payments.find(p => p.userId === u.id && p.courseId === c.id && p.status === 'pending');
+    const rejected = !bought && !pending && u && state.payments.find(p => p.userId === u.id && p.courseId === c.id && p.status === 'rejected');
+    const mats = (c.materials || []).filter(m => !m.unlockDate || m.unlockDate <= today());
+
+    return `
+      <div class="row" style="margin-bottom:10px"><button class="secondary sm" onclick="App.openCourseGroup('${c.group}')">← কোর্স তালিকা</button><span class="pill blue">${esc(groupLabel(c.group))}</span></div>
+      <div class="card">
+        <img class="course-thumb-hero" src="${courseThumb(c)}" alt="${esc(c.title)}">
+        <h2 style="margin:0 0 8px">${esc(c.title)}</h2>
+        <div class="sub" style="margin-bottom:12px">${esc(c.summary)}</div>
+        <h3>কোর্সে যা যা থাকছে:</h3>
+        <ul class="feature-list">${(c.features||[]).map(f=>`<li><span>✅</span><span>${esc(f)}</span></li>`).join('')}</ul>
+        ${rejected ? `<div class="notice" style="border-color:#fca5a5;background:#fef2f2;color:#991b1b"><b>পেমেন্ট Reject:</b> ${esc(rejected.rejectReason||'সঠিক TrxID দিন')} — আবার পেমেন্ট করতে পারবেন।</div>` : ''}
+        ${bought ? `<div class="card" style="background:#f0fdf4;margin-top:12px"><h3>📂 লেকচার শিট ও ক্লাস হাব</h3>${mats.length?mats.map(m=>`<div class="item"><b>${esc(m.title)}</b><div class="sub">${esc(m.note)} · ${esc(m.unlockDate)}</div></div>`).join(''):'<div class="sub">শীঘ্রই শিট যুক্ত হবে।</div>'}</div>` : ''}
+      </div>
+      <div class="sticky-buy">
+        <div><span class="price-now">${fmtMoney(c.price)}</span>${c.oldPrice?`<span class="price-old">${fmtMoney(c.oldPrice)}</span>`:''}</div>
+        ${bought ? `<button onclick="App.go('exams')">ভর্তি সম্পন্ন · পরীক্ষা দেখুন</button>` : pending ? `<button class="secondary" disabled>পেমেন্ট Pending</button>` : `<button onclick="App.openPayModal('${c.id}')">কোর্সটি কিনুন</button>`}
+      </div>
+    `;
+  }
+
+  function renderExamsView() {
+    const u = currentUser();
+    const flt = state.ui.examFilter;
+    const types = [['all','সব'],['model','Model Test'],['normal','Normal'],['class','Class'],['combo','MCQ+CQ']];
+    const list = flt === 'all' ? state.exams : state.exams.filter(e => e.examType === flt);
+
+    return `
+      <div class="row"><h2>📝 Online Exam</h2><button class="secondary sm" onclick="App.go('home')">← হোম</button></div>
+      <div class="tabs">${types.map(([k,l])=>`<button class="${flt===k?'active':''}" onclick="App.setExamFilter('${k}')">${l}</button>`).join('')}</div>
+      ${list.map(e => {
+        const sub = u && state.submissions.find(s => s.examId === e.id && s.userId === u.id);
+        const allowed = u && (!e.courseId || hasCourseAccess(u.id, e.courseId));
+        const open = !e.closed && (!!e.openNow || Date.now() >= new Date(`${e.date}T${e.time}`).getTime());
+        const pics = (e.mcqImages?.length||0) + (e.cqImages?.length||0) + (e.paperImages?.length||0);
+        let btn = !u ? `<button onclick="App.openAuth('login')">Login করুন</button>`
+          : sub ? `<button class="secondary" onclick="App.go('results')">জমা দিয়েছেন ✓ রেজাল্ট</button>`
+          : !allowed ? `<button class="warn" onclick="App.go('courses')">আগে কোর্স কিনুন</button>`
+          : !open ? `<button class="secondary" disabled>Scheduled</button>`
+          : `<button onclick="App.confirmStartExam('${e.id}')">ফুল-স্ক্রিন পরীক্ষা শুরু করুন</button>`;
+        return `
+          <div class="card">
+            <div class="row">
+              <div>
+                <h3 style="margin:0">${esc(e.title)} <span class="pill blue">${esc(examTypeLabel(e.examType))}</span></h3>
+                <div class="sub">${esc(e.batch)} · ${e.examType==='combo'?`MCQ ${e.mcqMinutes}m + CQ ${e.cqMinutes}m`:`${e.duration}m`} · Neg: -${e.negativeMark||0}</div>
+              </div>
+              <span class="pill ${open?'green':'amber'}">${open?'Open':'Scheduled'}</span>
+            </div>
+            <div class="notice" style="margin:10px 0">${esc(e.instruction)}</div>
+            ${btn}
+          </div>`;
+      }).join('') || '<div class="card sub">কোনো পরীক্ষা নেই।</div>'}
+    `;
+  }
+
+  function renderResultsView() {
+    const u = currentUser();
+    if (!u) return `<div class="card"><h3>🏆 রেজাল্ট ও মেরিট লিস্ট</h3><button onclick="App.openAuth('login')">Login করুন</button></div>`;
+    const mine = state.submissions.filter(s => s.userId === u.id);
+    const gradedAll = state.submissions.filter(s => s.status === 'graded').map(s => ({ ...s, calcTotal: Number(s.mcqScore||0)+Number(s.writtenMarks||0) })).sort((a,b)=>b.calcTotal-a.calcTotal);
+
+    return `
+      <div class="row"><h2>🏆 আমার রেজাল্ট, সার্টিফিকেট ও মেরিট লিস্ট</h2><button class="secondary sm" onclick="App.go('home')">← হোম</button></div>
+      ${mine.map(s => {
+        const ex = state.exams.find(x => x.id === s.examId);
+        const totalGot = s.status === 'graded' ? (Number(s.mcqScore||0)+Number(s.writtenMarks||0)) : Number(s.mcqScore||0);
+        return `
+          <div class="card">
+            <div class="row"><b>${esc(s.examTitle)}</b><span class="pill ${s.status==='graded'?'green':'amber'}">${s.status==='graded'?'মূল্যায়িত':'Pending'}</span></div>
+            <div class="sub">রোল: ${esc(s.roll||u.roll||'-')} · Tab Switch: ${s.tabSwitches||0} · জমা: ${esc(s.submittedAt)}</div>
+            <div class="row-start" style="margin:8px 0">
+              <span class="pill blue">MCQ: ${s.mcqScore}/${s.mcqTotal}</span>
+              <span class="pill">CQ: ${s.status==='graded'?s.writtenMarks:'Pending'}</span>
+              <span class="pill green">মোট: ${s.status==='graded'?`${totalGot}/${s.totalMarks}`:'Pending'}</span>
+            </div>
+            ${s.feedback?`<div class="notice"><b>মন্তব্য:</b> ${esc(s.feedback)}</div>`:''}
+            ${ex?.publishSolution && ex.solutionNote ? `<div class="item" style="margin-top:8px"><b>📖 সমাধান শিট:</b> ${esc(ex.solutionNote)}</div>` : ''}
+            <div class="row-start" style="margin-top:8px">
+              <button class="secondary sm" onclick="App.printResultCard('${s.id}')">🖨️ মার্কশিট / সার্টিফিকেট Print</button>
+              ${s.status==='graded' && !s.recheckRequest ? `<button class="warn sm" onclick="App.requestRecheck('${s.id}')">পুনর্মূল্যায়ন রিকোয়েস্ট</button>` : ''}
+            </div>
+          </div>`;
+      }).join('') || '<div class="card sub">এখনো কোনো পরীক্ষায় অংশ নেননি।</div>'}
+      <div class="card">
+        <h3>🥇 মেরিট লিস্ট (Leaderboard)</h3>
+        <table><thead><tr><th>র‍্যাংক</th><th>রোল</th><th>শিক্ষার্থী</th><th>MCQ</th><th>CQ</th><th>মোট</th></tr></thead><tbody>
+          ${gradedAll.map((r,i)=>`<tr><td>#${i+1}</td><td>${esc(r.roll||'-')}</td><td>${esc(r.studentName)}</td><td>${r.mcqScore}</td><td>${r.writtenMarks}</td><td><b>${r.calcTotal}</b></td></tr>`).join('') || '<tr><td colspan="6">কোনো প্রকাশিত রেজাল্ট নেই</td></tr>'}
+        </tbody></table>
+      </div>
+    `;
+  }
+
+  function renderQnaView() {
+    const u = currentUser();
+    return `
+      <div class="row"><h2>💬 প্রশ্নোত্তর (Q&A)</h2><button class="secondary sm" onclick="App.go('home')">← হোম</button></div>
+      <div class="card"><h3>শিক্ষককে প্রশ্ন করুন</h3>${u?`<div class="field"><textarea id="qInput" rows="2"></textarea></div><button onclick="App.askQuestion()">পাঠান</button>`:'<div class="sub">Login করুন।</div>'}</div>
+      <div class="card">${state.qna.map(q=>`<div class="item"><b>${esc(q.question)}</b><div class="sub">${esc(q.studentName)} · ${esc(q.date)}</div><div style="margin-top:4px"><b>উত্তর:</b> ${esc(q.answer||'অপেক্ষায়...')}</div></div>`).join('')}</div>
+    `;
+  }
+
+  function renderProfileView() {
+    const u = currentUser();
+    if (!u) return `<div class="card"><h3>👤 প্রোফাইল</h3><button onclick="App.openAuth('login')">Login / Sign Up</button></div>`;
+    const myPays = state.payments.filter(p => p.userId === u.id);
+    return `
+      <div class="card">
+        <h3>👤 আমার প্রোফাইল (রোল: ${esc(u.roll||'-')})</h3>
+        <div class="row-start" style="margin-bottom:12px;gap:14px">${avatarHtml(u,'avatar')}<input type="file" accept="image/*" onchange="App.uploadMyPhoto(this)"></div>
+        <div class="two">
+          <div class="field"><label>নাম</label><input id="pfName" value="${esc(u.name)}"></div>
+          <div class="field"><label>রোল</label><input id="pfRoll" value="${esc(u.roll||'')}"></div>
+          <div class="field"><label>কলেজ</label><input id="pfCollege" value="${esc(u.college||'')}"></div>
+          <div class="field"><label>ব্যাচ</label><input id="pfBatch" value="${esc(u.batch||'')}"></div>
+        </div>
+        <button onclick="App.saveProfile()">সেভ করুন</button>
+      </div>
+      <div class="card">
+        <h3>💳 পেমেন্ট ও রিসিট</h3>
+        ${myPays.map(p=>`<div class="item row"><div><b>${esc(p.courseTitle)}</b><div class="sub">${esc(p.method)} · ${esc(p.trx)} · ${fmtMoney(p.amount)}${p.rejectReason?` · কারণ: ${esc(p.rejectReason)}`:''}</div></div><div class="row-start"><span class="pill ${p.status==='approved'?'green':p.status==='rejected'?'red':'amber'}">${p.status.toUpperCase()}</span>${p.status==='approved'?`<button class="secondary sm" onclick="App.printReceipt('${p.id}')">রিসিট</button>`:''}</div></div>`).join('')}
+      </div>
+    `;
+  }
+
+  function renderTeacherDashboard() {
+    const tab = state.ui.teacherTab;
+    const tabs = [['overview','📊 ওভারভিউ'],['courses','📚 কোর্স'],['exams','📝 পরীক্ষা'],['grading','✅ খাতা ও রেজাল্ট'],['payments','💳 পেমেন্ট'],['notices','📢 নোটিশ ও কুপন'],['qna','💬 Q&A'],['settings','⚙️ ব্যাকআপ ও সেটিংস']];
+    const map = { overview:renderTOverview, courses:renderTCourses, exams:renderTExams, grading:renderTGrading, payments:renderTPayments, notices:renderTNotices, qna:renderTQna, settings:renderTSettings };
+    return `
+      <div class="row" style="margin-bottom:8px">
+        <div><h2 style="margin:0">🧑‍🏫 Teacher Control Panel (v6.1)</h2><div class="sub">MCQ ছবি, CQ ছবি, ২ টাইমার, ফুল-স্ক্রিন প্রশ্ন, খাতা ইন্সপেক্টর, কুপন ও ব্যাকআপ।</div></div>
+      </div>
+      <div class="tabs">${tabs.map(([k,l])=>`<button class="${tab===k?'active':''}" onclick="App.setTeacherTab('${k}')">${l}</button>`).join('')}</div>
+      ${(map[tab]||renderTOverview)()}
+    `;
+  }
+
+  function renderTOverview() {
+    const pct = storagePercent();
+    return `
+      <div class="grid">
+        <div class="stat"><b>${state.users.filter(u=>u.role==='student').length}</b><span class="sub">শিক্ষার্থী</span></div>
+        <div class="stat"><b>${state.courses.length}</b><span class="sub">কোর্স</span></div>
+        <div class="stat"><b>${state.exams.length}</b><span class="sub">পরীক্ষা</span></div>
+        <div class="stat"><b style="color:var(--accent)">${state.payments.filter(p=>p.status==='pending').length}</b><span class="sub">Pending পেমেন্ট</span></div>
+              </div>
+          `;
+  }
+
+  function renderTCourses() {
+    return `
+      <div class="card">
+        <h3>➕ নতুন কোর্স যোগ করুন</h3>
+        <div class="two">
+          <div class="field"><label>বিভাগ</label><select id="tcGroup"><option value="science">Science</option><option value="arts">Arts</option><option value="commerce">Commerce</option></select></div>
+          <div class="field"><label>কোর্সের নাম</label><input id="tcTitle"></div>
+          <div class="field"><label>সংক্ষিপ্ত বিবরণ</label><input id="tcSummary"></div>
+          <div class="field"><label>ফি</label><input id="tcPrice" type="number" value="2250"></div>
+          <div class="field"><label>আসল দাম</label><input id="tcOldPrice" type="number" value="4850"></div>
+        </div>
+        <div class="field"><label>কোর্স থাম্বনেইল ছবি</label><input id="tcThumb" type="file" accept="image/*"></div>
+        <div class="field"><label>ফিচার (প্রতি লাইনে ১টি)</label><textarea id="tcFeatures" rows="3"></textarea></div>
+        <button onclick="App.addCourse()">কোর্স প্রকাশ করুন</button>
+      </div>
+      <div class="card">
+        <h3>📚 সব কোর্স (${state.courses.length})</h3>
+        ${state.courses.map(c=>`<div class="item row"><div class="row-start"><img src="${courseThumb(c)}" style="width:70px;height:46px;object-fit:cover;border-radius:8px"><div><b>${esc(c.title)}</b><div class="sub">${esc(groupLabel(c.group))} · ${fmtMoney(c.price)} · শিট: ${(c.materials||[]).length}</div></div></div><div class="row-start"><button class="info sm" onclick="App.openEditCourse('${c.id}')">Edit</button><button class="danger sm" onclick="App.deleteCourse('${c.id}')">মুছুন</button></div></div>`).join('')}
+      </div>
+    `;
+  }
+
+  function renderTExams() {
+    return `
+      <div class="card">
+        <h3>➕ নতুন Online Exam তৈরি করুন</h3>
+        <div class="two">
+          <div class="field"><label>পরীক্ষার ধরন</label><select id="teType" onchange="App.toggleExamTypeFields()"><option value="combo">MCQ + CQ (২টি আলাদা টাইমার)</option><option value="model">Model Test</option><option value="normal">Normal Exam</option><option value="class">Class Exam</option></select></div>
+          <div class="field"><label>পরীক্ষার নাম</label><input id="teTitle" placeholder="যেমন: ভূগোল ২য় পত্র — মডেল টেস্ট ২"></div>
+          <div class="field"><label>সংশ্লিষ্ট কোর্স</label><select id="teCourse"><option value="">সবাই</option>${state.courses.map(c=>`<option value="${c.id}">${esc(c.title)}</option>`).join('')}</select></div>
+          <div class="field"><label>ব্যাচ</label><input id="teBatch" value="HSC 2027 · মানবিক"></div>
+          <div class="field"><label>তারিখ ও সময়</label><div class="row-start"><input id="teDate" type="date" value="${today()}" style="flex:1"><input id="teTime" type="time" value="17:00" style="width:120px"></div></div>
+          <div class="field"><label>মোট নম্বর</label><input id="teTotal" type="number" value="32"></div>
+          <div class="field"><label>MCQ নেগেটিভ মার্কিং</label><input id="teNeg" type="number" step="0.05" value="0.25"></div>
+          <div class="field"><label>Tab Switch Limit</label><input id="teTabLim" type="number" value="3"></div>
+        </div>
+        <div id="teSingleTimerWrap" class="field hidden"><label>সময়সীমা (মিনিট)</label><input id="teDur" type="number" value="30"></div>
+        <div id="teDualTimerWrap" class="two">
+          <div class="field"><label>MCQ টাইমার (মিনিট)</label><input id="teMcqMin" type="number" value="15"></div>
+          <div class="field"><label>CQ / লিখিত টাইমার (মিনিট)</label><input id="teCqMin" type="number" value="25"></div>
+        </div>
+        <div class="two">
+          <div class="field"><label>📷 MCQ প্রশ্নপত্রের ছবি (আলাদা আপলোড)</label><input id="teMcqImg" type="file" accept="image/*" multiple></div>
+          <div class="field"><label>📷 CQ প্রশ্নপত্রের ছবি (আলাদা আপলোড)</label><input id="teCqImg" type="file" accept="image/*" multiple></div>
+        </div>
+        <div class="field"><label>MCQ প্রশ্নসমূহ (ঐচ্ছিক: প্রশ্ন | অপশন১ | অপশন২ | অপশন৩ | অপশন৪ | সঠিক_১_থেকে_৪)</label><textarea id="teMcqLines" rows="2"></textarea></div>
+        <div class="field"><label>সমাধান শিট / নোট (পরীক্ষার পর প্রকাশযোগ্য)</label><input id="teSol" placeholder="উত্তরমালা ও সমাধান সারসংক্ষেপ"></div>
+        <div class="field"><label>নির্দেশনা</label><input id="teIns" value="নির্ধারিত সময়ের মধ্যে উত্তর জমা দিন।"></div>
+        <div class="row-start"><button onclick="App.createExam(true)">এখনই Open করে Publish</button><button class="secondary" onclick="App.createExam(false)">Schedule</button></div>
+      </div>
+      <div class="card">
+        <h3>📝 পরিচালিত পরীক্ষা (${state.exams.length})</h3>
+        ${state.exams.map(e=>`<div class="item row"><div><b>${esc(e.title)}</b> <span class="pill blue">${esc(examTypeLabel(e.examType))}</span></div><div class="row-start"><button class="info sm" onclick="App.publishKey('${e.id}')">${e.publishSolution?'সমাধান লুকান':'সমাধান প্রকাশ'}</button><button class="secondary sm" onclick="App.toggleExamOpen('${e.id}')">${e.openNow?'Close':'Open'}</button><button class="danger sm" onclick="App.deleteExam('${e.id}')">মুছুন</button></div></div>`).join('')}
+      </div>
+    `;
+  }
+
+  function renderTGrading() {
+    const ins = state.ui.inspector;
+    const activeSub = state.submissions.find(s => s.id === ins.subId);
+    return `
+      ${activeSub ? `
+        <div class="card">
+          <div class="row"><h3>🔍 খাতা ইন্সপেক্টর — ${esc(activeSub.studentName)}</h3><button class="secondary sm" onclick="App.closeInspector()">বন্ধ করুন</button></div>
+          <div class="row-start" style="margin:8px 0">
+            <button class="secondary sm" onclick="App.inspectTransform('zoom',0.2)">Zoom +</button>
+            <button class="secondary sm" onclick="App.inspectTransform('zoom',-0.2)">Zoom -</button>
+            <button class="secondary sm" onclick="App.inspectTransform('rot',90)">Rotate 90°</button>
+            <button class="secondary sm" onclick="App.inspectTransform('reset',0)">Reset</button>
+          </div>
+          ${activeSub.images?.length ? `
+            <div class="row-start" style="margin-bottom:8px">${activeSub.images.map((_,i)=>`<button class="sm ${ins.imgIdx===i?'':'secondary'}" onclick="App.inspectPage(${i})">পাতা ${i+1}</button>`).join('')}</div>
+            <div style="overflow:auto;max-height:420px;background:#0f172a;border-radius:12px;padding:12px;text-align:center">
+              <img src="${activeSub.images[ins.imgIdx]||activeSub.images[0]}" style="max-width:100%;transform:scale(${ins.zoom}) rotate(${ins.rot}deg);transition:.15s">
+            </div>` : '<div class="sub">ছবি নেই।</div>'}
+        </div>` : ''}
+      <div class="card">
+        <h3>✅ খাতা মূল্যায়ন, CSV Export ও রেজাল্ট</h3>
+        <button class="secondary sm" style="margin-bottom:10px" onclick="App.exportResultsCsv()">⬇️ রেজাল্ট CSV ডাউনলোড</button>
+        ${state.submissions.map(s=>`
+          <div class="item">
+            <div class="row"><div><b>${esc(s.examTitle)}</b> · <span class="pill blue">${esc(s.studentName)} (${esc(s.roll||'-')})</span> <span class="pill">Tabs: ${s.tabSwitches||0}</span></div><span class="pill ${s.status==='graded'?'green':'amber'}">${s.status.toUpperCase()}</span></div>
+            <div class="sub">MCQ: ${s.mcqScore}/${s.mcqTotal} · জমা: ${esc(s.submittedAt)}${s.recheckRequest?` · <b style="color:var(--danger)">পুনর্মূল্যায়ন রিকোয়েস্ট: ${esc(s.recheckRequest)}</b>`:''}</div>
+            <div class="row-start" style="margin:6px 0">
+              ${s.images?.length?`<button class="info sm" onclick="App.openInspector('${s.id}')">খাতা দেখুন (${s.images.length} পাতা)</button>`:''}
+            </div>
+            <div class="two">
+              <div class="field"><label>CQ / লিখিত নম্বর</label><input id="gr_${s.id}" type="number" value="${s.writtenMarks??''}"></div>
+              <div class="field"><label>মন্তব্য</label><input id="fb_${s.id}" value="${esc(s.feedback||'')}"></div>
+            </div>
+            <button class="sm" onclick="App.saveGrade('${s.id}')">রেজাল্ট সেভ ও প্রকাশ</button>
+          </div>`).join('')}
+      </div>
+    `;
+  }
+
+  function renderTPayments() {
+    return `
+      <div class="card">
+        <h3>💳 পেমেন্ট অনুমোদন</h3>
+        ${state.payments.map(p=>`
+          <div class="item">
+            <div class="row"><div><b>${esc(p.studentName)}</b> — ${esc(p.courseTitle)}<div class="sub">${esc(p.method)} · TrxID: <b>${esc(p.trx)}</b> · ${fmtMoney(p.amount)}${p.coupon?` (${esc(p.coupon)})`:''}</div></div><span class="pill ${p.status==='approved'?'green':p.status==='rejected'?'red':'amber'}">${p.status.toUpperCase()}</span></div>
+            <div class="row-start" style="margin-top:8px">
+              <input id="rj_${p.id}" placeholder="Reject করলে কারণ লিখুন..." value="${esc(p.rejectReason||'')}" style="flex:1">
+              <button class="sm" onclick="App.setPayStatus('${p.id}','approved')">Approve</button>
+              <button class="danger sm" onclick="App.setPayStatus('${p.id}','rejected')">Reject</button>
+            </div>
+          </div>`).join('')}
+      </div>
+    `;
+  }
+
+  function renderTNotices() {
+    return `
+      <div class="two">
+        <div class="card">
+          <h3>📢 নোটিশ ও রুটিন</h3>
+          <div class="field"><label>শিরোনাম</label><input id="tnTitle"></div>
+          <div class="field"><label>বিস্তারিত</label><textarea id="tnBody" rows="2"></textarea></div>
+          <button onclick="App.addNotice()">প্রকাশ</button>
+          <div style="margin-top:10px">${state.notices.map(n=>`<div class="item row"><b>${esc(n.title)}</b><button class="danger sm" onclick="App.deleteNotice('${n.id}')">মুছুন</button></div>`).join('')}</div>
+        </div>
+        <div class="card">
+          <h3>🎟️ কুপন কোড</h3>
+          <div class="row-start"><input id="cpCode" placeholder="CODE" style="width:120px"><select id="cpType"><option value="percent">%</option><option value="flat">৳</option></select><input id="cpVal" type="number" placeholder="10" style="width:90px"><button class="sm" onclick="App.addCoupon()">যোগ</button></div>
+          <div style="margin-top:10px">${state.coupons.map((c,i)=>`<div class="item row"><b>${esc(c.code)}</b><span>${c.type==='percent'?c.value+'%':'৳'+c.value}</span><button class="danger sm" onclick="App.deleteCoupon(${i})">মুছুন</button></div>`).join('')}</div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderTQna() {
+    return `<div class="card"><h3>💬 Q&A</h3>${state.qna.map(q=>`<div class="item"><b>${esc(q.question)}</b><div class="sub">${esc(q.studentName)}</div><div class="field" style="margin-top:6px"><input id="qa_${q.id}" value="${esc(q.answer||'')}"></div><button class="sm" onclick="App.answerQna('${q.id}')">উত্তর সেভ</button></div>`).join('')}</div>`;
+  }
+
+  function renderTSettings() {
+    const s = state.settings;
+    return `
+      <div class="card">
+        <h3>🖼️ লোগো ও সেটিংস</h3>
+        <div class="row-start" style="gap:12px;margin-bottom:10px"><input type="file" accept="image/*" onchange="App.uploadSiteLogo(this)"></div>
+        <div class="field"><label>সাইটের নাম</label><input id="stName" value="${esc(s.siteName)}"></div>
+        <div class="two">
+          <div class="field"><label>bKash</label><input id="stBkash" value="${esc(s.bkash)}"></div>
+          <div class="field"><label>Nagad</label><input id="stNagad" value="${esc(s.nagad)}"></div>
+        </div>
+        <button onclick="App.saveSettings()">সেভ করুন</button>
+      </div>
+    `;
+  }
+
+  window.App = {
+    go(v) { state.ui.view = v; saveState(); render(); scrollTo(0,0); },
+    openCourseGroup(g) { state.ui.courseGroup = g; state.ui.view = 'courses'; saveState(); render(); scrollTo(0,0); },
+    openCourseDetail(id) { state.ui.activeCourseId = id; state.ui.view = 'course_detail'; saveState(); render(); scrollTo(0,0); },
+    setTeacherTab(t) { state.ui.teacherTab = t; saveState(); render(); scrollTo(0,0); },
+    setExamFilter(f) { state.ui.examFilter = f; saveState(); render(); },
+    
+    logout() {
+      state.session = { role: 'guest', userId: null };
+      state.ui.view = 'home';
+      saveState(); render(); toast('লগ আউট হয়েছে');
+    },
+
+    async uploadMyPhoto(input) { const u=currentUser(), f=input.files?.[0]; if(!u||!f)return; u.photo=await compressImage(f,360,0.8); saveState(); render(); },
+    async uploadSiteLogo(input) { const f=input.files?.[0]; if(!f)return; state.settings.logoData=await compressImage(f,320,0.85); logAudit('লোগো আপডেট'); saveState(); render(); },
+
+    openAuth(mode) {
+      openModal(`<h3>${mode==='signup'?'Sign Up':'Login'}</h3>${mode==='signup'?'<div class="field"><label>নাম</label><input id="auName"></div>':''}<div class="field"><label>মোবাইল/ইমেইল</label><input id="auContact"></div><div class="field"><label>PIN</label><input id="auPin" type="password"></div><div class="row"><button onclick="App.submitAuth('${mode}')">Submit</button><button class="secondary" onclick="App.closeModal()">বাতিল</button></div>`);
+    },
+    submitAuth(mode) {
+      const contact=document.getElementById('auContact').value.trim().toLowerCase(), pin=document.getElementById('auPin').value.trim();
+      if (mode==='signup') {
+        const name=document.getElementById('auName').value.trim(); if(!name||!contact||pin.length<4) return toast('তথ্য দিন');
+        const u={id:uid('u'),role:'student',name,contact,pin,roll:'STD-'+Math.floor(100+Math.random()*900),batch:'HSC 2027',photo:''};
+        state.users.push(u); state.session={role:'student',userId:u.id};
+      } else {
+        const u=state.users.find(x=>x.contact.toLowerCase()===contact && x.pin===pin); if(!u) return toast('ভুল তথ্য');
+        state.session={role:u.role,userId:u.id};
+      }
+      closeModal(); saveState(); render();
+    },
+    closeModal,
+
+    openPayModal(courseId) {
+      const u=currentUser(); if(!u) return this.openAuth('login');
+      const c=state.courses.find(x=>x.id===courseId); if(!c) return;
+      openModal(`
+        <h3>${esc(c.title)}</h3>
+        <div class="notice"><b>${esc(state.settings.payType)}:</b> bKash ${esc(state.settings.bkash)} · Nagad ${esc(state.settings.nagad)}</div>
+        <div class="field"><label>কুপন কোড (ঐচ্ছিক)</label><div class="row-start"><input id="pmCoupon" placeholder="FOCUS10" style="flex:1"><button class="secondary sm" onclick="App.applyCouponPreview(${c.price})">যাচাই</button></div><div id="pmFinal" class="sub" style="margin-top:4px">দেয়: ${fmtMoney(c.price)}</div></div>
+        <div class="field"><label>মাধ্যম</label><select id="pmMethod"><option>bKash</option><option>Nagad</option><option>Rocket</option></select></div>
+        <div class="field"><label>Sender</label><input id="pmSender"></div>
+        <div class="field"><label>TrxID</label><input id="pmTrx"></div>
+        <div class="row"><button onclick="App.submitPayment('${c.id}')">সাবমিট</button><button class="secondary" onclick="App.closeModal()">বাতিল</button></div>
+      `);
+    },
+    applyCouponPreview(base) {
+      const code=(document.getElementById('pmCoupon')?.value||'').trim().toUpperCase();
+      const cp=state.coupons.find(x=>x.active && x.code===code);
+      const finalAmt = cp ? (cp.type==='percent' ? Math.max(0, Math.round(base*(1-cp.value/100))) : Math.max(0, base-cp.value)) : base;
+      const el=document.getElementById('pmFinal'); if(el) el.textContent = cp ? `ছাড়ের পর: ${fmtMoney(finalAmt)} (${cp.code})` : `দেয়: ${fmtMoney(base)}`;
+      return { code: cp?code:'', amount: finalAmt };
+    },
+    submitPayment(courseId) {
+      const u=currentUser(), c=state.courses.find(x=>x.id===courseId);
+      const sender=document.getElementById('pmSender').value.trim(), trx=document.getElementById('pmTrx').value.trim().toUpperCase();
+      if(!sender||!trx) return toast('Sender ও TrxID দিন');
+      const { code, amount } = this.applyCouponPreview(c.price);
+      state.payments.unshift({id:uid('p'),userId:u.id,studentName:u.name,courseId:c.id,courseTitle:c.title,amount,coupon:code,method:document.getElementById('pmMethod').value,sender,trx,status:'pending',rejectReason:'',date:today()});
+      closeModal(); saveState(); render(); toast('পেমেন্ট Pending');
+    },
+    setPayStatus(id, status) {
+      const p=state.payments.find(x=>x.id===id); if(!p)return;
+      p.status=status; p.rejectReason = status==='rejected' ? (document.getElementById('rj_'+id)?.value.trim()||'যাচাইয়ে মেলেনি') : '';
+      logAudit(`পেমেন্ট ${status}: ${p.trx}`); saveState(); render();
+    },
+
+    async addCourse() {
+      const title=document.getElementById('tcTitle').value.trim(); if(!title) return toast('নাম দিন');
+      const f=document.getElementById('tcThumb')?.files?.[0];
+      const thumb=f?await compressImage(f,760,0.78):'';
+      state.courses.unshift({id:uid('c'),group:document.getElementById('tcGroup').value,title,summary:document.getElementById('tcSummary').value.trim()||'বিস্তারিত দেখুন',price:Number(document.getElementById('tcPrice').value)||0,oldPrice:Number(document.getElementById('tcOldPrice').value)||0,thumb,features:document.getElementById('tcFeatures').value.split('\n').map(s=>s.trim()).filter(Boolean),materials:[]});
+      logAudit(`কোর্স যোগ: ${title}`); saveState(); render(); toast('কোর্স যোগ হয়েছে');
+    },
+    openEditCourse(id) {
+      const c=state.courses.find(x=>x.id===id); if(!c)return;
+      openModal(`<h3>কোর্স এডিট</h3><div class="field"><label>নাম</label><input id="ecTitle" value="${esc(c.title)}"></div><div class="field"><label>নতুন থাম্বনেইল</label><input id="ecThumb" type="file" accept="image/*"></div><div class="field"><label>নতুন লেকচার শিট (শিরোনাম | নোট | YYYY-MM-DD)</label><input id="ecMat" placeholder="অধ্যায় ১ শিট | সারসংক্ষেপ | ${today()}"></div><div class="row"><button onclick="App.saveEditCourse('${c.id}')">সেভ</button><button class="secondary" onclick="App.closeModal()">বাতিল</button></div>`);
+    },
+    async saveEditCourse(id) {
+      const c=state.courses.find(x=>x.id===id); if(!c)return;
+      c.title=document.getElementById('ecTitle').value.trim()||c.title;
+      const f=document.getElementById('ecThumb')?.files?.[0]; if(f) c.thumb=await compressImage(f,760,0.78);
+      const m=document.getElementById('ecMat')?.value.trim();
+      if(m){ const [title,note,unlockDate]=m.split('|').map(s=>s.trim()); c.materials=c.materials||[]; c.materials.push({title:title||'শিট',note:note||'',unlockDate:unlockDate||today()}); }
+      closeModal(); saveState(); render();
+    },
+    deleteCourse(id) { state.courses=state.courses.filter(c=>c.id!==id); saveState(); render(); },
+
+    toggleExamTypeFields() {
+      const isCombo = document.getElementById('teType')?.value === 'combo';
+      document.getElementById('teSingleTimerWrap')?.classList.toggle('hidden', isCombo);
+      document.getElementById('teDualTimerWrap')?.classList.toggle('hidden', !isCombo);
+    },
+    async createExam(openNow) {
+      const title=document.getElementById('teTitle').value.trim(); if(!title) return toast('পরীক্ষার নাম দিন');
+      const examType=document.getElementById('teType')?.value||'combo';
+      const mcqMinutes=Math.max(1,Number(document.getElementById('teMcqMin')?.value)||15);
+      const cqMinutes=Math.max(1,Number(document.getElementById('teCqMin')?.value)||25);
+      const duration=examType==='combo'?(mcqMinutes+cqMinutes):Math.max(1,Number(document.getElementById('teDur')?.value)||30);
+      const mcqImages=[], cqImages=[];
+      for(const f of [...(document.getElementById('teMcqImg')?.files||[])].slice(0,6)) mcqImages.push(await compressImage(f,1200,0.82));
+      for(const f of [...(document.getElementById('teCqImg')?.files||[])].slice(0,6)) cqImages.push(await compressImage(f,1200,0.82));
+      const questions=(document.getElementById('teMcqLines')?.value||'').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{
+        const p=l.split('|').map(s=>s.trim());
+        return p[0]?{q:p[0],opts:[p[1]||'A',p[2]||'B',p[3]||'C',p[4]||'D'],ans:Math.min(3,Math.max(0,(Number(p[5])||1)-1))}:null;
+      }).filter(Boolean);
+      state.exams.unshift({
+        id:uid('e'),title,examType,mcqMinutes,cqMinutes,
+        negativeMark:Math.max(0,Number(document.getElementById('teNeg')?.value)||0),
+        tabLimit:Math.max(1,Number(document.getElementById('teTabLim')?.value)||3),
+        courseId:document.getElementById('teCourse').value,batch:document.getElementById('teBatch').value.trim(),
+        date:document.getElementById('teDate').value,time:document.getElementById('teTime').value,
+        duration,totalMarks:Number(document.getElementById('teTotal').value)||30,
+        openNow,publishSolution:true,solutionNote:document.getElementById('teSol')?.value.trim()||'',
+        instruction:document.getElementById('teIns').value.trim(),questions,mcqImages,cqImages,paperImages:[]
+      });
+      logAudit(`পরীক্ষা তৈরি: ${title}`); saveState(); render(); toast('পরীক্ষা তৈরি হয়েছে');
+    },
+    toggleExamOpen(id) { const e=state.exams.find(x=>x.id===id); if(e){e.openNow=!e.openNow;saveState();render();} },
+    deleteExam(id) { state.exams=state.exams.filter(x=>x.id!==id); saveState(); render(); },
+
+    confirmStartExam(examId) {
+      const e=state.exams.find(x=>x.id===examId); if(!e)return;
+      openModal(`<h3>⚠️ নির্দেশনা (${esc(examTypeLabel(e.examType))})</h3><p>${esc(e.instruction)}</p><div class="row"><button onclick="App.startExam('${e.id}')">ফুল-স্ক্রিনে শুরু করুন</button><button class="secondary" onclick="App.closeModal()">বাতিল</button></div>`);
+    },
+    startExam(examId) {
+      const e=state.exams.find(x=>x.id===examId); if(!e)return;
+      const isCombo=e.examType==='combo';
+      liveExam={examId,phase:isCombo?'mcq':'single',seconds:(isCombo?e.mcqMinutes:e.duration)*60,mcqAnswers:{},tabSwitches:0,fullScreen:true,timer:null};
+      document.documentElement.requestFullscreen?.().catch(()=>{});
+      this.renderExamPhase();
+      liveExam.timer=setInterval(()=>{
+        if(!liveExam)return; liveExam.seconds = liveExam.end ? Math.round((liveExam.end - Date.now())/1000) : liveExam.seconds - 1;
+        const t=document.getElementById('examTimer');
+        if(t) t.textContent=`${String(Math.floor(liveExam.seconds/60)).padStart(2,'0')}:${String(Math.max(0,liveExam.seconds%60)).padStart(2,'0')}`;
+        if(liveExam.seconds<=0){ if(liveExam.phase==='mcq') this.moveToCqPhase(); else { clearInterval(liveExam.timer); App.submitExam(); } }
+      },1000);
+    },
+    toggleFullScreenModal() {
+      const box=document.getElementById('modalBox');
+      if(!box)return;
+      const full = box.style.maxWidth==='100vw';
+      box.style.maxWidth = full ? '620px' : '100vw';
+      box.style.maxHeight = full ? '90vh' : '100vh';
+      box.style.height = full ? 'auto' : '100vh';
+    },
+    captureMcqAnswers() {
+      if(!liveExam)return;
+      const e=state.exams.find(x=>x.id===liveExam.examId);
+      (e?.questions||[]).forEach((q,i)=>{ const p=document.querySelector(`input[name="mcq_${i}"]:checked`); if(p) liveExam.mcqAnswers[i]=Number(p.value); });
+    },
+    moveToCqPhase() {
+      if(!liveExam)return; this.captureMcqAnswers();
+      const e=state.exams.find(x=>x.id===liveExam.examId);
+      liveExam.phase='cq'; liveExam.seconds=(e?.cqMinutes||25)*60; this.renderExamPhase(); toast('MCQ শেষ — CQ টাইমার শুরু');
+    },
+    renderExamPhase() {
+      if(!liveExam)return;
+      const e=state.exams.find(x=>x.id===liveExam.examId); if(!e)return;
+      const mcqPics=[...(e.mcqImages||[]),...(liveExam.phase!=='cq'?(e.paperImages||[]):[])];
+      const cqPics=[...(e.cqImages||[]),...(liveExam.phase==='cq'?(e.paperImages||[]):[])];
+      const picsToShow = liveExam.phase==='cq' ? cqPics : mcqPics;
+
+      const paperHtml = picsToShow.length
+        ? `<div class="item"><b>📄 ${liveExam.phase==='cq'?'CQ প্রশ্নপত্র':'MCQ প্রশ্নপত্র'} (${picsToShow.length}টি ছবি):</b>${picsToShow.map(im=>`<img class="qimg" style="max-height:70vh;cursor:zoom-in" src="${im}" onclick="App.zoomImage('${im}')">`).join('')}</div>`
+        : `<div class="notice">এই ধাপে আলাদা প্রশ্নপত্রের ছবি নেই।</div>`;
+
+      const mcqHtml=(e.questions||[]).map((q,i)=>`<div class="item"><b>${i+1}. ${esc(q.q)}</b><div style="margin-top:6px;display:grid;gap:4px">${q.opts.map((op,oi)=>`<label><input type="radio" name="mcq_${i}" value="${oi}" ${liveExam.mcqAnswers[i]===oi?'checked':''}> ${esc(op)}</label>`).join('')}</div></div>`).join('');
+      const cqHtml=`<div class="field"><label>লিখিত উত্তরপত্রের ছবি</label><input id="ansImgs" type="file" accept="image/*" multiple></div><button style="width:100%" onclick="App.submitExam()">Submit Exam</button>`;
+
+      let body=paperHtml, badge='';
+      if(liveExam.phase==='mcq'){ badge='<span class="pill blue">ধাপ ১/২: MCQ Timer</span>'; body+=mcqHtml+`<button style="width:100%;margin-top:8px" onclick="App.moveToCqPhase()">MCQ শেষ → CQ টাইমার শুরু</button>`; }
+      else if(liveExam.phase==='cq'){ badge='<span class="pill amber">ধাপ ২/২: CQ Timer</span>'; body+=cqHtml; }
+      else { badge='<span class="pill green">Single Timer</span>'; body+=mcqHtml+cqHtml; }
+
+      openModal(`
+        <div class="row"><div class="row-start"><h3 style="margin:0">${esc(e.title)}</h3>${badge}<button class="secondary sm" onclick="App.toggleFullScreenModal()">⛶ Full Screen</button></div><div class="timer" id="examTimer">${String(Math.floor(liveExam.seconds/60)).padStart(2,'0')}:${String(Math.max(0,liveExam.seconds%60)).padStart(2,'0')}</div></div>
+        ${body}
+      `);
+      const box=document.getElementById('modalBox');
+      box.style.maxWidth='100vw'; box.style.maxHeight='100vh'; box.style.height='100vh';
+    },
+    zoomImage(srcUrl){ openModal(`<div class="row" style="margin-bottom:8px"><b>Zoom</b><button class="secondary sm" onclick="App.renderExamPhase()">← ফিরুন</button></div><img src="${srcUrl}" style="width:100%;border-radius:10px">`); },
+    async submitExam() {
+      if(!liveExam)return; this.captureMcqAnswers();
+      const u=currentUser(), e=state.exams.find(x=>x.id===liveExam.examId);
+      let right=0, wrong=0;
+      (e.questions||[]).forEach((q,i)=>{ if(liveExam.mcqAnswers[i]!==undefined){ if(liveExam.mcqAnswers[i]===q.ans) right++; else wrong++; } });
+      const neg = Number(e.negativeMark)||0;
+      const mcqScore = Math.max(0, Number((right - wrong*neg).toFixed(2)));
+      const images=[]; for(const f of [...(document.getElementById('ansImgs')?.files||[])].slice(0,6)) images.push(await compressImage(f));
+      const tabs=liveExam.tabSwitches||0;
+      closeModal();
+      state.submissions.unshift({id:uid('sub'),examId:e.id,examTitle:e.title,userId:u.id,studentName:u.name,roll:u.roll||'',mcqScore,mcqRaw:right,mcqTotal:(e.questions||[]).length,writtenMarks:null,totalMarks:e.totalMarks,tabSwitches:tabs,status:'pending',feedback:'',recheckRequest:'',images,submittedAt:nowStr()});
+      saveState(); state.ui.view='results'; render(); toast('উত্তরপত্র জমা হয়েছে');
+    },
+
+    openInspector(subId){ state.ui.inspector={subId,imgIdx:0,zoom:1,rot:0}; render(); },
+    closeInspector(){ state.ui.inspector.subId=''; render(); },
+    inspectPage(i){ state.ui.inspector.imgIdx=i; render(); },
+    inspectTransform(k,v){
+      const ins=state.ui.inspector;
+      if(k==='reset'){ins.zoom=1;ins.rot=0;}
+      else if(k==='zoom') ins.zoom=Math.min(2.5,Math.max(0.6,Number((ins.zoom+v).toFixed(1))));
+      else if(k==='rot') ins.rot=(ins.rot+v)%360;
+      render();
+    },
+    saveGrade(subId){
+      const s=state.submissions.find(x=>x.id===subId); if(!s)return;
+      s.writtenMarks=Math.max(0,Number(document.getElementById('gr_'+subId).value)||0);
+      s.feedback=document.getElementById('fb_'+subId).value.trim();
+      s.status='graded'; logAudit(`রেজাল্ট প্রকাশ: ${s.studentName}`); saveState(); render(); toast('রেজাল্ট প্রকাশ হয়েছে');
+    },
+    requestRecheck(subId){
+      const note=prompt('পুনর্মূল্যায়নের কারণ লিখুন:'); if(!note)return;
+      const s=state.submissions.find(x=>x.id===subId); if(s){s.recheckRequest=note.trim();saveState();render();toast('রিকোয়েস্ট পাঠানো হয়েছে');}
+    },
+    exportResultsCsv(){
+      const rows=[['Roll','Name','Exam','MCQ','CQ','Total','Tabs','Status']];
+      state.submissions.forEach(s=>rows.push([s.roll||'',s.studentName,s.examTitle,s.mcqScore,s.writtenMarks??'',(Number(s.mcqScore||0)+Number(s.writtenMarks||0)),s.tabSwitches||0,s.status]));
+      const blob=new Blob([rows.map(r=>r.map(x=>`"${String(x).replace(/"/g,'""')}"`).join(',')).join('\n')],{type:'text/csv;charset=utf-8;'});
+      const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='focus-results.csv'; a.click();
+    },
+    printResultCard(subId){
+      const s=state.submissions.find(x=>x.id===subId); if(!s)return;
+      openPrintHtml('মার্কশিট', `<h2>${esc(state.settings.siteName)} — মার্কশিট</h2><p><b>শিক্ষার্থী:</b> ${esc(s.studentName)} (${esc(s.roll||'-')})</p><p><b>পরীক্ষা:</b> ${esc(s.examTitle)}</p><p><b>MCQ:</b> ${s.mcqScore}/${s.mcqTotal} | <b>CQ:</b> ${s.writtenMarks??'Pending'} | <b>মোট:</b> ${Number(s.mcqScore||0)+Number(s.writtenMarks||0)}/${s.totalMarks}</p>`);
+    },
+    printReceipt(payId){
+      const p=state.payments.find(x=>x.id===payId); if(!p)return;
+      openPrintHtml('মানি রিসিট', `<h2>${esc(state.settings.siteName)} — মানি রিসিট</h2><p><b>কোর্স:</b> ${esc(p.courseTitle)}</p><p><b>পরিমাণ:</b> ${fmtMoney(p.amount)} · <b>TrxID:</b> ${esc(p.trx)}</p>`);
+    },
+
+    addNotice(){const t=document.getElementById('tnTitle').value.trim();if(!t)return;state.notices.unshift({id:uid('n'),type:'নোটিশ',title:t,body:document.getElementById('tnBody').value.trim(),date:today()});saveState();render();},
+    deleteNotice(id){state.notices=state.notices.filter(n=>n.id!==id);saveState();render();},
+    addCoupon(){const code=document.getElementById('cpCode').value.trim().toUpperCase(),val=Number(document.getElementById('cpVal').value)||0;if(!code||!val)return;state.coupons.push({code,type:document.getElementById('cpType').value,value:val,active:true});saveState();render();},
+    deleteCoupon(i){state.coupons.splice(i,1);saveState();render();},
+    askQuestion(){const u=currentUser(),q=document.getElementById('qInput').value.trim();if(!u||!q)return;state.qna.unshift({id:uid('q'),userId:u.id,studentName:u.name,question:q,answer:'',date:today()});saveState();render();},
+    answerQna(id){const q=state.qna.find(x=>x.id===id);if(q){q.answer=document.getElementById('qa_'+id).value.trim();saveState();render();}},
+    saveProfile(){const u=currentUser();if(!u)return;u.name=document.getElementById('pfName').value.trim()||u.name;u.roll=document.getElementById('pfRoll').value.trim();u.college=document.getElementById('pfCollege').value.trim();u.batch=document.getElementById('pfBatch').value.trim();saveState();render();toast('সেভ হয়েছে');},
+    saveSettings(){state.settings.siteName=document.getElementById('stName').value.trim()||state.settings.siteName;state.settings.bkash=document.getElementById('stBkash').value.trim();state.settings.nagad=document.getElementById('stNagad').value.trim();logAudit('সেটিংস আপডেট');saveState();render();toast('সেভ হয়েছে');},
+    exportJson(){const b=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='focus-backup-v6.1.json';a.click();},
+    importJson(inp){const f=inp.files?.[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{state=JSON.parse(r.result);saveState();render();toast('ব্যাকআপ রিস্টোর হয়েছে');}catch{toast('ভুল JSON ফাইল');}};r.readAsText(f);},
+    resetDemo(){if(!confirm('রিসেট করবেন?'))return;localStorage.removeItem(STORE_KEY);state=defaultState();state.session={role:'teacher',userId:'u_teacher'};saveState();render();}
+  };
+
+
+  const fapp = initializeApp({apiKey:"AIzaSyCMA073rZqLumcytxh-0PAvg3rv2pj1enU",authDomain:"focus-online-course-and-exam.firebaseapp.com",projectId:"focus-online-course-and-exam",storageBucket:"focus-online-course-and-exam.firebasestorage.app",messagingSenderId:"38572206450",appId:"1:38572206450:web:b4be10e6e86bad01e015eb"});
+  const auth = getAuth(fapp), db = getFirestore(fapp);
+  const D = (...p) => doc(db, ...p), C = (...p) => collection(db, ...p);
+  const all = async q => (await getDocs(q)).docs.map(d => ({ ...d.data(), id: d.id }));
+  const one = async (...p) => { try { return (await getDoc(D(...p))).data(); } catch { return undefined; } };
+  const val = id => (document.getElementById(id)?.value || '').trim();
+  const files = id => [...(document.getElementById(id)?.files || [])].slice(0, 6);
+  const small = f => compressImage(f, 1100, 0.7);
+  const saveSite = () => setDoc(D('f_public','site'), { settings: state.settings, notices: state.notices, routine: state.routine, coupons: state.coupons });
+
+  async function reload() {
+    const me = auth.currentUser;
+    const site = await one('f_public','site');
+    if (site) Object.assign(state, site);
+    state.courses = await all(C('f_courses'));
+    state.users = []; state.payments = []; state.exams = []; state.submissions = []; state.qna = [];
+    state.session = { role:'guest', userId:null };
+    if (!me) return render();
+    const teacher = !!(await one('teachers', me.uid));
+    state.session = { role: teacher ? 'teacher' : 'student', userId: me.uid };
+    if (teacher && !site) {
+      for (const c of state.seed) { const { materials, enrolled, ...x } = c; await setDoc(D('f_courses', c.id), x); }
+      await saveSite(); state.courses = await all(C('f_courses'));
+    }
+    const mine = n => teacher ? C(n) : query(C(n), where('userId','==',me.uid));
+    state.users = teacher ? await all(C('f_users')) : [];
+    if (!state.users.some(u => u.id === me.uid))
+      state.users.push({ name: teacher ? 'শিক্ষক' : 'শিক্ষার্থী', ...(await one('f_users', me.uid)), id: me.uid });
+    state.payments = await all(mine('f_payments'));
+    state.exams = await all(C('f_exams'));
+    state.qna = await all(C('f_qna'));
+    const subs = await all(mine('f_submissions'));
+    const results = await all(C('f_results'));
+    const keys = {};
+    for (const e of state.exams) if (teacher || e.publishSolution) {
+      keys[e.id] = await one('f_exams', e.id, 'key', 'main');
+      e.solutionNote = keys[e.id]?.solutionNote || '';
+    }
+    for (const c of state.courses) c.materials = (await one('f_materials', c.id))?.list || [];
+    for (const x of subs) {
+      const r = results.find(r => r.id === x.id);
+      let right = 0, wrong = 0;
+      (keys[x.examId]?.ans || []).forEach((a,i) => { const g = x.answers?.[i]; if (g !== undefined) g === a ? right++ : wrong++; });
+      const neg = state.exams.find(e => e.id === x.examId)?.negativeMark || 0;
+      Object.assign(x, { mcqScore: teacher ? Math.max(0, +(right - wrong*neg).toFixed(2)) : '—', writtenMarks: null, images: Array(x.pageCount || 0) }, r || {});
+    }
+    state.submissions = subs.concat(results.filter(r => !subs.some(x => x.id === r.id)));
+    render();
+  }
+
+  Object.assign(window.App, {
+    async logout() { await signOut(auth); state.ui.view = 'home'; },
+    async submitAuth(mode) {
+      const contact = val('auContact').toLowerCase(), pin = val('auPin'), name = val('auName');
+      if (!contact || pin.length < 6 || (mode === 'signup' && !name)) return toast('সব তথ্য দিন, PIN কমপক্ষে ৬ অক্ষর');
+      const email = contact.includes('@') ? contact : contact + '@focus.app';
+      if (mode === 'signup') {
+        const r = await createUserWithEmailAndPassword(auth, email, pin);
+        await setDoc(D('f_users', r.user.uid), { name, contact, role:'student', roll:'STD-' + r.user.uid.slice(0,4), batch:'HSC 2027' });
+        await reload();
+      } else await signInWithEmailAndPassword(auth, email, pin);
+      closeModal();
+    },
+    async saveProfile() { const u = currentUser(); await setDoc(D('f_users', u.id), { ...u, name: val('pfName') || u.name, roll: val('pfRoll'), college: val('pfCollege'), batch: val('pfBatch') }); await reload(); toast('সেভ হয়েছে'); },
+    async uploadMyPhoto(i) { const u = currentUser(); if (!i.files[0]) return; await setDoc(D('f_users', u.id), { ...u, photo: await compressImage(i.files[0], 360, 0.8) }); await reload(); },
+    async uploadSiteLogo(i) { if (!i.files[0]) return; state.settings.logoData = await compressImage(i.files[0], 320, 0.85); await saveSite(); render(); },
+    async saveSettings() { Object.assign(state.settings, { siteName: val('stName') || state.settings.siteName, bkash: val('stBkash'), nagad: val('stNagad') }); await saveSite(); render(); toast('সেভ হয়েছে'); },
+    async addNotice() { if (!val('tnTitle')) return; state.notices.unshift({ id: uid('n'), type:'নোটিশ', title: val('tnTitle'), body: val('tnBody'), date: today() }); await saveSite(); render(); },
+    async deleteNotice(id) { state.notices = state.notices.filter(n => n.id !== id); await saveSite(); render(); },
+    async addCoupon() { const code = val('cpCode').toUpperCase(), v = +val('cpVal'); if (!code || !v) return; state.coupons.push({ code, type: val('cpType'), value: v, active: true }); await saveSite(); render(); },
+    async deleteCoupon(i) { state.coupons.splice(i,1); await saveSite(); render(); },
+    async addCourse() {
+      if (!val('tcTitle')) return toast('নাম দিন');
+      const f = files('tcThumb')[0];
+      await setDoc(D('f_courses', uid('c')), { group: val('tcGroup'), title: val('tcTitle'), summary: val('tcSummary'), price: +val('tcPrice') || 0, oldPrice: +val('tcOldPrice') || 0, thumb: f ? await compressImage(f,760,0.75) : '', features: val('tcFeatures').split('\n').filter(Boolean) });
+      await reload(); toast('কোর্স যোগ হয়েছে');
+    },
+    async saveEditCourse(id) {
+      const { id: _, materials, ...c } = state.courses.find(x => x.id === id), f = files('ecThumb')[0], m = val('ecMat');
+      c.title = val('ecTitle') || c.title; if (f) c.thumb = await compressImage(f,760,0.75);
+      await setDoc(D('f_courses', id), c);
+      if (m) { const [title, note='', unlockDate=today()] = m.split('|').map(x => x.trim()); await setDoc(D('f_materials', id), { list: [...materials, { title, note, unlockDate }] }); }
+      closeModal(); await reload();
+    },
+    async deleteCourse(id) { if (!confirm('মুছবেন?')) return; await deleteDoc(D('f_courses', id)); await reload(); },
+    async submitPayment(courseId) {
+      const u = currentUser(), c = state.courses.find(x => x.id === courseId), sender = val('pmSender'), trx = val('pmTrx').toUpperCase();
+      if (!sender || !trx) return toast('Sender ও TrxID দিন');
+      const { code, amount } = window.App.applyCouponPreview(c.price);
+      await setDoc(D('f_payments', uid('p')), { userId: u.id, studentName: u.name, courseId, courseTitle: c.title, amount, coupon: code, method: val('pmMethod'), sender, trx, status:'pending', rejectReason:'', date: today() });
+      closeModal(); await reload(); toast('পেমেন্ট Pending');
+    },
+    async setPayStatus(id, status) {
+      const p = state.payments.find(x => x.id === id), a = D('f_access', p.userId + '_' + p.courseId);
+      await updateDoc(D('f_payments', id), { status, rejectReason: status === 'rejected' ? val('rj_' + id) || 'যাচাইয়ে মেলেনি' : '' });
+      status === 'approved' ? await setDoc(a, { ok: true }) : await deleteDoc(a);
+      await reload();
+    },
+    async createExam(openNow) {
+      const title = val('teTitle'), start = new Date(val('teDate') + 'T' + val('teTime'));
+      if (!title || isNaN(start)) return toast('নাম, তারিখ ও সময় দিন');
+      const id = uid('e'), type = val('teType'), m = +val('teMcqMin') || 15, c = +val('teCqMin') || 25;
+      const rows = val('teMcqLines').split('\n').filter(x => x.trim()).map(l => l.split('|').map(x => x.trim()));
+      // আগে প্রশ্ন, পরে পরীক্ষা
+      await setDoc(D('f_exams', id, 'key', 'main'), { ans: rows.map(p => Math.min(3, Math.max(0, (+p[5] || 1) - 1))), solutionNote: val('teSol') });
+      await setDoc(D('f_exams', id, 'paper', 'q'), { questions: rows.map(p => ({ q: p[0], opts: [1,2,3,4].map(i => p[i] || '-') })) });
+      let n = 0;
+      for (const [kind, input] of [['mcq','teMcqImg'],['cq','teCqImg']])
+        for (const f of files(input)) await setDoc(D('f_exams', id, 'paper', 'img' + (n++)), { kind, img: await small(f) });
+      await setDoc(D('f_exams', id), { title, examType: type, mcqMinutes: m, cqMinutes: c, duration: type === 'combo' ? m + c : +val('teDur') || 30, negativeMark: +val('teNeg') || 0, courseId: val('teCourse'), batch: val('teBatch'), date: val('teDate'), time: val('teTime'), startAt: start, openNow, closed: false, publishSolution: false, totalMarks: +val('teTotal') || 30, instruction: val('teIns') });
+      await reload(); toast('পরীক্ষা তৈরি হয়েছে');
+    },
+    async toggleExamOpen(id) { const e = state.exams.find(x => x.id === id); await updateDoc(D('f_exams', id), { openNow: !e.openNow, closed: !!e.openNow }); await reload(); },
+    async publishKey(id) { const e = state.exams.find(x => x.id === id); await updateDoc(D('f_exams', id), { publishSolution: !e.publishSolution }); await reload(); },
+    async deleteExam(id) { if (!confirm('মুছবেন?')) return; for (const x of await all(C('f_exams', id, 'paper'))) await deleteDoc(D('f_exams', id, 'paper', x.id)); await deleteDoc(D('f_exams', id, 'key', 'main')); await deleteDoc(D('f_exams', id)); await reload(); },
+  });
+  // পরীক্ষার অগ্রগতি এই ফোনে জমা থাকে
+  const key = () => 'fx_' + liveExam.examId + '_' + auth.currentUser.uid;
+  const keep = () => {
+    if (!liveExam?.end) return;
+    window.App.captureMcqAnswers();
+    const { phase, end, mcqAnswers, tabSwitches } = liveExam;
+    try { localStorage.setItem(key(), JSON.stringify({ phase, end, mcqAnswers, tabSwitches })); } catch {}
+  };
+  document.addEventListener('change', keep);
+  document.addEventListener('visibilitychange', keep);
+  const begin = window.App.startExam, toCq = window.App.moveToCqPhase;
+  window.App.moveToCqPhase = function () {
+    if (!liveExam) return;
+    toCq.call(window.App);
+    liveExam.end = Date.now() + liveExam.seconds * 1000; keep();
+  };
+  window.App.startExam = async function (id) {
+    const e = state.exams.find(x => x.id === id), me = auth.currentUser.uid, aid = id + '_' + me;
+    const paper = await all(C('f_exams', id, 'paper'));
+    e.questions = paper.find(x => x.id === 'q')?.questions || [];
+    for (const k of ['mcq','cq']) e[k + 'Images'] = paper.filter(x => x.kind === k).map(x => x.img);
+    let at = await one('f_attempts', aid);
+    if (!at) {
+      await setDoc(D('f_attempts', aid), { userId: me, examId: id, startedAt: serverTimestamp() });
+      at = await one('f_attempts', aid);
+    }
+    const t0 = at.startedAt.toMillis(), hard = t0 + e.duration * 60000;
+    if (Date.now() > hard + 5 * 60000) { closeModal(); return toast('এই পরীক্ষার সময় শেষ হয়ে গেছে'); }
+    begin.call(window.App, id);
+    let old; try { old = JSON.parse(localStorage.getItem(key())); } catch {}
+    const combo = e.examType === 'combo', mcqEnd = t0 + e.mcqMinutes * 60000;
+    const phase = old?.phase || (!combo ? 'single' : Date.now() < mcqEnd ? 'mcq' : 'cq');
+    const end = old?.end || (phase === 'mcq' ? mcqEnd : hard);
+    Object.assign(liveExam, { phase, end: Math.min(end, hard), mcqAnswers: old?.mcqAnswers || {}, tabSwitches: old?.tabSwitches || 0 });
+    liveExam.seconds = Math.round((liveExam.end - Date.now()) / 1000);
+    window.App.renderExamPhase(); keep();
+  };
+  let sending = false;
+  Object.assign(window.App, {
+    async submitExam() {
+      if (!liveExam || sending) return; sending = true;
+      try {
+        window.App.captureMcqAnswers();
+        const u = currentUser(), e = state.exams.find(x => x.id === liveExam.examId), id = e.id + '_' + u.id;
+        const pages = []; for (const f of files('ansImgs')) pages.push(await small(f));
+        const batch = writeBatch(db);
+        batch.set(D('f_submissions', id), { userId: u.id, examId: e.id, examTitle: e.title, studentName: u.name, roll: u.roll || '', answers: { ...liveExam.mcqAnswers }, mcqTotal: e.questions.length, totalMarks: e.totalMarks, tabSwitches: liveExam.tabSwitches, pageCount: pages.length, status:'pending', recheckRequest:'', submittedAt: nowStr() });
+        pages.forEach((img, i) => batch.set(D('f_submissions', id, 'pages', String(i)), { img }));
+        toast('জমা হচ্ছে, পেজ বন্ধ করবেন না');
+        await batch.commit();
+        try { localStorage.removeItem(key()); } catch {}
+        closeModal(); state.ui.view = 'results'; await reload(); toast('উত্তরপত্র জমা হয়েছে');
+      } finally { sending = false; }
+    },
+    async openInspector(id) { const x = state.submissions.find(s => s.id === id); x.images = (await all(C('f_submissions', id, 'pages'))).map(p => p.img); state.ui.inspector = { subId: id, imgIdx:0, zoom:1, rot:0 }; render(); },
+    async saveGrade(id) {
+      const x = state.submissions.find(s => s.id === id), feedback = val('fb_' + id);
+      await setDoc(D('f_results', id), { userId: x.userId, examId: x.examId, examTitle: x.examTitle, studentName: x.studentName, roll: x.roll, mcqScore: x.mcqScore, mcqTotal: x.mcqTotal, totalMarks: x.totalMarks, writtenMarks: Math.max(0, +val('gr_' + id) || 0), feedback, status:'graded', submittedAt: x.submittedAt });
+      await updateDoc(D('f_submissions', id), { status:'graded' }); await reload(); toast('রেজাল্ট প্রকাশ হয়েছে');
+    },
+    async requestRecheck(id) { const note = prompt('কারণ লিখুন:'); if (!note) return; await updateDoc(D('f_submissions', id), { recheckRequest: note }); await reload(); },
+    async askQuestion() { const u = currentUser(), q = val('qInput'); if (!q) return; await setDoc(D('f_qna', uid('q')), { userId: u.id, studentName: u.name, question: q, answer:'', date: today() }); await reload(); },
+    async answerQna(id) { await updateDoc(D('f_qna', id), { answer: val('qa_' + id) }); await reload(); }
+  });
+  for (const [k,f] of Object.entries(window.App)) if (f.constructor.name === 'AsyncFunction')
+    window.App[k] = (...a) => f.apply(window.App, a).catch(e => { console.error(e); toast('হয়নি: ' + (e.code || e.message)); });
+  onAuthStateChanged(auth, () => reload().catch(e => toast('ডেটা আনা যায়নি: ' + e.code)));
+  render();
+})();
+</script>
+</body>
+</html>
