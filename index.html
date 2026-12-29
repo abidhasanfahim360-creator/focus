@@ -304,21 +304,22 @@ import { getFirestore, doc, collection, getDoc, getDocs, setDoc, updateDoc, dele
   });
 
   const SCHEDULE_EXAMS_75 = [
-    { id: 'ex_ban1', title: 'বাংলা ১ম পত্র (৭৫ নম্বর মডেল)', examType: 'model', courseId: 'ar_ce', batch: 'HSC 2027', date: '2027-01-02', time: '11:00', mcqMinutes: 25, cqMinutes: 125, duration: 150, negativeMark: 0.25, totalMarks: 75, instruction: '৭৫ নম্বরের পূর্ণাঙ্গ পরীক্ষা (MCQ 25 + CQ 50)। নির্ধারিত সময়ে জমা দিন।' },
-    { id: 'ex_eng1', title: 'ইংরেজি ১ম পত্র (৭৫ নম্বর মডেল)', examType: 'model', courseId: 'ar_ce', batch: 'HSC 2027', date: '2027-01-04', time: '11:00', mcqMinutes: 0, cqMinutes: 150, duration: 150, negativeMark: 0, totalMarks: 75, instruction: '৭৫ নম্বরের লিখিত পরীক্ষা। ক্যামেরা দিয়ে পরিষ্কার ছবি আপলোড করুন।' },
-    { id: 'ex_ict', title: 'তথ্য ও যোগাযোগ প্রযুক্তি (৭৫ নম্বর)', examType: 'normal', courseId: 'sc_lmp', batch: 'HSC 2027', date: '2027-01-06', time: '11:00', mcqMinutes: 25, cqMinutes: 125, duration: 150, negativeMark: 0.25, totalMarks: 75, instruction: 'ICT ৭৫ নম্বরের পরীক্ষা। আগে MCQ, পরে CQ টাইমার চলবে।' },
-    { id: 'ex_eco1', title: 'অর্থনীতি ১ম পত্র (৭৫ নম্বর মডেল)', examType: 'model', courseId: 'ar_ge', batch: 'HSC 2027', date: '2027-01-09', time: '11:00', mcqMinutes: 25, cqMinutes: 125, duration: 150, negativeMark: 0.25, totalMarks: 75, instruction: 'অর্থনীতি ১ম পত্র ৭৫ নম্বরের পরীক্ষা।' },
-    { id: 'ex_civ1', title: 'পৌরনীতি ও সুশাসন ১ম পত্র (৭৫ নম্বর মডেল)', examType: 'model', courseId: 'ar_civ', batch: 'HSC 2027', date: '2027-01-11', time: '11:00', mcqMinutes: 25, cqMinutes: 125, duration: 150, negativeMark: 0.25, totalMarks: 75, instruction: 'পৌরনীতি ও সুশাসন ১ম পত্র ৭৫ নম্বরের পরীক্ষা।' },
-    { id: 'ex_geo1', title: 'ভূগোল ১ম পত্র (৭৫ নম্বর)', examType: 'normal', courseId: 'ar_ge', batch: 'HSC 2027', date: '2027-01-13', time: '11:00', mcqMinutes: 25, cqMinutes: 125, duration: 150, negativeMark: 0.25, totalMarks: 75, instruction: 'ভূগোল ১ম পত্র ৭৫ নম্বরের পরীক্ষা।' },
-    { id: 'ex_agr1', title: 'কৃষিশিক্ষা ১ম পত্র (৭৫ নম্বর)', examType: 'normal', courseId: 'ar_ce', batch: 'HSC 2027', date: '2027-01-15', time: '11:00', mcqMinutes: 25, cqMinutes: 125, duration: 150, negativeMark: 0.25, totalMarks: 75, instruction: 'কৃষিশিক্ষা ১ম পত্র ৭৫ নম্বরের পরীক্ষা।' },
-    { id: 'ex_ban2', title: 'বাংলা ২য় পত্র (৭৫ নম্বর মডেল)', examType: 'model', courseId: 'ar_ce', batch: 'HSC 2027', date: '2027-01-18', time: '11:00', mcqMinutes: 25, cqMinutes: 125, duration: 150, negativeMark: 0.25, totalMarks: 75, instruction: 'বাংলা ২য় পত্র ৭৫ নম্বরের পরীক্ষা।' },
-    { id: 'ex_eng2', title: 'ইংরেজি ২য় পত্র (৭৫ নম্বর মডেল)', examType: 'model', courseId: 'ar_ce', batch: 'HSC 2027', date: '2027-01-20', time: '11:00', mcqMinutes: 0, cqMinutes: 150, duration: 150, negativeMark: 0, totalMarks: 75, instruction: 'ইংরেজি ২য় পত্র ৭৫ নম্বরের লিখিত পরীক্ষা।' },
-    { id: 'ex_geo2', title: 'ভূগোল ২য় পত্র (৭৫ নম্বর)', examType: 'normal', courseId: 'ar_ge', batch: 'HSC 2027', date: '2027-01-22', time: '11:00', mcqMinutes: 25, cqMinutes: 125, duration: 150, negativeMark: 0.25, totalMarks: 75, instruction: 'ভূগোল ২য় পত্র ৭৫ নম্বরের পরীক্ষা।' },
-    { id: 'ex_civ2', title: 'পৌরনীতি ও সুশাসন ২য় পত্র (৭৫ নম্বর মডেল)', examType: 'model', courseId: 'ar_civ', batch: 'HSC 2027', date: '2027-01-24', time: '11:00', mcqMinutes: 25, cqMinutes: 125, duration: 150, negativeMark: 0.25, totalMarks: 75, instruction: 'পৌরনীতি ও সুশাসন ২য় পত্র ৭৫ নম্বরের পরীক্ষা।' },
-    { id: 'ex_eco2', title: 'অর্থনীতি ২য় পত্র (৭৫ নম্বর মডেল)', examType: 'model', courseId: 'ar_ge', batch: 'HSC 2027', date: '2027-01-27', time: '11:00', mcqMinutes: 25, cqMinutes: 125, duration: 150, negativeMark: 0.25, totalMarks: 75, instruction: 'অর্থনীতি ২য় পত্র ৭৫ নম্বরের পরীক্ষা।' },
-    { id: 'ex_agr2', title: 'কৃষিশিক্ষা ২য় পত্র (৭৫ নম্বর)', examType: 'normal', courseId: 'ar_ce', batch: 'HSC 2027', date: '2027-01-29', time: '11:00', mcqMinutes: 25, cqMinutes: 125, duration: 150, negativeMark: 0.25, totalMarks: 75, instruction: 'কৃষিশিক্ষা ২য় পত্র ৭৫ নম্বরের পরীক্ষা।' }
+    { id: 'ex_ban1', title: 'বাংলা ১ম পত্র (১০০ নম্বর মডেল)', examType: 'model', courseId: 'ar_ce', batch: 'HSC 2027', date: '2027-01-02', time: '11:00', mcqMinutes: 30, cqMinutes: 150, duration: 180, negativeMark: 0.25, totalMarks: 100, instruction: '১০০ নম্বরের পরীক্ষা (MCQ ৩০ + CQ ৭০)। নির্ধারিত সময়ে জমা দিন।' },
+    { id: 'ex_eng1', title: 'ইংরেজি ১ম পত্র (১০০ নম্বর মডেল)', examType: 'model', courseId: 'ar_ce', batch: 'HSC 2027', date: '2027-01-04', time: '11:00', mcqMinutes: 0, cqMinutes: 180, duration: 180, negativeMark: 0, totalMarks: 100, instruction: '১০০ নম্বরের পরীক্ষা (লিখিত ১০০)। নির্ধারিত সময়ে জমা দিন।' },
+    { id: 'ex_ict', title: 'তথ্য ও যোগাযোগ প্রযুক্তি (৭৫ নম্বর)', examType: 'normal', courseId: 'sc_lmp', batch: 'HSC 2027', date: '2027-01-06', time: '11:00', mcqMinutes: 25, cqMinutes: 125, duration: 150, negativeMark: 0.25, totalMarks: 75, instruction: '৭৫ নম্বরের পরীক্ষা (MCQ ২৫ + CQ ৫০)। নির্ধারিত সময়ে জমা দিন।' },
+    { id: 'ex_eco1', title: 'অর্থনীতি ১ম পত্র (১০০ নম্বর মডেল)', examType: 'model', courseId: 'ar_ge', batch: 'HSC 2027', date: '2027-01-09', time: '11:00', mcqMinutes: 30, cqMinutes: 150, duration: 180, negativeMark: 0.25, totalMarks: 100, instruction: '১০০ নম্বরের পরীক্ষা (MCQ ৩০ + CQ ৭০)। নির্ধারিত সময়ে জমা দিন।' },
+    { id: 'ex_civ1', title: 'পৌরনীতি ও সুশাসন ১ম পত্র (১০০ নম্বর মডেল)', examType: 'model', courseId: 'ar_civ', batch: 'HSC 2027', date: '2027-01-11', time: '11:00', mcqMinutes: 30, cqMinutes: 150, duration: 180, negativeMark: 0.25, totalMarks: 100, instruction: '১০০ নম্বরের পরীক্ষা (MCQ ৩০ + CQ ৭০)। নির্ধারিত সময়ে জমা দিন।' },
+    { id: 'ex_geo1', title: 'ভূগোল ১ম পত্র (৭৫ নম্বর)', examType: 'normal', courseId: 'ar_ge', batch: 'HSC 2027', date: '2027-01-13', time: '11:00', mcqMinutes: 25, cqMinutes: 125, duration: 150, negativeMark: 0.25, totalMarks: 75, instruction: '৭৫ নম্বরের পরীক্ষা (MCQ ২৫ + CQ ৫০)। নির্ধারিত সময়ে জমা দিন।' },
+    { id: 'ex_agr1', title: 'কৃষিশিক্ষা ১ম পত্র (৭৫ নম্বর)', examType: 'normal', courseId: 'ar_ce', batch: 'HSC 2027', date: '2027-01-15', time: '11:00', mcqMinutes: 25, cqMinutes: 125, duration: 150, negativeMark: 0.25, totalMarks: 75, instruction: '৭৫ নম্বরের পরীক্ষা (MCQ ২৫ + CQ ৫০)। নির্ধারিত সময়ে জমা দিন।' },
+    { id: 'ex_ban2', title: 'বাংলা ২য় পত্র (১০০ নম্বর মডেল)', examType: 'model', courseId: 'ar_ce', batch: 'HSC 2027', date: '2027-01-18', time: '11:00', mcqMinutes: 0, cqMinutes: 180, duration: 180, negativeMark: 0, totalMarks: 100, instruction: '১০০ নম্বরের পরীক্ষা (লিখিত ১০০)। নির্ধারিত সময়ে জমা দিন।' },
+    { id: 'ex_eng2', title: 'ইংরেজি ২য় পত্র (১০০ নম্বর মডেল)', examType: 'model', courseId: 'ar_ce', batch: 'HSC 2027', date: '2027-01-20', time: '11:00', mcqMinutes: 0, cqMinutes: 180, duration: 180, negativeMark: 0, totalMarks: 100, instruction: '১০০ নম্বরের পরীক্ষা (লিখিত ১০০)। নির্ধারিত সময়ে জমা দিন।' },
+    { id: 'ex_geo2', title: 'ভূগোল ২য় পত্র (৭৫ নম্বর)', examType: 'normal', courseId: 'ar_ge', batch: 'HSC 2027', date: '2027-01-22', time: '11:00', mcqMinutes: 25, cqMinutes: 125, duration: 150, negativeMark: 0.25, totalMarks: 75, instruction: '৭৫ নম্বরের পরীক্ষা (MCQ ২৫ + CQ ৫০)। নির্ধারিত সময়ে জমা দিন।' },
+    { id: 'ex_civ2', title: 'পৌরনীতি ও সুশাসন ২য় পত্র (১০০ নম্বর মডেল)', examType: 'model', courseId: 'ar_civ', batch: 'HSC 2027', date: '2027-01-24', time: '11:00', mcqMinutes: 30, cqMinutes: 150, duration: 180, negativeMark: 0.25, totalMarks: 100, instruction: '১০০ নম্বরের পরীক্ষা (MCQ ৩০ + CQ ৭০)। নির্ধারিত সময়ে জমা দিন।' },
+    { id: 'ex_eco2', title: 'অর্থনীতি ২য় পত্র (১০০ নম্বর মডেল)', examType: 'model', courseId: 'ar_ge', batch: 'HSC 2027', date: '2027-01-27', time: '11:00', mcqMinutes: 30, cqMinutes: 150, duration: 180, negativeMark: 0.25, totalMarks: 100, instruction: '১০০ নম্বরের পরীক্ষা (MCQ ৩০ + CQ ৭০)। নির্ধারিত সময়ে জমা দিন।' },
+    { id: 'ex_agr2', title: 'কৃষিশিক্ষা ২য় পত্র (৭৫ নম্বর)', examType: 'normal', courseId: 'ar_ce', batch: 'HSC 2027', date: '2027-01-29', time: '11:00', mcqMinutes: 25, cqMinutes: 125, duration: 150, negativeMark: 0.25, totalMarks: 75, instruction: '৭৫ নম্বরের পরীক্ষা (MCQ ২৫ + CQ ৫০)। নির্ধারিত সময়ে জমা দিন।' }
   ];
 
+  const byStart = (a, b) => examStartMs(a) - examStartMs(b);
   async function reload(forceHeavy = false) {
     const me = auth.currentUser;
     const [site, courses, books, rExam, rClass, rBanner] = await Promise.all([
@@ -343,7 +344,11 @@ import { getFirestore, doc, collection, getDoc, getDocs, setDoc, updateDoc, dele
     state.accessIds = new Set();
     state.session = { role: 'guest', userId: null };
 
-    if (!me) { render(); return; }
+    if (!me) {
+      const ex = await safe(() => all(C('f_exams')), []);
+      state.exams = (ex.length ? ex : SCHEDULE_EXAMS_75.slice()).sort(byStart);
+      render(); return;
+    }
 
     const teacherDoc = await one('teachers', me.uid);
     const teacher = !!teacherDoc;
@@ -381,6 +386,7 @@ import { getFirestore, doc, collection, getDoc, getDocs, setDoc, updateDoc, dele
       }));
     }
     state.exams = exams.length ? exams : SCHEDULE_EXAMS_75.map(ex => ({ ...ex, startAt: new Date(`${ex.date}T${ex.time}:00`), openNow: false, closed: false, publishSolution: false }));
+    state.exams.sort(byStart);
     state.qna = qna;
     state.orders = orders;
 
@@ -551,6 +557,10 @@ import { getFirestore, doc, collection, getDoc, getDocs, setDoc, updateDoc, dele
     `;
   }
 
+  const matLinks = m => `<div class="row-start" style="margin:6px 0">${[[m.video,'▶️ ভিডিও দেখুন'],[m.file,'📄 ফাইল খুলুন']]
+    .filter(([u]) => /^https?:\/\//i.test(u || ''))
+    .map(([u,t]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`).join('')}</div>`;
+
   function renderCourseDetailView() {
     const c = state.courses.find(x => x.id === state.ui.activeCourseId) || state.courses[0];
     if (!c) return renderCoursesView();
@@ -568,7 +578,7 @@ import { getFirestore, doc, collection, getDoc, getDocs, setDoc, updateDoc, dele
         <h3>কোর্সে যা যা থাকছে:</h3>
         <ul class="feature-list">${(c.features||[]).map(f=>`<li><span>✅</span><span>${esc(f)}</span></li>`).join('')}</ul>
         ${rejected ? `<div class="notice" style="border-color:#fca5a5;background:#fef2f2;color:#991b1b"><b>পেমেন্ট Reject:</b> ${esc(rejected.rejectReason||'সঠিক TrxID দিন')}</div>` : ''}
-        ${bought ? `<div class="card" style="background:#f0fdf4;margin-top:12px"><h3>📂 লেকচার শিট ও ক্লাস হাব</h3>${mats.length?mats.map(m=>`<div class="item"><b>${esc(m.title)}</b><div class="sub">${esc(m.note)} · ${esc(m.unlockDate)}</div></div>`).join(''):'<div class="sub">শীঘ্রই শিট যুক্ত হবে।</div>'}</div>` : ''}
+        ${bought ? `<div class="card" style="background:#f0fdf4;margin-top:12px"><h3>📂 লেকচার শিট ও ক্লাস হাব</h3>${mats.length?mats.map(m=>`<div class="item"><b>${esc(m.title)}</b><div class="sub">${esc(m.note)} · ${esc(m.unlockDate)}</div>${matLinks(m)}</div>`).join(''):'<div class="sub">শীঘ্রই শিট যুক্ত হবে।</div>'}</div>` : ''}
       </div>
       <div class="sticky-buy">
         <div><span class="price-now">${fmtMoney(c.price)}</span>${c.oldPrice?`<span class="price-old">${fmtMoney(c.oldPrice)}</span>`:''}</div>
@@ -721,9 +731,11 @@ import { getFirestore, doc, collection, getDoc, getDocs, setDoc, updateDoc, dele
         <div class="card">
           <button class="secondary sm" onclick="App.tcOpen('')">← সব কোর্স</button>
           <h3>${esc(openC.title)}</h3>
-          ${(openC.materials||[]).map((m,i)=>`<div class="item"><b>${esc(m.title)}</b><div class="sub">${esc(m.note)}</div><button class="danger sm" onclick="App.delMat(${i})">মুছুন</button></div>`).join('') || '<div class="sub">কোনো শিট নেই।</div>'}
+          ${(openC.materials||[]).map((m,i)=>`<div class="item"><b>${esc(m.title)}</b><div class="sub">${esc(m.note)}</div>${matLinks(m)}<button class="danger sm" onclick="App.delMat(${i})">মুছুন</button></div>`).join('') || '<div class="sub">কোনো শিট নেই।</div>'}
           <div class="field"><input id="mtTitle" placeholder="ক্লাস বা শিটের নাম"></div>
-          <div class="field"><textarea id="mtNote" placeholder="লিংক বা নোট"></textarea></div>
+          <div class="field"><textarea id="mtNote" placeholder="নোট"></textarea></div>
+          <div class="field"><label>ভিডিও লিংক (YouTube / Drive)</label><input id="mtVideo" type="url" placeholder="https://..."></div>
+          <div class="field"><label>PDF/ফাইল লিংক (Drive)</label><input id="mtFile" type="url" placeholder="https://..."></div>
           <button onclick="App.addMat()">যোগ করুন</button>
         </div>`;
     }
@@ -752,7 +764,7 @@ import { getFirestore, doc, collection, getDoc, getDocs, setDoc, updateDoc, dele
   function renderTExams() {
     return `
       <div class="card">
-        <div class="row"><h3>➕ নতুন Online Exam (সব ধরনে MCQ + CQ আলাদা টাইমার)</h3><button class="info sm" onclick="App.seedScheduleExams75()">📥 রুটিনের ১৩টি ৭৫-নম্বরের পরীক্ষা যোগ করুন</button></div>
+        <div class="row"><h3>➕ নতুন Online Exam (সব ধরনে MCQ + CQ আলাদা টাইমার)</h3><button class="info sm" onclick="App.seedScheduleExams75()">📥 রুটিনের ১৩টি পরীক্ষা যোগ করুন</button></div>
         <div class="two">
           <div class="field"><label>পরীক্ষার ধরন</label><select id="teType"><option value="combo">MCQ + CQ (Combo)</option><option value="model">Model Test</option><option value="normal">Normal Exam</option><option value="class">Class Exam</option></select></div>
           <div class="field"><label>পরীক্ষার নাম</label><input id="teTitle"></div>
@@ -775,7 +787,7 @@ import { getFirestore, doc, collection, getDoc, getDocs, setDoc, updateDoc, dele
       </div>
       <div class="card">
         <h3>📝 পরিচালিত পরীক্ষা (${state.exams.length})</h3>
-        ${state.exams.map(e=>`<div class="item row"><div><b>${esc(e.title)}</b> <span class="pill blue">${esc(examTypeLabel(e.examType))}</span></div><div class="row-start"><button class="info sm" onclick="App.publishKey('${e.id}')">${e.publishSolution?'সমাধান লুকান':'সমাধান প্রকাশ'}</button><button class="secondary sm" onclick="App.toggleExamOpen('${e.id}')">${e.openNow?'Close':'Open'}</button><button class="danger sm" onclick="App.deleteExam('${e.id}')">মুছুন</button></div></div>`).join('')}
+        ${state.exams.map(e=>`<div class="item row"><div><b>${esc(e.title)}</b> <span class="pill blue">${esc(examTypeLabel(e.examType))}</span></div><div class="row-start"><button class="sm" onclick="App.openPaper('${e.id}')">প্রশ্ন দিন</button><button class="info sm" onclick="App.publishKey('${e.id}')">${e.publishSolution?'সমাধান লুকান':'সমাধান প্রকাশ'}</button><button class="secondary sm" onclick="App.toggleExamOpen('${e.id}')">${e.openNow?'Close':'Open'}</button><button class="danger sm" onclick="App.deleteExam('${e.id}')">মুছুন</button></div></div>`).join('')}
       </div>
       <div class="card">
         <h3>📖 সমাধানের ছবি</h3>
@@ -977,7 +989,7 @@ import { getFirestore, doc, collection, getDoc, getDocs, setDoc, updateDoc, dele
       closeModal(); await reload();
     },
     async deleteCourse(id) { if (!confirm('মুছবেন?')) return; await deleteDoc(D('f_courses', id)); await reload(); },
-    async addMat() { if (!val('mtTitle')) return toast('নাম লিখুন'); const c = state.courses.find(x=>x.id===state.ui.tcOpen); await setDoc(D('f_materials', c.id), { list: [...(c.materials||[]), { title: val('mtTitle'), note: val('mtNote'), unlockDate: today() }] }); await reload(); },
+    async addMat() { if (!val('mtTitle')) return toast('নাম লিখুন'); const c = state.courses.find(x=>x.id===state.ui.tcOpen); await setDoc(D('f_materials', c.id), { list: [...(c.materials||[]), { title: val('mtTitle'), note: val('mtNote'), video: val('mtVideo'), file: val('mtFile'), unlockDate: today() }] }); await reload(); },
     async delMat(i) { if (!confirm('মুছবেন?')) return; const c = state.courses.find(x=>x.id===state.ui.tcOpen); await setDoc(D('f_materials', c.id), { list: (c.materials||[]).filter((_,n)=>n!==i) }); await reload(); },
 
     openPayModal(courseId) {
@@ -1043,6 +1055,43 @@ import { getFirestore, doc, collection, getDoc, getDocs, setDoc, updateDoc, dele
         await reload(true); toast('পরীক্ষা তৈরি হয়েছে');
       } finally { busyPublish = false; }
     },
+    openPaper(id) {
+      const e = state.exams.find(x=>x.id===id); if (!e) return;
+      openModal(`<h3>${esc(e.title)}</h3>
+        <div class="sub" style="margin-bottom:10px">যেটা দেবেন শুধু সেটাই বদলাবে, বাকিটা আগের মতো থাকবে।</div>
+        <div class="field"><label>MCQ প্রশ্নের ছবি (সর্বোচ্চ ৬)</label><input id="qpMcq" type="file" accept="image/*" multiple></div>
+        <div class="field"><label>CQ প্রশ্নের ছবি (সর্বোচ্চ ৬)</label><input id="qpCq" type="file" accept="image/*" multiple></div>
+        <div class="field"><label>MCQ উত্তরমালা (যেমন: ক খ গ ঘ)</label><textarea id="qpLines" rows="4"></textarea><div class="sub">অথবা প্রতি লাইনে: প্রশ্ন|অপশন১|অপশন২|অপশন৩|অপশন৪|সঠিক নম্বর</div></div>
+        <div class="row"><button onclick="App.savePaper('${e.id}')">প্রশ্ন সেভ করুন</button><button class="secondary" onclick="App.closeModal()">বাতিল</button></div>`);
+    },
+    async savePaper(id) {
+      if (busyPublish) return toast('আপলোড হচ্ছে...');
+      let raw = val('qpLines');
+      const picks = [['mcq', files('qpMcq')], ['cq', files('qpCq')]].filter(([, f]) => f.length);
+      if (!raw && !picks.length) return toast('ছবি বা উত্তরমালা দিন');
+      if (/^[কখগঘ\s,]+$/.test(raw)) raw = raw.match(/[কখগঘ]/g).map((x,i) => `প্রশ্ন ${i+1}|ক|খ|গ|ঘ|${'কখগঘ'.indexOf(x)+1}`).join('\n');
+      const rows = raw.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>l.split('|').map(s=>s.trim()));
+      if (rows.some(r => r.length !== 6 || !['1','2','3','4'].includes(r[5]))) return toast('উত্তরমালার ফরম্যাট ঠিক নেই');
+      busyPublish = true;
+      try {
+        toast('আপলোড হচ্ছে...');
+        const old = picks.length ? await all(C('f_exams',id,'paper')) : [];
+        for (const [kind, list] of picks) {
+          const imgs = await Promise.all(list.map(f => compressImage(f, 950, 0.7)));
+          const batch = writeBatch(db);
+          old.filter(x=>x.kind===kind).forEach(x => batch.delete(D('f_exams',id,'paper',x.id)));
+          const stamp = Date.now();
+          imgs.forEach((img, i) => batch.set(D('f_exams',id,'paper',`${kind}_${stamp}_${i}`), { kind, img }));
+          await batch.commit();
+        }
+        if (rows.length) {
+          await setDoc(D('f_exams',id,'key','main'), { ans: rows.map(r => +r[5]-1) }, { merge: true });
+          await setDoc(D('f_exams',id,'paper','q'), { questions: rows.map(r => ({ q: r[0], opts: r.slice(1,5) })) });
+        }
+        closeModal(); toast('প্রশ্ন সেভ হয়েছে');
+      } finally { busyPublish = false; }
+    },
+
     async toggleExamOpen(id) { const e = state.exams.find(x=>x.id===id); await updateDoc(D('f_exams',id), { openNow:!e.openNow, closed:!!e.openNow }); await reload(); },
     async publishKey(id) { const e = state.exams.find(x=>x.id===id); await updateDoc(D('f_exams',id), { publishSolution:!e.publishSolution }); await reload(true); },
     async deleteExam(id) { if (!confirm('মুছবেন?')) return; const ps = await safe(()=>all(C('f_exams',id,'paper')),[]); await Promise.all(ps.map(x=>deleteDoc(D('f_exams',id,'paper',x.id)))); await safe(()=>deleteDoc(D('f_exams',id,'key','main'))); await deleteDoc(D('f_exams',id)); await reload(); },
@@ -1270,7 +1319,7 @@ import { getFirestore, doc, collection, getDoc, getDocs, setDoc, updateDoc, dele
         return setDoc(D('f_exams', ex.id), { ...ex, startAt, openNow: false, closed: false, publishSolution: false }, { merge: true });
       }));
       await reload(true);
-      toast('রুটিনের ১৩টি ৭৫-নম্বরের পরীক্ষা যুক্ত হয়েছে');
+      toast('রুটিনের ১৩টি পরীক্ষা যুক্ত হয়েছে');
     }
   };
 
@@ -1285,4 +1334,4 @@ import { getFirestore, doc, collection, getDoc, getDocs, setDoc, updateDoc, dele
 })();
 </script>
 </body>
-</html>
+</html>l
