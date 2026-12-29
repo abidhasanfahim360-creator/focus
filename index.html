@@ -1164,6 +1164,65 @@ import { getFirestore, doc, collection, getDoc, getDocs, setDoc, updateDoc, dele
     if (/^[কখগঘ\s,]+$/.test(v)) t.value = v.match(/[কখগঘ]/g).map((x,i) => `প্রশ্ন ${i+1}|ক|খ|গ|ঘ|${'কখগঘ'.indexOf(x)+1}`).join('\n');
     return baseCreate.call(window.App, open);
   };
+  // ===== Update v8 =====
+  let books = [], orders = [];
+  const safe = async f => { try { return await f(); } catch { return []; } };
+  const reload7 = reload;
+  reload = async function () {
+    await reload7();
+    books = await safe(() => all(C('f_books')));
+    orders = auth.currentUser ? await safe(() => all(isTeacher() ? C('f_orders') : query(C('f_orders'), where('userId','==',auth.currentUser.uid)))) : [];
+    for (const e of state.exams) e.solImgs = (isTeacher() || e.publishSolution) ? (await safe(() => all(C('f_exams', e.id, 'key')))).filter(d => d.img).map(d => d.img) : [];
+    render();
+  };
+  const home7 = renderHomeView, settings7 = renderTSettings, results7 = renderResultsView, exams7 = renderTExams, courses7 = renderTCourses, profile7 = renderProfileView;
+  const imgTag = s => `<img src="${s}" style="width:100%" onclick="App.zoomImage(this.src)">`;
+  const storeView = () => { const u = currentUser();
+    return `<div class="card"><button class="secondary sm" onclick="App.go('home')">← হোম</button><h3>📕 বুক স্টোর</h3>
+    ${u ? `<div class="field"><label>মোবাইল</label><input id="odPhone" type="tel" value="${esc(u.phone||'')}"></div><div class="field"><label>ডেলিভারি ঠিকানা</label><textarea id="odAddr">${esc(u.address||'')}</textarea></div>` : '<div class="sub">অর্ডার করতে Login করুন</div>'}
+    ${books.map(b => `<div class="item">${b.img ? imgTag(b.img) : ''}<b>${esc(b.title)}</b><div>${fmtMoney(b.price)}</div>${u ? `<button onclick="App.order('${b.id}')">অর্ডার করুন</button>` : ''}</div>`).join('') || '<div class="sub">বই শীঘ্রই যোগ হবে</div>'}</div>
+    ${orders.length ? `<div class="card"><h3>আমার অর্ডার</h3>${orders.map(o => `<div class="item">${esc(o.book)} · ${o.status === 'sent' ? 'পাঠানো হয়েছে' : 'অপেক্ষমাণ'}</div>`).join('')}</div>` : ''}`; };
+  const storeBtn = `<div class="card"><button onclick="App.go('store')">📕 বুক স্টোর ও ডেলিভারি ঠিকানা</button></div>`;
+  renderHomeView = () => state.ui.view === 'store' ? storeView() : home7() + storeBtn;
+  renderProfileView = () => profile7() + (currentUser() ? storeBtn : '');
+  renderResultsView = () => results7() + state.exams.filter(e => e.publishSolution && e.solImgs?.length && state.submissions.some(s => s.examId === e.id)).map(e => `<div class="card"><h3>📖 ${esc(e.title)}: সমাধান</h3>${e.solImgs.map(imgTag).join('')}</div>`).join('');
+  renderTExams = () => exams7() + `<div class="card"><h3>📖 সমাধানের ছবি</h3><div class="sub">ছবি দেওয়ার পর সমাধান প্রকাশ করলে শিক্ষার্থী দেখবে।</div>${state.exams.map(e => `<div class="item"><b>${esc(e.title)}</b> (${e.solImgs?.length||0}টি ছবি)<input type="file" accept="image/*" multiple onchange="App.setSol('${e.id}',this)"></div>`).join('')}</div>`;
+  renderTSettings = () => settings7() + `<div class="card"><h3>📕 বই যোগ করুন</h3><div class="field"><input id="bkTitle" placeholder="বইয়ের নাম"></div><div class="field"><input id="bkPrice" type="number" placeholder="দাম"></div><input id="bkImg" type="file" accept="image/*"><button onclick="App.addBook()">যোগ করুন</button>
+    ${books.map(b => `<div class="item row"><b>${esc(b.title)}</b><button class="danger sm" onclick="App.delBook('${b.id}')">মুছুন</button></div>`).join('')}</div>
+    <div class="card"><h3>📦 অর্ডার (${orders.length})</h3>${orders.map(o => `<div class="item"><b>${esc(o.book)}</b><div class="sub">${esc(o.name)} · <a href="tel:${esc(o.phone)}">${esc(o.phone)}</a><br>${esc(o.address)}</div>${o.status === 'sent' ? '✅ পাঠানো হয়েছে' : `<button class="sm" onclick="App.sentOrder('${o.id}')">পাঠানো হয়েছে</button>`}</div>`).join('')}</div>`;
+  renderTCourses = () => {
+    const c = state.courses.find(x => x.id === state.ui.tcOpen);
+    if (!c) return `<div class="card"><h3>📂 কোর্সের ভিতরে ঢুকুন</h3>${state.courses.map(x => `<button class="secondary" style="display:block;width:100%;margin:6px 0" onclick="App.tcOpen('${x.id}')">${esc(x.title)}</button>`).join('')}</div>` + courses7();
+    return `<div class="card"><button class="secondary sm" onclick="App.tcOpen('')">← সব কোর্স</button><h3>${esc(c.title)}</h3>
+      ${(c.materials||[]).map((m,i) => `<div class="item"><b>${esc(m.title)}</b><div class="sub">${esc(m.note)}</div><button class="danger sm" onclick="App.delMat(${i})">মুছুন</button></div>`).join('') || '<div class="sub">এখনো কোনো ক্লাস/শিট নেই</div>'}
+      <div class="field"><input id="mtTitle" placeholder="ক্লাস বা শিটের নাম"></div><div class="field"><textarea id="mtNote" placeholder="লিংক বা লেখা"></textarea></div><button onclick="App.addMat()">যোগ করুন</button></div>`;
+  };
+  const saveMats = async list => { await setDoc(D('f_materials', state.ui.tcOpen), { list }); await reload(); };
+  const mats = () => state.courses.find(x => x.id === state.ui.tcOpen).materials || [];
+  Object.assign(window.App, {
+    tcOpen(id) { state.ui.tcOpen = id; render(); },
+    async addMat() { if (!val('mtTitle')) return toast('নাম লিখুন'); await saveMats([...mats(), { title: val('mtTitle'), note: val('mtNote'), unlockDate: today() }]); },
+    async delMat(i) { if (confirm('মুছবেন?')) await saveMats(mats().filter((_, n) => n !== i)); },
+    async setSol(id, input) {
+      const list = [...input.files]; if (!list.length) return;
+      const old = await safe(() => all(C('f_exams', id, 'key')));
+      for (const d of old) if (d.img) await deleteDoc(D('f_exams', id, 'key', d.id));
+      for (let i = 0; i < list.length; i++) await setDoc(D('f_exams', id, 'key', 'img' + i), { img: await compressImage(list[i], 1100, 0.7) });
+      await reload(); toast('সমাধানের ছবি সেভ হয়েছে');
+    },
+    async addBook() { if (!val('bkTitle') || !val('bkPrice')) return toast('নাম ও দাম দিন'); const f = document.getElementById('bkImg').files[0]; await setDoc(D('f_books', uid('b')), { title: val('bkTitle'), price: +val('bkPrice'), img: f ? await compressImage(f, 700, 0.75) : '' }); await reload(); },
+    async delBook(id) { if (confirm('মুছবেন?')) { await deleteDoc(D('f_books', id)); await reload(); } },
+    async order(id) {
+      const b = books.find(x => x.id === id), u = currentUser(), phone = val('odPhone'), address = val('odAddr');
+      if (!/^01\d{9}$/.test(phone) || !address) return toast('সঠিক মোবাইল ও ঠিকানা দিন');
+      try {
+        await setDoc(D('f_orders', uid('o')), { userId: auth.currentUser.uid, name: u.name, phone, address, book: b.title, price: b.price, status: 'pending' });
+        await setDoc(D('f_users', auth.currentUser.uid), { address }, { merge: true }); u.address = address;
+        await reload(); toast('অর্ডার হয়েছে, আমরা ফোন করব');
+      } catch { toast('হয়নি: আবার চেষ্টা করুন'); }
+    },
+    async sentOrder(id) { await updateDoc(D('f_orders', id), { status: 'sent' }); await reload(); }
+  });
   for (const [k,f] of Object.entries(window.App)) if (f.constructor.name === 'AsyncFunction')
     window.App[k] = (...a) => f.apply(window.App, a).catch(e => { console.error(e); toast('হয়নি: ' + (e.code || e.message)); });
   onAuthStateChanged(auth, () => reload().catch(e => toast('ডেটা আনা যায়নি: ' + e.code)));
