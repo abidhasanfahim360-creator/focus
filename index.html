@@ -237,12 +237,14 @@ import { getFirestore, doc, collection, getDoc, getDocs, setDoc, updateDoc, dele
     reader.onload = () => {
       const img = new Image();
       img.onload = () => {
-        const r = Math.min(1, max / Math.max(img.width, img.height));
+        const r = Math.min(1, (max >= 800 ? 1800 : max) / Math.max(img.width, img.height));
         const c = document.createElement('canvas');
         c.width = Math.max(1, Math.round(img.width * r));
         c.height = Math.max(1, Math.round(img.height * r));
         c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-        res(c.toDataURL('image/jpeg', q));
+        let k = max >= 800 ? 0.92 : q, out;
+        do { out = c.toDataURL('image/jpeg', k); k -= 0.07; } while (out.length > 900000 && k > 0.4);
+        res(out);
       };
       img.onerror = rej; img.src = reader.result;
     };
@@ -1333,5 +1335,142 @@ import { getFirestore, doc, collection, getDoc, getDocs, setDoc, updateDoc, dele
   render();
 })();
 </script>
+<script type="module">
+import { getApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import { getFirestore, doc, collection, getDoc, getDocs, setDoc, deleteDoc } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+const TEACHER = 'abidhasanfahim360@gmail.com';
+const auth = getAuth(getApp()), db = getFirestore(getApp());
+const root = document.getElementById('appRoot'), badge = document.getElementById('roleBadge');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, m => '&#' + m.charCodeAt(0) + ';');
+const $ = id => document.getElementById(id);
+let site = {}, courses = [], exams = [], pics = {}, ready = false;
+
+onAuthStateChanged(auth, async u => {
+  if (u && u.email === TEACHER) {
+    const ref = doc(db, 'teachers', u.uid);
+    if (!(await getDoc(ref)).exists()) { await setDoc(ref, { email: u.email }); location.reload(); return; }
+  }
+  ready = false; await load(); ready = true; draw();
+});
+async function load() {
+  site = (await getDoc(doc(db, 'f_public', 'site'))).data() || {};
+  courses = (await getDocs(collection(db, 'f_courses'))).docs.map(d => ({ id: d.id, ...d.data() }));
+  if (auth.currentUser) exams = (await getDocs(collection(db, 'f_exams'))).docs.map(d => ({ id: d.id, ...d.data() }));
+  for (const n of site.notices || []) if (n.hasImg) pics[n.id] = (await getDoc(doc(db, 'f_public', 'nimg_' + n.id))).data()?.img;
+}
+
+// বড় করে ছবি দেখা: এক চাপে জুম
+window.App.zoomImage = src => {
+  const v = document.createElement('div');
+  v.style.cssText = 'position:fixed;inset:0;z-index:80;background:#000;overflow:auto;padding:56px 0';
+  v.innerHTML = '<button style="position:fixed;top:10px;left:10px">← ফিরুন</button><img style="width:100%;display:block">';
+  const img = v.lastChild; img.src = src;
+  img.onclick = () => img.style.width = img.style.width === '100%' ? '250%' : '100%';
+  v.firstChild.onclick = () => v.remove();
+  document.body.append(v);
+};
+document.addEventListener('click', e => { if (e.target.matches('.preview-box img, img[data-z], #appRoot .card div[style*="420px"] img')) window.App.zoomImage(e.target.src); });
+
+const field = (id, label, value, type = 'text') => `<div class="field"><label>${label}</label><input id="${id}" type="${type}" value="${esc(value)}"></div>`;
+const area = (id, label, value) => `<div class="field"><label>${label}</label><textarea id="${id}" rows="3">${esc(value)}</textarea></div>`;
+const options = list => list.map(x => `<option value="${esc(x.id)}">${esc(x.title)}</option>`).join('');
+
+function draw() {
+  if (!ready) return;
+  if (auth.currentUser && !['TEACHER', 'শিক্ষক', 'GUEST'].includes(badge.textContent) && !badge.textContent.startsWith('শিক্ষার্থী ·')) badge.textContent = 'শিক্ষার্থী · ' + badge.textContent;
+  const teacher = badge.textContent === 'TEACHER' || badge.textContent === 'শিক্ষক';
+  if (badge.textContent === 'TEACHER') badge.textContent = 'শিক্ষক';
+  const home = root.querySelector('.quick-grid');
+  const shots = (site.notices || []).filter(n => pics[n.id]);
+  if (home && shots.length && !$('fx-shots')) home.insertAdjacentHTML('afterend', `<div class="card" id="fx-shots"><h3>📌 ছবিসহ নোটিশ</h3>${shots.map(n => `<b>${esc(n.title)}</b><p>${esc(n.body)}</p><img data-z src="${esc(pics[n.id])}" style="width:100%;border-radius:10px">`).join('')}</div>`);
+  if (!teacher || $('fx-edit')) return;
+  root.insertAdjacentHTML('afterbegin', `<div id="fx-edit"><div class="hero"><h1>স্বাগতম, শিক্ষক!</h1></div>
+  <details class="card"><summary><b>✏️ কোর্স ও দাম এডিট</b></summary><select id="ec">${options(courses)}</select><div id="ecf"></div></details>
+  <details class="card"><summary><b>✏️ পরীক্ষার তারিখ ও সময় এডিট</b></summary><select id="ex">${options(exams)}</select><div id="exf"></div></details>
+  <details class="card"><summary><b>✏️ নোটিশ (ছবি ও প্রশ্নসহ)</b></summary><select id="en"><option value="">+ নতুন নোটিশ</option>${options(site.notices || [])}</select><div id="enf"></div></details>
+  <details class="card"><summary><b>✏️ ক্লাস রুটিন</b></summary>${area('rt', 'প্রতি লাইনে: দিন | সময় | বিষয় | শিক্ষক', (site.routine || []).map(r => [r.day, r.time, r.subject, r.teacher].join(' | ')).join('\n'))}<button data-s="routine">সেভ</button></details></div>`);
+  courseForm(); examForm(); noticeForm();
+}
+function courseForm() {
+  const c = courses.find(x => x.id === $('ec')?.value); if (!c) return;
+  $('ecf').innerHTML = field('ct', 'নাম', c.title) + field('cs', 'বিবরণ', c.summary) + field('cp', 'দাম', c.price, 'number') + field('co', 'আগের দাম', c.oldPrice, 'number') + area('cf', 'ফিচার (প্রতি লাইনে ১টি)', (c.features || []).join('\n')) + '<button data-s="course">সেভ</button>';
+}
+function examForm() {
+  const x = exams.find(e => e.id === $('ex')?.value); if (!x) return;
+  $('exf').innerHTML = field('xt', 'নাম', x.title) + field('xd', 'তারিখ', x.date, 'date') + field('xm', 'সময়', x.time, 'time') + field('xq', 'MCQ মিনিট', x.mcqMinutes, 'number') + field('xc', 'CQ মিনিট', x.cqMinutes, 'number') + field('xn', 'মোট নম্বর', x.totalMarks, 'number') + area('xi', 'নির্দেশনা', x.instruction) + '<button data-s="exam">সেভ</button>';
+}
+function noticeForm() {
+  if (!$('en')) return;
+  const n = (site.notices || []).find(x => x.id === $('en').value) || {};
+  $('enf').innerHTML = field('nt', 'শিরোনাম', n.title) + area('nb', 'লেখা বা প্রশ্ন', n.body) + '<div class="field"><label>ছবি</label><input id="ni" type="file" accept="image/*"></div><button data-s="notice">সেভ</button>' + (n.id ? ' <button class="danger" data-s="delnotice">মুছুন</button>' : '');
+}
+async function shrink(file) {
+  const b = await createImageBitmap(file), r = Math.min(1, 1800 / Math.max(b.width, b.height));
+  const c = document.createElement('canvas'); c.width = b.width * r; c.height = b.height * r;
+  c.getContext('2d').drawImage(b, 0, 0, c.width, c.height);
+  let q = 0.92, out;
+  do { out = c.toDataURL('image/jpeg', q); q -= 0.07; } while (out.length > 900000 && q > 0.4);
+  return out;
+}
+const v = id => $(id).value.trim();
+const saveSite = data => setDoc(doc(db, 'f_public', 'site'), data, { merge: true });
+const actions = {
+  course: () => setDoc(doc(db, 'f_courses', v('ec')), { title: v('ct'), summary: v('cs'), price: +v('cp'), oldPrice: +v('co'), features: v('cf').split('\n').filter(Boolean) }, { merge: true }),
+  exam: () => setDoc(doc(db, 'f_exams', v('ex')), { title: v('xt'), date: v('xd'), time: v('xm'), startAt: new Date(`${v('xd')}T${v('xm')}`), mcqMinutes: +v('xq'), cqMinutes: +v('xc'), duration: Math.max(1, +v('xq') + +v('xc')), totalMarks: +v('xn'), instruction: v('xi') }, { merge: true }),
+  routine: () => saveSite({ routine: v('rt').split('\n').filter(Boolean).map((l, i) => { const [day, time = '', subject = '', teacher = ''] = l.split('|').map(s => s.trim()); return { id: 'r_' + i, day, time, subject, teacher }; }) }),
+  notice: async () => {
+    const list = [...(site.notices || [])], id = v('en') || 'n_' + Date.now(), old = list.find(n => n.id === id), file = $('ni').files[0];
+    const n = { id, type: 'নোটিশ', title: v('nt'), body: v('nb'), date: old?.date || new Date().toLocaleDateString('en-CA'), hasImg: !!(file || old?.hasImg) };
+    if (file) await setDoc(doc(db, 'f_public', 'nimg_' + id), { img: await shrink(file) });
+    old ? list.splice(list.indexOf(old), 1, n) : list.unshift(n);
+    await saveSite({ notices: list });
+  },
+  delnotice: async () => { if (!confirm('মুছবেন?')) throw 0; await saveSite({ notices: site.notices.filter(n => n.id !== v('en')) }); await deleteDoc(doc(db, 'f_public', 'nimg_' + v('en'))); }
+};
+document.addEventListener('click', async e => {
+  const k = e.target.dataset?.s; if (!k) return;
+  e.target.disabled = true;
+  try { await actions[k](); alert('সেভ হয়েছে'); location.reload(); }
+  catch (err) { e.target.disabled = false; if (err) alert('হয়নি: ' + (err.code || err.message)); }
+});
+document.addEventListener('change', e => ({ ec: courseForm, ex: examForm, en: noticeForm })[e.target.id]?.());
+new MutationObserver(draw).observe(root, { childList: true });
+// UI add-on
+(() => {
+const css = document.createElement('style');
+css.textContent = `
+.hero{position:relative;overflow:hidden;background:linear-gradient(120deg,#062b1c,#0f6b43,#16a34a,#062b1c);background-size:300% 300%;animation:fxg 9s ease infinite;box-shadow:0 10px 30px #0f6b4355}
+.hero:after{content:"";position:absolute;width:220px;height:220px;right:-60px;top:-70px;border-radius:50%;border:3px solid transparent;border-top-color:#ffd166;border-bottom-color:#6ee7b7;animation:fxr 5s linear infinite;pointer-events:none}
+.fx-in{animation:fxu .55s both}.qbtn,.course-card,.stat{transition:.25s}
+.qbtn:hover,.course-card:hover,.stat:hover{transform:translateY(-4px);box-shadow:0 10px 26px #0f6b4340}
+.qbtn span.ic{animation:fxf 3s ease-in-out infinite}
+.fx-warn{background:#fee2e2;color:#991b1b;border-radius:10px;padding:10px;font-weight:700;margin:8px 0;animation:fxp 1.4s infinite}
+@keyframes fxg{50%{background-position:100% 50%}}@keyframes fxr{to{transform:rotate(360deg)}}
+@keyframes fxu{from{opacity:0;transform:translateY(22px)}}@keyframes fxf{50%{transform:translateY(-5px)}}@keyframes fxp{50%{opacity:.6}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}`;
+document.head.append(css);
+
+const extra = `<div id="fx-extra">
+<div class="card"><h3>🚀 শুরু করবেন যেভাবে</h3><ol><li>অ্যাকাউন্ট খুলুন</li><li>কোর্স বেছে পেমেন্ট করে TrxID দিন</li><li>শিক্ষক অনুমোদন দিলে ক্লাস ও পরীক্ষা খুলবে</li><li>রেজাল্ট পাতায় নম্বর দেখুন</li></ol></div>
+<div class="card"><h3>❓ সাধারণ জিজ্ঞাসা</h3>
+<details><summary>CQ উত্তর কীভাবে দেব?</summary>খাতায় লিখে সময় থাকতে ছবি তুলে Submit করবেন।</details>
+<details><summary>কোর্স কখন খুলবে?</summary>শিক্ষক পেমেন্ট অনুমোদন করার পর।</details>
+<details><summary>যোগাযোগ</summary><a href="tel:01830080106">01830080106</a></details></div></div>`;
+
+const root = document.getElementById('appRoot');
+new MutationObserver(() => {
+  [...root.children].forEach((el, i) => { if (!el.dataset.fx) { el.dataset.fx = 1; el.classList.add('fx-in'); el.style.animationDelay = Math.min(i, 8) * 60 + 'ms'; el.addEventListener('animationend', () => el.classList.remove('fx-in'), { once: true }); } });
+  if (root.querySelector('.quick-grid') && !document.getElementById('fx-extra')) root.insertAdjacentHTML('beforeend', extra);
+}).observe(root, { childList: true });
+
+const box = document.getElementById('modalBox');
+new MutationObserver(() => {
+  const p = document.getElementById('ansPreview');
+  if (p && !box.querySelector('.fx-warn')) p.parentElement.insertAdjacentHTML('afterbegin', '<div class="fx-warn">📸 সময় শেষ হওয়ার আগে খাতার ছবি দিন। ছবি না দিলে CQ-তে নম্বর পাবেন না।</div>');
+}).observe(box, { childList: true });
+})();
+</script>
 </body>
-</html>l
+</html>
